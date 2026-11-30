@@ -12,7 +12,8 @@
     const logoutButton = document.querySelector("#logout-button");
     const syncButton = document.querySelector("#sync-now");
     const params = new URLSearchParams(location.search);
-    const nextPage = params.get("next") === "admin.html" ? "admin.html" : null;
+    const requestedNext = params.get("next");
+    const nextPage = ["admin.html", "riwayat.html"].includes(requestedNext) ? requestedNext : null;
     let recoveryMode = params.get("mode") === "update-password" || location.hash.includes("type=recovery");
 
     const showMessage = (text, state = "info") => {
@@ -55,7 +56,7 @@
       try {
         const { error } = await db.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: location.origin + "/akun.html" + (nextPage ? "?next=admin.html" : "") }
+          options: { redirectTo: location.origin + "/akun.html" + (nextPage ? "?next=" + encodeURIComponent(nextPage) : "") }
         });
         if (error) {
           googleButton.disabled = false;
