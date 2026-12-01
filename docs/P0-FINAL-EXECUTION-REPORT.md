@@ -229,6 +229,10 @@ File proyek SNBT Learning Center berisi UI pembelajaran peserta, auth, curriculu
 
 **Status APK Admin:** belum terbukti dibuat sebagai proyek Floot terpisah. Pemilik perlu membuat/menautkan proyek APK Admin khusus atau memberikan ID proyek yang benar sebelum audit lanjutan.
 
+**Update eksekusi 1 Desember 2026:** proyek Floot terpisah berhasil dibuat: `SNBT Learning Center — Admin APK`, project ID `b448b39c-e40b-4c6c-86a3-cb90bb6e74a9`. UI dashboard admin awal dibangun dalam mode DEMO (tanpa data produksi), mencakup ringkasan, materi, bank soal, peserta, audit log, dan pengaturan. Design system dan metadata native Android disiapkan (`com.suksessnbt.admin`, nama ikon `SNBT Admin`, bahasa `id-ID`). Typecheck halaman bersih; smoke test browser membuka daftar materi, membuka modal tambah materi, dan menyimpan entri demo berhasil. Preview visual diuji pada desktop 1280×800 dan iPhone 393×852. Preview: https://floot.com/mcp-preview/b448b39c-e40b-4c6c-86a3-cb90bb6e74a9?ptoken=v4.b448b39c-e40b-4c6c-86a3-cb90bb6e74a9.2dc2aa81-c15d-49a6-85ba-2b71a4eb6ec9.omcp_client_d444fd78-8c5e-4081-bbcd-3da27aff838a.1796140123.1796744923.DQT3EJ4-7qlPj4wXoySHCx76j1Facfwiq0fiyJ0VvbM
+
+**Batas yang belum selesai:** ini belum APK yang dapat dipasang. Belum ada login admin yang terhubung ke backend, integrasi API/CRUD persisten, akun uji/role admin, atau native Android build/publish. Tidak dibuat kredensial, tidak diberikan role admin, dan tidak dipublish. Integrasi ditahan sampai admin-api production v9 direkonsiliasi dan disetujui owner.
+
 ## 8. Pengujian integrasi P0
 
 ### 8.1 Otomatis — lulus
