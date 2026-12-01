@@ -4,6 +4,13 @@
 
 Read-only re-verification of GitHub, Supabase, and Floot state on 2026-12-01. No changes were made to `main`, Supabase production schema/data/Auth settings, or production Edge Functions. This document is proposed on a documentation-only branch.
 
+## Connected platform inventory
+
+- GitHub repositories visible under the connected owner: 5 — `Shinsude/SuksesSNBT`, `Shinsude/cangcilung`, `Shinsude/romin-dashboard`, `Shinsude/ruang-curhat`, and `Shinsude/rekomendasiprodukshopee`. Only `SuksesSNBT` is the SNBT repository in this inventory.
+- Vercel projects visible in the connected team: 4 — `suksessnbt`, `curhatonline`, `cangcilung`, and `rekomendasiprodukshopee`. The SNBT project is `suksessnbt` (project ID `prj_5STvR3tzQbn2Mg43E884GVsIr6Nh`).
+- Supabase projects visible in the connected account: 1 — `supabase-aero-candle` (project ref `yogtbxautvovqazmthwn`), active and healthy.
+- Floot projects visible: 2 — `SNBT Learning Center` (student website, not Admin/APK) and `Fajrin Agency Sales Dashboard` (unrelated).
+
 ## Git baseline
 
 - Repository: `Shinsude/SuksesSNBT`
