@@ -16,6 +16,19 @@ Read-only re-verification of GitHub, Supabase, and Floot state on 2026-12-01. No
 - PR #8 workflow `Verify SuksesSNBT` completed successfully. Its 11 core verification steps passed, including links/PWA, Android TWA config, JavaScript syntax, question-bank validation, tryout interactions, question-bank security checks, progress ownership/offline retention, auth/redirect wiring, and Admin authorization/CRUD/audit contracts.
 - Current integration HEAD has a successful Vercel status. The PR workflow-run listing for the merge commit itself is empty; the successful CI evidence above belongs to PR #8's head commit.
 
+### Other active branch map
+
+Current comparisons against `main` and integration:
+
+| Branch | Versus `main` | Versus integration | File-level signal |
+|---|---:|---:|---|
+| `feature/student-learning-center` | 3 ahead / 0 behind | 26 ahead / 297 behind | Only 3 files differ from main: `dashboard.html`, `js/riwayat.js`, `riwayat.html`. It is a small isolated history addition, not the current integration baseline. |
+| `pengembangan-snbt-learning-center` | 13 ahead / 50 behind | 13 ahead / 324 behind | 43 changed files, concentrated in practice/tryout packages, CSS, question data, offline page and service worker. It is substantially stale relative to integration and must not be merged wholesale. |
+
+The 23 main-only commits include public-facing content/SEO work (for example `contoh-soal-snbt.html`, `kamus-istilah-snbt.html`, `panduan-snbt.html`, `sitemap.xml`) and expanded subtest lesson pages. High-overlap reconciliation surfaces include `index.html`, `materi.html`, `css/materi.css`, and the `materi/*` lesson files. Preserve the public-site/SEO additions while reconciling them with the student learning-center navigation and content; resolve each overlapping file deliberately.
+
+The branch comparisons show that `feature/student-learning-center` and `pengembangan-snbt-learning-center` are parallel/stale work lines. Freeze them as read-only references until their unique changes are either deliberately ported or explicitly retired. No branch merge was performed.
+
 ### Branch protection
 
 - Repository rulesets endpoint returned an empty list.
