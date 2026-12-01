@@ -256,7 +256,7 @@ Pemeriksaan ini hanya membuktikan HTTP resource tersedia, bukan interaksi browse
 | [#7](https://github.com/Shinsude/SuksesSNBT/pull/7) | Dokumentasi branch protection | Merged sebelumnya |
 | [#8](https://github.com/Shinsude/SuksesSNBT/pull/8) | Verifikasi P0 1 Desember | Merged sebelumnya; CI lulus |
 | [#9](https://github.com/Shinsude/SuksesSNBT/pull/9) | Refresh status P0 | OPEN; CI sukses |
-| PR laporan final | Dokumen ini | Dibuat dari branch khusus; menunggu CI dan tautan PR setelah pembuatan |
+| [#10](https://github.com/Shinsude/SuksesSNBT/pull/10) | Dokumen laporan final ini | OPEN; CI run #306 success |
 
 Tidak ada PR perbaikan runtime/database yang dibuat karena tidak ada patch yang dapat dipastikan aman tanpa baseline migration, desain rate-limit terdistribusi yang tervalidasi, atau review kompatibilitas produksi.
 
