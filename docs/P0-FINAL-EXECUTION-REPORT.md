@@ -1,0 +1,304 @@
+# P0 Final Execution Report — SNBT Learning Center
+
+**Tanggal audit:** 1 Desember 2026  
+**Repository:** `Shinsude/SuksesSNBT`  
+**Branch integrasi:** `integrasi-snbt-learning-center-2026-11`  
+**Branch laporan:** `docs/p0-final-execution-report-2026-12-01`  
+**Keputusan:** **P0 OPEN — NO-GO untuk penutupan P0 dan belum aman menyatakan siap P1.**
+
+## 1. Ringkasan eksekutif
+
+Audit dilakukan melalui koneksi GitHub, Supabase, dan Floot yang tersedia. Tidak ada perubahan ke `main`, schema/data produksi, Supabase Auth, maupun Edge Function produksi. Tidak ada PR yang di-merge.
+
+Pekerjaan yang selesai pada rangkaian ini:
+- Memeriksa ulang branch, perbandingan commit, 23 commit yang hanya ada di `main`, daftar file yang berubah, serta 16 file yang berubah di kedua sisi.
+- Memeriksa PR #9 dan workflow CI-nya: job `verify` selesai dengan **success**, seluruh 9 pemeriksaan proyek berhasil.
+- Mengambil daftar migration aktual dari Supabase, schema tabel, policy RLS, grant tabel, index, dan Security Advisor.
+- Membandingkan metadata/source Edge Function produksi dan preview.
+- Menginventarisasi proyek Floot yang dapat diakses.
+- Menyiapkan laporan final ini melalui branch dan PR tersendiri.
+
+Belum ada perbaikan runtime atau database yang aman untuk diterapkan tanpa menyelesaikan migration drift dan/atau memperoleh otorisasi pemilik. Tidak dibuat patch rate limiter semu berbasis memory karena tidak terdistribusi dan tidak melindungi endpoint lintas instance.
+
+## 2. Inventaris platform
+
+| Platform | Identitas / status yang diperiksa |
+|---|---|
+| GitHub | `Shinsude/SuksesSNBT`, default branch `main`; izin koneksi repository admin/maintain/push tersedia |
+| Integrasi | `integrasi-snbt-learning-center-2026-11`, HEAD `09f44f2d7b7c32755d54970e0d10eec19062082e` |
+| Produksi Git | `main`, HEAD `e457737d8f9a946b63b6172516f6b675bb7e2a67` |
+| Supabase | project `yogtbxautvovqazmthwn`, region Singapore, status sebelumnya `ACTIVE_HEALTHY` |
+| Vercel | project `suksessnbt`; Preview integrasi terakhir yang dicatat READY; production tetap berasal dari `main` |
+| Floot | proyek `SNBT Learning Center` (ID `c046b596-40b8-4741-85a7-afe2b91f721f`) dan `Fajrin Agency Sales Dashboard`; tidak ditemukan proyek terpisah bernama APK Admin |
+
+## 3. Baseline GitHub dan peta branch
+
+Branch yang terlihat pada pencarian:
+- `main`
+- `integrasi-snbt-learning-center-2026-11`
+- `baseline/p0-architecture-2026-11-30`
+- `chore/p0-ci-reconciliation`
+- `docs/branch-protection-p0`
+- `docs/p0-audit-findings-2026-11-30`
+- `docs/p0-status-refresh-2026-12-01`
+- `docs/p0-verification-2026-12-01`
+- `docs/p0-final-execution-report-2026-12-01` (branch laporan ini)
+- `feat/remote-learning-history`
+- `feature/student-learning-center`
+- `pengembangan-snbt-learning-center`
+
+Status compare `main...integrasi-snbt-learning-center-2026-11`:
+- Integration ahead **297** commit.
+- Integration behind **23** commit.
+- Status **diverged**.
+- Merge base `afc079e4433c3c5e76525b9607cf269f89badf45`.
+
+### 3.1 Dua puluh tiga commit yang hanya ada di main
+
+| # | SHA pendek | Subjek commit |
+|---:|---|---|
+| 1 | `da9d771c16` | feat: add Supabase browser client with publishable key |
+| 2 | `5bb3b63688` | feat: add Google sign-in flow for students |
+| 3 | `d1f6f442e4` | feat: add student dashboard and progress history |
+| 4 | `16dbb270af` | feat: add student login page |
+| 5 | `e2c0d06533` | feat: add student dashboard page |
+| 6 | `2120145c29` | feat: add student login link to homepage |
+| 7 | `7d8fb63297` | feat: add student login link to materials page |
+| 8 | `ed03325cdf` | fix: exclude unscored activities from dashboard average |
+| 9 | `f60cfd6661` | feat: route signed-in visitors to their dashboard |
+| 10 | `4d37f4ea4b` | fix: return OAuth to the configured site URL |
+| 11 | `3483299752` | feat: redirect signed-in homepage visitors to dashboard |
+| 12 | `72c6042e6a` | feat: add interactive SNBT practice page |
+| 13 | `42661efb43` | feat: add 10-question PU practice with scoring and progress saving |
+| 14 | `bffc2da51d` | feat: link interactive practice from materials page |
+| 15 | `e2b7343695` | feat: add service worker and offline page for PWA offline support |
+| 16 | `8658fd0177` | chore: integrate auth pages with PWA (noindex, skip-link, manifest, SW privacy) |
+| 17 | `c306833025` | seo: add canonical, Open Graph, twitter-card and meta descriptions across all public pages |
+| 18 | `708998bf3f` | seo: add BreadcrumbList and LearningResource structured data to all public pages |
+| 19 | `7d52f07171` | perf: defer non-module scripts to avoid render blocking |
+| 20 | `b65226bb79` | SEO: optimasi judul, breadcrumb, FAQ, dan konten materi UTBK-SNBT |
+| 21 | `3a3c8fbf4c` | SEO: tambah pillar content panduan SNBT dan kumpulan contoh soal |
+| 22 | `6baae069fc` | SEO: optimasi halaman latihan dan perbarui lastmod sitemap |
+| 23 | `e457737d8f` | SEO: tambah kamus istilah dan latihan interaktif 7 subtes |
+
+### 3.2 Peta file dan rencana rekonsiliasi
+
+Compare file menunjukkan 71 path berubah pada sisi `main`, 78 path berubah pada sisi integration, dengan 16 path overlap:
+`css/materi.css`, `index.html`, `js/latihan.js`, `js/main.js`, `js/supabase-client.js`, `latihan.html`, `materi.html`, `materi/literasi-indonesia.html`, `materi/literasi-inggris.html`, `materi/pbm.html`, `materi/penalaran-matematika.html`, `materi/penalaran-umum.html`, `materi/pk.html`, `materi/ppu-pertemuan-1.html`, `materi/ppu.html`, dan `offline.html`.
+
+Main juga memiliki halaman/fitur yang tidak boleh hilang saat rekonsiliasi: `contoh-soal-snbt.html`, `kamus-istilah-snbt.html`, `panduan-snbt.html`, `dashboard.html`, `login.html`, `js/dashboard.js`, `js/login.js`, `js/auth-redirect.js`, `css/pillar.css`, `sitemap.xml`, dan `sw.js`, serta penambahan SEO/structured data di banyak halaman materi.
+
+**Rencana aman (belum dieksekusi):**
+1. Buat branch rekonsiliasi dari integration terbaru, bukan dari `main`.
+2. Bawa halaman SEO/konten baru yang tidak berkonflik sebagai commit terisolasi; verifikasi canonical, structured data, sitemap, internal links, dan asset PWA.
+3. Untuk 16 file overlap, lakukan review konten dan fungsi per file; jangan salin file utuh. Pertahankan alur autentikasi, client Supabase, progress, dan tryout integration sambil mengadaptasi metadata/konten SEO dari main.
+4. Uji seluruh halaman materi dan tujuh subtes latihan setelah setiap kelompok adaptasi.
+5. Ajukan PR menuju integration; jangan merge otomatis. Keputusan merge ke `main` adalah release terpisah setelah seluruh P0 selesai.
+
+### 3.3 PR #9 dan workflow
+
+PR #9 — [docs: refresh P0 status after latest audit](https://github.com/Shinsude/SuksesSNBT/pull/9)
+- Status: OPEN, belum merged.
+- Base: integration.
+- Head: `docs/p0-status-refresh-2026-12-01`.
+- Perubahan: satu dokumen audit, 101 baris tambahan.
+- Workflow run #305 (ID `46651953810`): **success**.
+- Job `verify`: seluruh langkah selesai sukses, termasuk tautan/PWA, Android TWA, JS syntax, question bank, tryout, keamanan bank soal, progress ownership/offline retention, auth wiring, dan Admin authorization/CRUD/audit contract.
+
+PR #9 tidak diubah. PR #8 sebelumnya telah merged ke integration dengan CI sukses; PR #9 tetap menunggu review/keputusan pemilik.
+
+### 3.4 Branch protection
+
+- Endpoint rulesets repository mengembalikan array kosong.
+- Pembacaan legacy branch protection ditolak koneksi GitHub dengan HTTP 403 (permission integration tidak mencakup endpoint administrasi tersebut). Audit sebelumnya mencatat `protected: false` untuk `main` dan integration.
+- Tidak ada aturan perlindungan yang dapat dipastikan aktif saat ini.
+
+**Tindakan pemilik:** di GitHub Settings, aktifkan PR wajib untuk `main` dan integration; wajibkan status check `verify`; blokir force-push dan penghapusan branch; wajibkan review independen bila reviewer tersedia. Jangan jadikan status CI saja sebagai pengganti review keamanan.
+
+## 4. Supabase migration drift
+
+Database mencatat delapan migration berikut:
+
+| Version database | Nama |
+|---|---|
+| `20261114100705` | `snbt_user_progress` |
+| `20261115181922` | `harden_snbt_table_permissions` |
+| `20261124014412` | `create_admin_content_management` |
+| `20261124014622` | `lock_content_tables_to_admin_and_index_owners` |
+| `20261124014643` | `optimize_content_admin_rls_policies` |
+| `20261124020338` | `publish_learning_content_read_access` |
+| `20261124020432` | `keep_answer_keys_private` |
+| `20261124021643` | `admin_audit_trail_and_content_indexes` |
+
+Branch integration hanya melacak dua file:
+- `supabase/migrations/202611140001_snbt_user_progress.sql`
+- `supabase/migrations/20261116000000_harden_snbt_table_permissions.sql`
+
+Nama migration cocok secara semantik untuk dua entri pertama, tetapi versi file repository berbeda dari versi yang tercatat pada database. Enam migration terakhir belum memiliki SQL historis yang dapat dibuktikan dari dua file yang tersedia. Pemeriksaan commit search tidak menemukan sumber historis sah untuk enam SQL tersebut. Tidak dibuat migration palsu dan tidak diterapkan DDL.
+
+Schema aktual yang dibaca menunjukkan tabel `profiles`, `progress_entries`, `learning_materials`, `question_banks`, `questions`, `app_settings`, dan `admin_audit_logs`. Migration drift harus diselesaikan dengan dump schema aktual dan rekonstruksi terverifikasi sebelum file migration baru diberi urutan yang dapat dieksekusi.
+
+**Status:** OPEN — tidak ada migration produksi dijalankan.
+
+## 5. Audit RLS, ownership, grants, dan Advisor
+
+### 5.1 Ownership dan RLS
+
+Policy aktual yang dibaca:
+- `profiles`: SELECT/INSERT/UPDATE dibatasi `auth.uid() = id`.
+- `progress_entries`: SELECT/INSERT/UPDATE/DELETE dibatasi `auth.uid() = user_id`.
+- `learning_materials`: admin manage memakai `app_metadata.role=admin` atau `app_metadata.admin=true`; publik dapat SELECT hanya row berstatus `published`.
+- `question_banks`: pola serupa, dengan SELECT publik hanya untuk bank `published`.
+- `questions`: policy admin manage; akses soal publik disediakan oleh Edge Function practice menggunakan service role, bukan pembacaan tabel langsung dari browser.
+
+Ini mendukung isolasi progress per pemilik dan memisahkan kunci jawaban dari akses langsung siswa. Namun pengujian policy menggunakan dua akun nyata (siswa A/siswa B/admin) belum dijalankan pada rangkaian ini.
+
+### 5.2 Admin audit logs
+
+- `admin_audit_logs` memiliki RLS aktif dan tidak memiliki policy.
+- Grant yang terlihat hanya untuk `postgres` dan `service_role`; tidak terlihat grant untuk `anon` atau `authenticated`.
+- Jumlah baris saat pemeriksaan: 0.
+- Karena akses API pengguna biasa tidak diberikan dan Edge Function admin memakai service role, temuan Advisor `rls_enabled_no_policy` diklasifikasikan sebagai **informational / intentional isolation**, bukan bukti kebocoran langsung.
+- Tetapi log masih kosong; end-to-end write/read audit log belum dibuktikan melalui tindakan admin nyata.
+
+### 5.3 Temuan Security Advisor
+
+| Temuan | Penilaian | Status |
+|---|---|---|
+| Leaked password protection disabled | Hardening autentikasi; perlu dinilai dampak UX/reset dan diaktifkan pemilik | OPEN |
+| Duplicate index `questions_bank_order_idx` dan `questions_bank_sort_idx` | Definisi keduanya identik: btree `(bank_id, sort_order)`; redundan, menambah biaya storage/write | OPEN |
+| Multiple permissive SELECT pada `learning_materials` dan `question_banks` | Terjadi karena policy admin `ALL` dan policy publik `SELECT published`; OR policy memang memungkinkan akses sesuai maksud. Ini lebih tepat diperlakukan sebagai optimasi/kejelasan policy, bukan bukti bypass admin | REVIEW |
+| RLS aktif tanpa policy pada `admin_audit_logs` | Informasional; grants hanya postgres/service_role, tidak ada akses langsung authenticated/anon | REVIEWED — intentional |
+
+Tidak ada policy, index, grant, atau Auth setting yang diubah. Penghapusan salah satu index dan penyederhanaan policy baru boleh dibuat sebagai migration setelah baseline migration dipulihkan dan diverifikasi.
+
+## 6. Edge Functions dan endpoint practice
+
+### 6.1 `admin-api`
+
+- Production: version **9**, `verify_jwt=true`.
+- `admin-api-preview`: version **4**, `verify_jwt=true`.
+- Source preview cocok dengan source repository integration pada pemeriksaan sebelumnya.
+- Source production berbeda dari repository/preview (audit sebelumnya menemukan sekitar 94 baris berbeda). Production memiliki implementasi yang tidak boleh ditimpa tanpa review kompatibilitas.
+- Source admin memvalidasi bearer token melalui `auth.getUser`, lalu memakai service-role client untuk operasi admin. Peran admin bersumber dari `app_metadata`, bukan `user_metadata`.
+
+**Status:** perbedaan source dicatat; tidak ada deploy ke production atau preview dalam rangkaian ini.
+
+### 6.2 `student-practice-preview`
+
+- Deployed version **6**, `verify_jwt=false`.
+- Endpoint menerima request POST publik.
+- Aksi `check-answer` membaca `correct_answer` di server dan mengembalikan `is_correct` serta pembahasan; huruf kunci tidak dikirim secara eksplisit.
+- Tidak ditemukan rate limiting terdistribusi, kuota per identitas, atau mekanisme anti-automation di source.
+- Karena respons benar/salah menjadi oracle, percobaan jawaban berulang dapat digunakan untuk enumerasi kunci.
+
+**Keputusan implementasi:** belum membuat patch rate limiter berbasis in-memory karena tidak terdistribusi dan mudah dilewati ketika ada beberapa instance. Solusi yang benar memerlukan penyimpanan counter atomik (mis. tabel/RPC Postgres atau layanan rate-limit eksternal), sumber identitas/IP tepercaya, batas per identitas dan per bank/soal, TTL, respons 429, serta logging tanpa menyimpan jawaban sensitif. Penambahan schema baru harus menunggu rekonsiliasi migration; autentikasi wajib juga tidak boleh dipaksakan sebelum dipastikan kompatibel dengan peserta yang belum login.
+
+**Status:** OPEN — belum ada solusi abuse control yang terpasang dan belum ada deploy.
+
+## 7. Floot dan APK Admin
+
+Daftar Floot yang tersedia menampilkan:
+1. `SNBT Learning Center` — project ID `c046b596-40b8-4741-85a7-afe2b91f721f`.
+2. `Fajrin Agency Sales Dashboard` — project ID `c92cbe3d-b69c-4a8e-90f2-8ddba02ced40`.
+
+File proyek SNBT Learning Center berisi UI pembelajaran peserta, auth, curriculum, quiz runner, dashboard, dan endpoint learning. Tidak ada bukti proyek terpisah APK Admin pada daftar yang tersedia. Karena itu proyek SNBT Learning Center tidak boleh diperlakukan sebagai APK Admin dan tidak diubah untuk menjadi panel admin.
+
+**Status APK Admin:** belum terbukti dibuat sebagai proyek Floot terpisah. Pemilik perlu membuat/menautkan proyek APK Admin khusus atau memberikan ID proyek yang benar sebelum audit lanjutan.
+
+## 8. Pengujian integrasi P0
+
+### 8.1 Otomatis — lulus
+
+Workflow PR #9, run #305:
+- Internal links, manifest, PWA assets.
+- Android TWA configuration.
+- JavaScript syntax.
+- SNBT question bank/packages.
+- Tryout/subtest interaction smoke test.
+- Student question-bank security contract.
+- Progress ownership/offline retention contract.
+- Auth/redirect wiring contract.
+- Admin authorization/CRUD/audit contract.
+
+Semua langkah workflow tersebut selesai dengan conclusion **success**. Ini adalah pemeriksaan otomatis kode/kontrak, bukan bukti setiap alur UI telah berhasil pada akun nyata.
+
+### 8.2 HTTP smoke test — lulus pada pemeriksaan sebelumnya
+
+Preview Vercel terakhir yang tercatat READY:
+`https://suksessnbt-7vjeqdauu-ai-ced3.vercel.app`
+
+GET 200 untuk 10 rute/resource utama:
+`/`, `/materi.html`, `/latihan.html`, `/tryout.html`, `/progres.html`, `/riwayat.html`, `/akun.html`, `/admin.html`, `/manifest.webmanifest`, dan `/service-worker.js`.
+
+Pemeriksaan ini hanya membuktikan HTTP resource tersedia, bukan interaksi browser.
+
+### 8.3 Belum diuji manual / memerlukan akun atau perangkat nyata
+
+- Google OAuth login, callback, dan redirect end-to-end pada preview.
+- Siswa A tidak dapat membaca/mengubah progress siswa B.
+- Admin nyata dapat membuat, mengubah, menghapus, dan mempublikasikan materi/bank soal.
+- Audit log terisi dan hanya dapat diakses service role/admin yang sah.
+- Sinkronisasi progress lintas perangkat dan pemulihan offline.
+- Answer-key privacy dengan inspeksi network/browser dan abuse testing.
+- Rate limit 429 dan ketahanan terhadap multi-instance.
+- PWA install, offline launch, cache invalidation, dan service-worker update pada perangkat.
+- Responsivitas pada Android/iOS nyata dan berbagai ukuran layar.
+- Uji regresi visual serta seluruh navigasi/tautan pada semua halaman materi.
+
+## 9. Daftar PR
+
+| PR | Tujuan | Status |
+|---|---|---|
+| [#3](https://github.com/Shinsude/SuksesSNBT/pull/3) | CI workflow reconciliation | Merged sebelumnya |
+| [#5](https://github.com/Shinsude/SuksesSNBT/pull/5) | Riwayat belajar online | Merged sebelumnya; CI lulus |
+| [#6](https://github.com/Shinsude/SuksesSNBT/pull/6) | Dokumentasi temuan P0 | Merged sebelumnya |
+| [#7](https://github.com/Shinsude/SuksesSNBT/pull/7) | Dokumentasi branch protection | Merged sebelumnya |
+| [#8](https://github.com/Shinsude/SuksesSNBT/pull/8) | Verifikasi P0 1 Desember | Merged sebelumnya; CI lulus |
+| [#9](https://github.com/Shinsude/SuksesSNBT/pull/9) | Refresh status P0 | OPEN; CI sukses |
+| PR laporan final | Dokumen ini | Dibuat dari branch khusus; menunggu CI dan tautan PR setelah pembuatan |
+
+Tidak ada PR perbaikan runtime/database yang dibuat karena tidak ada patch yang dapat dipastikan aman tanpa baseline migration, desain rate-limit terdistribusi yang tervalidasi, atau review kompatibilitas produksi.
+
+## 10. Blocker yang membutuhkan tindakan pemilik
+
+1. **GitHub branch protection:** aktifkan protection untuk `main` dan integration, wajib PR + required check `verify`, blokir force-push/deletion.
+2. **Baseline rekonsiliasi:** putuskan strategi merge konten SEO dari 23 commit main-only; review 16 file overlap per file. Jangan merge PR #9 atau PR final tanpa review.
+3. **Supabase migration source:** sediakan SQL historis yang sah untuk enam migration yang hilang (backup/commit/artefak deployment), atau setujui proses baseline schema aktual yang ditinjau DBA. Jangan menjalankan migration baru sebelum ini selesai.
+4. **Supabase Auth:** pemilik meninjau dan mengaktifkan leaked-password protection setelah menilai dampak pada login/reset password.
+5. **Rate limit practice:** pemilik menyetujui pilihan storage atomik/layanan eksternal dan kebijakan peserta guest vs authenticated; setelah desain, implementasikan dan uji di preview.
+6. **Production admin-api:** pemilik/reviewer membandingkan production v9 dengan preview v4/repository, menetapkan source of truth, dan menyetujui release terpisah bila perlu.
+7. **Akun uji:** sediakan dua akun siswa dan satu akun admin untuk pengujian ownership, CRUD, audit, OAuth, dan progress sync.
+8. **APK Admin:** berikan ID proyek Floot APK Admin jika telah dibuat; bila belum, buat proyek terpisah.
+
+## 11. Langkah penutupan P0
+
+1. Aktifkan branch protection.
+2. Rekonsiliasi migration history dengan schema aktual dan commit SQL historis yang terbukti.
+3. Buat PR migration cleanup terpisah (duplicate index, review policy) setelah baseline valid.
+4. Implementasikan distributed rate limit pada practice endpoint dan uji abuse/429.
+5. Review perbedaan `admin-api` production v9 vs preview/repo; tetapkan release source.
+6. Jalankan Google OAuth, siswa A/B, admin CRUD, audit log, progress sync, answer-key privacy, PWA/offline, dan mobile QA manual.
+7. Rekonsiliasi SEO/content main ke integration melalui PR bertahap dan regression test.
+8. Pastikan seluruh PR perbaikan memiliki CI sukses, review, rollback plan, dan persetujuan owner.
+9. Lakukan keputusan release ke `main` hanya melalui PR terpisah setelah semua gate P0 lulus.
+
+## 12. Keputusan GO / NO-GO
+
+**P0: OPEN. NO-GO untuk menyatakan P0 selesai.**
+
+CI otomatis dan smoke test HTTP memberi sinyal baik untuk baseline integration, tetapi masih ada blocker keamanan (practice endpoint tanpa distributed rate limit), migration drift, branch protection, perbedaan Edge Function production, serta QA autentikasi/otorisasi dan perangkat nyata yang belum dijalankan.
+
+**P1: belum aman dimulai sebagai pekerjaan release yang bergantung pada baseline stabil.** Pekerjaan P1 yang terisolasi dan tidak mengubah baseline/produksi boleh dipersiapkan paralel, tetapi tidak boleh dianggap sebagai izin untuk merge/deploy.
+
+---
+
+## Catatan keselamatan
+
+Pada rangkaian ini tidak dilakukan:
+- commit atau merge ke `main`;
+- merge PR #9 atau PR lain;
+- perubahan schema, data, RLS, grants, atau index Supabase;
+- perubahan konfigurasi Auth;
+- deploy atau penggantian Edge Function produksi;
+- perubahan kredensial, penghapusan branch, atau penghapusan data.
