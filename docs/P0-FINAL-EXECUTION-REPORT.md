@@ -95,6 +95,21 @@ Main juga memiliki halaman/fitur yang tidak boleh hilang saat rekonsiliasi: `con
 4. Uji seluruh halaman materi dan tujuh subtes latihan setelah setiap kelompok adaptasi.
 5. Ajukan PR menuju integration; jangan merge otomatis. Keputusan merge ke `main` adalah release terpisah setelah seluruh P0 selesai.
 
+### 3.2.1 Hasil inspeksi konten pada 16 file overlap
+
+Konten kedua sisi diambil untuk seluruh 16 path overlap (16 pasangan file) dan dibandingkan berdasarkan baris. Ringkasan temuan:
+- `index.html`: kedua sisi berbeda pada title, description, dan theme color; metadata SEO dari main perlu digabung dengan layout/brand integration, bukan mengganti file.
+- `js/latihan.js` dan `latihan.html`: perbedaan arsitektur paling besar. Main memiliki implementasi latihan interaktif tujuh subtes dan integrasi Supabase; integration memakai shell latihan ringkas yang terhubung ke desain dan alur yang sudah ada. Port fitur perlu adaptasi, bukan overwrite.
+- `js/supabase-client.js`: main memakai ES module dan inisialisasi client langsung; integration memakai konfigurasi global `window.SNBT_SUPABASE_CONFIG`/SDK global. Mengganti file dengan versi main dapat memutus seluruh halaman yang bergantung pada global client.
+- `js/main.js`: fungsi navigasi serupa tetapi format/struktur berbeda; integrasi perlu mempertahankan binding elemen dan handler yang dipakai semua halaman.
+- `materi.html` dan enam halaman kategori materi yang dibandingkan: main membawa canonical dan metadata SEO yang lebih lengkap; integration membawa CSS design-system/UX yang tidak boleh hilang.
+- `css/materi.css`: main menambahkan gaya breadcrumb; integration memiliki aturan visual yang perlu dipertahankan.
+- `materi/ppu-pertemuan-1.html`: main 216 baris vs integration 60 baris; indikasi kuat konten materi main jauh lebih lengkap, sehingga konten substantif harus dipertahankan saat menyesuaikan kerangka integration.
+- `offline.html`: main membawa metadata robots/noindex dan title/brand; integration memiliki wiring manifest/PWA yang harus tetap berjalan.
+- Halaman `materi/literasi-indonesia.html`, `materi/literasi-inggris.html`, `materi/pbm.html`, `materi/penalaran-matematika.html`, `materi/penalaran-umum.html`, `materi/pk.html`, dan `materi/ppu.html` memiliki metadata SEO/canonical lebih kaya di main, sementara integration memiliki CSS/UX lokal yang harus dipertahankan.
+
+Kesimpulan inspeksi: jangan cherry-pick commit yang mengganti file overlap secara utuh. Bawa metadata SEO secara terarah, port fitur latihan dalam adapter yang sesuai dengan client integration, dan gabungkan isi materi per section. Pemeriksaan ini membandingkan isi file/baris dan mengidentifikasi area konflik; belum merupakan review editorial setiap paragraf atau browser QA.
+
 ### 3.3 PR #9 dan workflow
 
 PR #9 — [docs: refresh P0 status after latest audit](https://github.com/Shinsude/SuksesSNBT/pull/9)
