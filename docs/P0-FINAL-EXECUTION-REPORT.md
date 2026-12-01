@@ -197,7 +197,15 @@ Tidak ada policy, index, grant, atau Auth setting yang diubah. Penghapusan salah
 - Source production berbeda dari repository/preview (audit sebelumnya menemukan sekitar 94 baris berbeda). Production memiliki implementasi yang tidak boleh ditimpa tanpa review kompatibilitas.
 - Source admin memvalidasi bearer token melalui `auth.getUser`, lalu memakai service-role client untuk operasi admin. Peran admin bersumber dari `app_metadata`, bukan `user_metadata`.
 
-**Status:** perbedaan source dicatat; tidak ada deploy ke production atau preview dalam rangkaian ini.
+**Hasil inspeksi source lanjutan (1 Desember 2026):**
+- Source `admin-api-preview` v4 memiliki ukuran 18.391 byte dan hash deployment `35df73b8e0530be46ef32634997b5aa27a60882e80487dd5418ac29054746efd`. Isinya **identik** dengan file repository integration `supabase/functions/admin-api/index.ts` (blob `d68b7ea736d89a386b66c6fb0946ab2df5246d81`).
+- Source production `admin-api` v9 berukuran 16.181 byte dan hash `a2cf6cd1cb3c41b34c4141bf612b44577fd38fcab685be3503d071214c962069`; source ini **tidak identik** dengan source integration/preview.
+- Pada jalur simpan dan hapus konten, source production mengabaikan hasil kegagalan penulisan audit log setelah mutasi data berhasil. Source integration/preview memeriksa hasil audit; jika gagal, ia mencoba rollback dan mengembalikan error. Ini adalah perbedaan integritas audit yang material.
+- Source integration/preview juga memvalidasi opsi soal sebagai teks tidak kosong, memastikan opsi unik, dan memastikan `correct_answer` cocok dengan salah satu opsi. Validasi ini tidak ada selengkap itu pada source production.
+- Keduanya memiliki action admin yang sama secara umum, tetapi tidak boleh dianggap setara. **Source production v9 tertinggal dari source integration/preview pada jaminan audit dan validasi data.**
+- Rekomendasi rilis: pertahankan source integration/preview sebagai kandidat, lakukan regression test CRUD, audit-failure/rollback, dan bootstrap owner pada Preview; setelah pemilik menyetujui serta reviewer memeriksa diff, promosikan melalui deployment terencana dengan rollback plan. Tidak ada deployment dilakukan dalam audit ini.
+
+**Status:** OPEN — source production v9 perlu direkonsiliasi; jangan deploy otomatis atau menganggap preview sudah menjadi produksi.
 
 ### 6.2 `student-practice-preview`
 
