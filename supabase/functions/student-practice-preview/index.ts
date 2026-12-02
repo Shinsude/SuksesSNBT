@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
       const questions = (data || []).map((item) => ({
         id: item.id, prompt: item.prompt, difficulty: item.difficulty,
         options: Array.isArray(item.options) ? item.options.map((text: string, index: number) => ({
-          id: String.fromCharCode(65 + index), text: String(text).replace(/^[A-H](?:[.)\\s:-]+)?/i, "").trim() || String(text),
+          id: String.fromCharCode(65 + index), text: String(text).replace(/^[A-H](?:[.)\s:-]+)?/i, "").trim() || String(text),
         })) : [],
       })).filter((item) => item.options.length >= 2 && item.options.length <= 8);
       return json({ bank: { id: bank.id, title: bank.title, subject: bank.subject, description: bank.description }, questions });
@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       if (!uuid(body.question_id)) return fail("Soal tidak valid.");
       const answer = clean(body.answer, 8).toUpperCase();
       if (!/^[A-H]$/.test(answer)) return fail("Pilih salah satu jawaban yang tersedia.");
-      // Supabase Edge gateway injects x-real-ip. Never trust client-supplied X-Forwarded-For.
+      // Cloudflare ingress supplies CF-Connecting-IP for ordinary proxied requests. Never trust client-supplied X-Forwarded-For.
       const clientIp = clean(req.headers.get("cf-connecting-ip"), 100);
       if (!clientIp) return fail("Identitas permintaan tidak tersedia. Coba kembali.", 503);
       const questionId = clean(body.question_id, 64);
@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
       const storedAnswer = clean(question.correct_answer, 1000).toUpperCase();
       const correctIndex = question.options.findIndex((option: string, optionIndex: number) => {
         const optionText = String(option).trim();
-        const optionLabel = optionText.match(/^([A-H])(?:[.)\\s:-]|$)/i)?.[1]?.toUpperCase();
+        const optionLabel = optionText.match(/^([A-H])(?:[.)\s:-]|$)/i)?.[1]?.toUpperCase();
         return storedAnswer === String.fromCharCode(65 + optionIndex) ||
           storedAnswer === optionLabel || storedAnswer === optionText.toUpperCase();
       });
