@@ -90,7 +90,7 @@ form.addEventListener("submit", async (event) => {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: window.location.origin + "/dashboard.html"
+          emailRedirectTo: window.location.origin
         }
       });
       if (error) throw error;
@@ -98,8 +98,8 @@ form.addEventListener("submit", async (event) => {
         showStatus("Akun berhasil dibuat. Mengalihkan ke dashboard…", "success");
         window.location.replace("dashboard.html");
       } else {
-        showStatus("Pendaftaran diterima. Periksa email untuk verifikasi akun sebelum masuk.", "success");
         setMode("signin");
+        showStatus("Pendaftaran diterima. Periksa email untuk verifikasi akun sebelum masuk.", "success");
       }
       return;
     }
@@ -168,7 +168,7 @@ $("#googleLogin").addEventListener("click", async () => {
   showStatus("Menghubungkan ke Google…");
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: window.location.origin + "/dashboard.html" }
+    options: { redirectTo: window.location.origin }
   });
   if (error) {
     showStatus(error.message || "Login Google belum berhasil.", "error");
