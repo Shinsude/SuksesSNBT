@@ -345,7 +345,7 @@ Pada rangkaian ini tidak dilakukan:
 ### 13.2 CI terbaru
 
 - Dokumentasi PR #10 HEAD commit `8fdccc15724aede701c8a392c0468d9c0ba4d831`, run #311: **success**, job `verify` dan semua pemeriksaan yang tercatat selesai.
-- PR #11 run #312 pada snapshot merge awal gagal di pemeriksaan `verify_student_practice.js`, karena assertion masih mengharapkan bentuk query lama `clean(body.question_id)`; implementasi mengubahnya ke variabel `questionId` setelah validasi UUID. Assertion diperbarui agar sesuai dengan query baru dan memeriksa header `cf-connecting-ip`. HEAD PR #11 `a6826ae3bb77480fe17522b2a9954cb12ed94187` kemudian diuji ulang pada run #315: **success**, seluruh 12 pemeriksaan workflow lulus. PR tetap draft karena migration drift menghalangi runtime DB/concurrency test dan header gateway belum diprobe.
+- PR #11 run #312 pada snapshot merge awal gagal pada assertion lama. Assertion diperbarui dan run #315 pada HEAD `a6826ae3bb77480fe17522b2a9954cb12ed94187` **success (12/12)**. Setelah itu bucket hash diperkuat menjadi HMAC-SHA256 dengan secret server-side dan Retry-After diekspos untuk browser. HEAD terkini `862888798cdeb9d3981095d285bbe7e2bdeb5141`; workflow run #319 masih pending saat refresh ini. Karena perubahan HMAC terakhir belum mendapat hasil CI dan migration drift menghalangi runtime DB/concurrency test, PR tetap draft.
 
 ### 13.3 Detail migration dan RLS yang diperiksa ulang
 
@@ -369,8 +369,20 @@ Header identitas memakai `cf-connecting-ip`, tidak menggunakan `x-forwarded-for`
 
 **Belum boleh dianggap siap deploy:** CI awal gagal pada assertion lama, assertion sudah diperbarui tetapi CI HEAD terbaru belum diverifikasi; belum ada runtime SQL test, concurrent load test, request probe untuk memastikan header yang diterima, dan migration drift masih belum selesai. PR tetap DRAFT.
 
-### 13.5 Status penutupan
+### 13.5 Rekonsiliasi metadata SEO — PR #12
+
+Branch `feat/p0-seo-metadata-reconciliation`, PR [#12](https://github.com/Shinsude/SuksesSNBT/pull/12), draft menuju integration. Metadata dari main (title, description, canonical, Open Graph, Twitter Card) dipindahkan secara selektif ke 11 halaman publik yang juga ada di integration: homepage, materi index, latihan, dan delapan halaman materi. `offline.html` tetap noindex. Body, CSS, JS, Supabase client, autentikasi, dan wiring PWA integration tidak diganti. Ditambahkan `scripts/verify_seo_metadata.js` dan step CI.
+
+- Branch head saat refresh: `0ec830565823631d8404ebe70d79ca85bcf9ccb4`.
+- Vercel Preview: deployment sedang building pada saat snapshot awal, URL `https://suksessnbt-git-feat-p0-seo-metadata-reconciliation-ai-ced3.vercel.app`.
+- GitHub Actions run untuk HEAD ini belum muncul pada saat refresh. PR masih draft; metadata perlu CI lulus dan browser QA sebelum siap review.
+- Structured data, konten artikel utama yang hanya ada di main, dan sitemap tidak di-port pada PR ini. Itu tetap bagian rekonsiliasi terpisah; tidak dilakukan blind copy.
+
+### 13.6 Status penutupan
 
 - APK Admin terpisah sudah dibuat sebagai proyek Floot demo; pembuatan proyek bukan lagi blocker. Build APK installable, auth/backend dan CRUD persisten masih belum dikerjakan.
 - PR #11 adalah satu-satunya PR runtime kandidat yang dibuat pada rangkaian 2 Desember. Tidak ada merge, deployment Supabase, migration apply, perubahan Auth, atau perubahan production.
 - P0 tetap **OPEN / NO-GO**. P1 hanya boleh berjalan pada task terisolasi yang tidak membutuhkan baseline stabil atau perubahan production.
+
+
+**Refresh tambahan 2 Desember 2026:** PR #11 latest CI run #319 masih pending; PR #12 masih menunggu workflow metadata dan browser verification. Kedua PR tetap draft. PR #10 report branch terakhir mendapat Vercel Preview success; GitHub Actions pada commit dokumen paling baru belum terkonfirmasi.
