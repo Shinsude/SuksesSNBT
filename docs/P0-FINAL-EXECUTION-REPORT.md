@@ -433,3 +433,39 @@ Tidak ada merge, migration apply, perubahan Supabase Auth, deployment Edge Funct
 Pembaruan §14 dikomit sebagai `b3c465638bc85b227d6986b95408b3c41986a276`. GitHub Actions run #332 (ID `46876346080`) selesai dengan **success**; seluruh langkah job `verify` lulus. Vercel Preview status juga **success/READY**: https://vercel.com/ai-ced3/suksessnbt/7YevBrLA29w1TGdCzRvF9XupeSts.
 
 Dengan demikian laporan P0 terbaru sudah melewati CI dan Preview build. Ini hanya validasi dokumentasi dan tidak mengubah status gate P0.
+
+
+## 15. Refresh verifikasi CI — 2 Desember 2026, 19:55 WIB
+
+Bagian ini adalah snapshot terbaru dan mengoreksi status CI pada §13–§14 yang kini sudah lebih lama.
+
+| PR | HEAD terverifikasi | GitHub Actions terbaru | Hasil job |
+|---|---|---|---|
+| #10 laporan P0 | `8c810da820213061124605d511e694a258b18f5e` | Run #333 — **success** | `verify` sukses |
+| #11 rate limiter | `862888798cdeb9d3981095d285bbe7e2bdeb5141` | Run #319 — **success** | `verify` sukses; seluruh 12 langkah termasuk distributed rate-limit contract berhasil |
+| #12 SEO metadata | `0ec830565823631d8404ebe70d79ca85bcf9ccb4` | Run #328 — **success** | `verify` sukses; seluruh 12 langkah termasuk canonical/social metadata berhasil |
+
+Rincian run #319 PR #11: internal links/PWA, Android TWA, JavaScript syntax, question bank, tryout interactions, question-bank security, progress/offline retention, distributed rate-limit contract, auth redirect, dan admin authorization/CRUD/audit contract seluruhnya sukses.
+
+Rincian run #328 PR #12: seluruh pemeriksaan yang sama sukses, termasuk pemeriksaan canonical dan social metadata.
+
+### 15.1 Review kode rate limiter PR #11
+
+Source branch telah diperiksa ulang:
+- Counter tersimpan di tabel Postgres dengan primary key bucket hash dan upsert atomik.
+- Tabel memakai RLS; akses tabel dan RPC dicabut untuk `public`, `anon`, dan `authenticated`, lalu diberikan hanya kepada `service_role`.
+- Identitas bucket di-HMAC-SHA256; raw IP tidak ditulis ke tabel.
+- Batas 15 request per soal dan 80 request per bank per 5 menit; respons melewati ambang adalah 429 dengan `Retry-After`.
+- Kegagalan RPC limiter mengembalikan 503 (fail closed).
+- Endpoint membaca `cf-connecting-ip` dan tidak mempercayai `x-forwarded-for`.
+
+**Batas yang tetap menghalangi rilis:** migration `20261202100000_practice_rate_limit.sql` belum diterapkan pada database uji; belum ada uji concurrency terhadap Postgres aktual; belum dibuktikan bahwa request melalui gateway Supabase proyek ini benar-benar membawa header `cf-connecting-ip` yang tepercaya; belum ada abuse/load test. Karena itu PR #11 tetap DRAFT dan tidak boleh dideploy. CI yang sukses hanya memverifikasi kontrak statis, bukan runtime DB/gateway.
+
+### 15.2 Status PR dan keputusan
+
+- PR #10: OPEN, laporan dokumentasi; CI terbaru success.
+- PR #11: OPEN dan DRAFT; CI terbaru success, tetapi runtime gate belum terpenuhi.
+- PR #12: OPEN, kandidat metadata SEO; CI terbaru success. Editorial review dan validasi Search Console tetap belum dilakukan.
+- Tidak ada PR yang di-merge. Tidak ada migration yang dijalankan, Edge Function yang dideploy, Auth setting yang diubah, atau perubahan produksi.
+
+**Keputusan:** P0 tetap **OPEN — NO-GO**. Lulusnya CI memperkuat kesiapan review dua kandidat perubahan, tetapi tidak menyelesaikan migration drift, pemeriksaan runtime limiter, rekonsiliasi production `admin-api`, hardening Auth, branch protection, maupun QA akun/perangkat nyata.
