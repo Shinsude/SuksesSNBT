@@ -13,6 +13,8 @@ assert.match(migration, /grant execute on function public\.consume_practice_rate
 assert.match(fn, /cf-connecting-ip/);
 assert.doesNotMatch(fn, /x-forwarded-for/);
 assert.match(fn, /consume_practice_rate_limit/);
+assert.match(fn, /name: "HMAC"/);
+assert.match(fn, /Access-Control-Expose-Headers.*Retry-After/);
 assert.match(fn, /"question", 15/);
 assert.match(fn, /"bank", 80/);
 assert.match(fn, /status: 429/);
