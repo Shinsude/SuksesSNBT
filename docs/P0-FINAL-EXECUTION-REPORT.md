@@ -345,7 +345,7 @@ Pada rangkaian ini tidak dilakukan:
 ### 13.2 CI terbaru
 
 - Dokumentasi PR #10 HEAD commit `8fdccc15724aede701c8a392c0468d9c0ba4d831`, run #311: **success**, job `verify` dan semua pemeriksaan yang tercatat selesai.
-- PR #11 run #312 pada snapshot merge awal gagal pada assertion lama. Assertion diperbarui dan run #315 pada HEAD `a6826ae3bb77480fe17522b2a9954cb12ed94187` **success (12/12)**. Setelah itu bucket hash diperkuat menjadi HMAC-SHA256 dengan secret server-side dan Retry-After diekspos untuk browser. HEAD terkini `862888798cdeb9d3981095d285bbe7e2bdeb5141`; workflow run #319 masih pending saat refresh ini. Karena perubahan HMAC terakhir belum mendapat hasil CI dan migration drift menghalangi runtime DB/concurrency test, PR tetap draft.
+- PR #11 run #312 pada snapshot merge awal gagal pada assertion lama. Assertion diperbarui dan run #315 pada HEAD `a6826ae3bb77480fe17522b2a9954cb12ed94187` **success (12/12)**. Setelah itu bucket hash diperkuat menjadi HMAC-SHA256 dengan secret server-side dan Retry-After diekspos untuk browser. HEAD terkini `862888798cdeb9d3981095d285bbe7e2bdeb5141`; workflow run #319 masih queued saat refresh terakhir ini; job `verify` belum mulai. Karena perubahan HMAC terakhir belum mendapat hasil CI dan migration drift menghalangi runtime DB/concurrency test, PR tetap draft.
 
 ### 13.3 Detail migration dan RLS yang diperiksa ulang
 
