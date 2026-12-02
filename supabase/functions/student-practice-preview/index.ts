@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
       const answer = clean(body.answer, 8).toUpperCase();
       if (!/^[A-H]$/.test(answer)) return fail("Pilih salah satu jawaban yang tersedia.");
       // Supabase Edge gateway injects x-real-ip. Never trust client-supplied X-Forwarded-For.
-      const clientIp = clean(req.headers.get("x-real-ip"), 100);
+      const clientIp = clean(req.headers.get("cf-connecting-ip"), 100);
       if (!clientIp) return fail("Identitas permintaan tidak tersedia. Coba kembali.", 503);
       const questionId = clean(body.question_id, 64);
       const limits = await Promise.all([
