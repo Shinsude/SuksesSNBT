@@ -7,24 +7,38 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta name="robots" content="noindex, follow" />
-  <title>Masuk — SNBT Learning Center</title>
+  <title>Masuk atau Daftar — SNBT Learning Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .auth-wrap{min-height:calc(100vh - 80px);display:grid;place-items:center;padding:48px 16px}
-    .auth-card{width:min(100%,460px);background:#fff;border:1px solid #e5eaf2;border-radius:24px;padding:36px;box-shadow:0 18px 55px rgba(15,23,42,.08);text-align:center}
+    .auth-card{width:min(100%,480px);background:#fff;border:1px solid #e5eaf2;border-radius:24px;padding:clamp(24px,5vw,36px);box-shadow:0 18px 55px rgba(15,23,42,.08);text-align:center}
     .auth-logo{width:58px;height:58px;margin:0 auto 18px;border-radius:17px;display:grid;place-items:center;background:#2563eb;color:#fff;font-weight:800;font-size:22px}
     .auth-card h1{font-size:27px;margin:0 0 10px;color:#14213d}
-    .auth-card p{color:#64748b;line-height:1.7;margin:0 0 24px}
-    .google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #dbe2ea;border-radius:12px;padding:14px;background:#fff;color:#1e293b;font:700 15px inherit;cursor:pointer}
-    .google-btn:disabled{opacity:.6;cursor:wait}
+    .auth-card .intro{color:#64748b;line-height:1.7;margin:0 0 22px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#f1f5f9;border-radius:12px;margin:0 0 18px}
+    .auth-tab{border:0;border-radius:9px;padding:11px;background:transparent;color:#475569;font:600 14px inherit;cursor:pointer}
+    .auth-tab[aria-selected="true"]{background:#fff;color:#1d4ed8;box-shadow:0 1px 4px #0f172a18}
+    .auth-form{display:grid;gap:12px;text-align:left}
+    .auth-form label{display:grid;gap:6px;color:#334155;font-size:13px;font-weight:700}
+    .auth-form input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:13px 14px;font:inherit;color:#0f172a}
+    .auth-form input:focus{outline:3px solid #bfdbfe;border-color:#2563eb}
+    .auth-submit,.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:14px;font:700 15px inherit;cursor:pointer}
+    .auth-submit{border:0;background:#2563eb;color:#fff;margin-top:4px}
+    .google-btn{border:1px solid #dbe2ea;background:#fff;color:#1e293b}
+    .auth-submit:disabled,.google-btn:disabled{opacity:.6;cursor:wait}
     .google-mark{font-weight:800;font-size:19px;color:#4285f4}
-    #loginStatus{min-height:24px;margin:16px 0 0;font-size:13px}
+    .auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;color:#2563eb;font-size:13px}
+    .auth-links button{border:0;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:0}
+    .auth-divider{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:12px;margin:18px 0}
+    .auth-divider:before,.auth-divider:after{content:"";height:1px;background:#e2e8f0;flex:1}
+    #loginStatus{min-height:24px;margin:14px 0 0;font-size:13px;color:#475569;line-height:1.5}
     #loginStatus[data-state="error"]{color:#b91c1c}
-    .auth-back{display:inline-block;margin-top:22px;color:#2563eb;font-weight:700;text-decoration:none}
-    @media(max-width:520px){.auth-card{padding:28px 20px}}
+    #loginStatus[data-state="success"]{color:#047857}
+    .auth-back{display:inline-block;margin-top:20px;color:#2563eb;font-weight:700;text-decoration:none}
+    [hidden]{display:none!important}
   </style>
 </head>
 <body>
@@ -36,9 +50,56 @@
   <main class="auth-wrap" id="main">
     <section class="auth-card" aria-labelledby="authTitle">
       <div class="auth-logo" aria-hidden="true">SN</div>
-      <h1 id="authTitle">Selamat datang kembali!</h1>
-      <p>Masuk untuk menyimpan aktivitas belajar, melihat perkembangan, dan melanjutkan persiapan SNBT kamu.</p>
-      <button id="googleLogin" class="google-btn" type="button"><span class="google-mark" aria-hidden="true">G</span> Lanjutkan dengan Google</button>
+      <h1 id="authTitle">Selamat datang!</h1>
+      <p class="intro" id="authIntro">Masuk untuk menyimpan aktivitas belajar dan memantau perkembangan persiapan SNBT kamu.</p>
+
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Akses akun">
+        <button class="auth-tab" id="signInTab" type="button" role="tab" aria-selected="true">Masuk</button>
+        <button class="auth-tab" id="signUpTab" type="button" role="tab" aria-selected="false">Daftar</button>
+      </div>
+
+      <form class="auth-form" id="emailForm">
+        <label id="nameField" hidden>Nama lengkap
+          <input id="fullName" name="name" type="text" autocomplete="name" maxlength="80" />
+        </label>
+        <label>Email
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </label>
+        <label id="passwordField">Kata sandi
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required />
+        </label>
+        <label id="confirmField" hidden>Ulangi kata sandi
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" />
+        </label>
+        <button class="auth-submit" id="emailSubmit" type="submit">Masuk ke akun</button>
+      </form>
+
+      <div class="auth-links" id="authLinks">
+        <button id="forgotPassword" type="button">Lupa kata sandi?</button>
+      </div>
+
+      <form class="auth-form" id="resetForm" hidden>
+        <label>Email akun
+          <input id="resetEmail" type="email" autocomplete="email" required />
+        </label>
+        <button class="auth-submit" type="submit">Kirim tautan reset</button>
+        <div class="auth-links"><button id="backToSignIn" type="button">← Kembali ke masuk</button></div>
+      </form>
+
+      <form class="auth-form" id="recoveryForm" hidden>
+        <label>Kata sandi baru
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <label>Ulangi kata sandi baru
+          <input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <button class="auth-submit" type="submit">Simpan kata sandi baru</button>
+      </form>
+
+      <div id="socialLogin">
+        <div class="auth-divider">atau</div>
+        <button id="googleLogin" class="google-btn" type="button"><span class="google-mark" aria-hidden="true">G</span> Lanjutkan dengan Google</button>
+      </div>
       <p id="loginStatus" role="status" aria-live="polite"></p>
       <a class="auth-back" href="index.html">← Kembali ke beranda</a>
     </section>
