@@ -40,6 +40,8 @@ jobs:
         run: node scripts/verify_student_practice.js
       - name: Verify progress ownership and offline retention
         run: node scripts/verify_progress_sync.js
+      - name: Verify distributed practice rate-limit contract
+        run: node scripts/verify_practice_rate_limit.js
       - name: Verify authentication flows and redirect wiring
         run: node scripts/verify_auth.js
       - name: Verify Admin panels, authorization, CRUD and audit contracts
