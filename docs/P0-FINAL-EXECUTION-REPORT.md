@@ -345,7 +345,7 @@ Pada rangkaian ini tidak dilakukan:
 ### 13.2 CI terbaru
 
 - Dokumentasi PR #10 HEAD commit `8fdccc15724aede701c8a392c0468d9c0ba4d831`, run #311: **success**, job `verify` dan semua pemeriksaan yang tercatat selesai.
-- PR #11 run #312 pada snapshot merge awal gagal di pemeriksaan `verify_student_practice.js`, karena assertion masih mengharapkan bentuk query lama `clean(body.question_id)`; implementasi mengubahnya ke variabel `questionId` setelah validasi UUID. Assertion diperbarui agar sesuai dengan query baru dan memeriksa header `cf-connecting-ip`. HEAD PR #11 setelah perbaikan adalah `a6826ae3bb77480fe17522b2a9954cb12ed94187`; status CI untuk HEAD ini belum tersedia pada saat dokumen diperbarui. PR tetap draft, belum dinyatakan lulus.
+- PR #11 run #312 pada snapshot merge awal gagal di pemeriksaan `verify_student_practice.js`, karena assertion masih mengharapkan bentuk query lama `clean(body.question_id)`; implementasi mengubahnya ke variabel `questionId` setelah validasi UUID. Assertion diperbarui agar sesuai dengan query baru dan memeriksa header `cf-connecting-ip`. HEAD PR #11 `a6826ae3bb77480fe17522b2a9954cb12ed94187` kemudian diuji ulang pada run #315: **success**, seluruh 12 pemeriksaan workflow lulus. PR tetap draft karena migration drift menghalangi runtime DB/concurrency test dan header gateway belum diprobe.
 
 ### 13.3 Detail migration dan RLS yang diperiksa ulang
 
