@@ -374,8 +374,9 @@ Header identitas memakai `cf-connecting-ip`, tidak menggunakan `x-forwarded-for`
 Branch `feat/p0-seo-metadata-reconciliation`, PR [#12](https://github.com/Shinsude/SuksesSNBT/pull/12), draft menuju integration. Metadata dari main (title, description, canonical, Open Graph, Twitter Card) dipindahkan secara selektif ke 11 halaman publik yang juga ada di integration: homepage, materi index, latihan, dan delapan halaman materi. `offline.html` tetap noindex. Body, CSS, JS, Supabase client, autentikasi, dan wiring PWA integration tidak diganti. Ditambahkan `scripts/verify_seo_metadata.js` dan step CI.
 
 - Branch head saat refresh: `0ec830565823631d8404ebe70d79ca85bcf9ccb4`.
-- Vercel Preview: deployment sedang building pada saat snapshot awal, URL `https://suksessnbt-git-feat-p0-seo-metadata-reconciliation-ai-ced3.vercel.app`.
-- GitHub Actions run untuk HEAD ini belum muncul pada saat refresh. PR masih draft; metadata perlu CI lulus dan browser QA sebelum siap review.
+- Vercel Preview READY: `https://suksessnbt-git-feat-p0-seo-metadata-reconciliation-ai-ced3.vercel.app`.
+- GitHub Actions run #328 **success**, seluruh 12 pemeriksaan workflow lulus, termasuk step baru canonical/social metadata.
+- PR #12 sudah diubah dari draft menjadi ready-for-review. Manual editorial review dan Search Console validation tetap belum dilakukan.
 - Structured data, konten artikel utama yang hanya ada di main, dan sitemap tidak di-port pada PR ini. Itu tetap bagian rekonsiliasi terpisah; tidak dilakukan blind copy.
 
 ### 13.6 Status penutupan
@@ -385,4 +386,4 @@ Branch `feat/p0-seo-metadata-reconciliation`, PR [#12](https://github.com/Shinsu
 - P0 tetap **OPEN / NO-GO**. P1 hanya boleh berjalan pada task terisolasi yang tidak membutuhkan baseline stabil atau perubahan production.
 
 
-**Refresh tambahan 2 Desember 2026:** PR #11 latest CI run #319 masih pending; PR #12 masih menunggu workflow metadata dan browser verification. Kedua PR tetap draft. PR #10 report branch terakhir mendapat Vercel Preview success; GitHub Actions pada commit dokumen paling baru belum terkonfirmasi.
+**Refresh tambahan 2 Desember 2026:** PR #11 latest CI run #319 masih pending; PR #12 CI #328 success dan ready-for-review; manual editorial review/Search Console validation masih terbuka. Kedua PR tetap draft. PR #10 report branch terakhir mendapat Vercel Preview success; GitHub Actions pada commit dokumen paling baru belum terkonfirmasi.
