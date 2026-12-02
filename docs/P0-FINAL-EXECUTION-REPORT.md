@@ -387,3 +387,42 @@ Branch `feat/p0-seo-metadata-reconciliation`, PR [#12](https://github.com/Shinsu
 
 
 **Refresh tambahan 2 Desember 2026:** PR #11 latest CI run #319 masih pending; PR #12 CI #328 success dan ready-for-review; manual editorial review/Search Console validation masih terbuka. Kedua PR tetap draft. PR #10 report branch terakhir mendapat Vercel Preview success; GitHub Actions pada commit dokumen paling baru belum terkonfirmasi.
+
+## 14. Refresh verifikasi lanjutan — 2 Desember 2026, 18:55 WIB
+
+Pemeriksaan ini memperbarui status CI dan Floot setelah catatan pada §13. Beberapa kalimat di §13 menggambarkan snapshot sebelum CI selesai; gunakan bagian ini sebagai status yang lebih baru.
+
+### 14.1 GitHub Actions dan Vercel
+
+| PR | Branch head | GitHub Actions | Vercel Preview | Status pemeriksaan |
+|---|---|---|---|---|
+| #10 laporan P0 | `0edb4dabf2573317c9d94c700f73f3ac779019ec` | Run #331 — **success**; job `verify` selesai | Preview terdahulu tercatat READY | CI dokumentasi berhasil |
+| #11 rate limiter | `862888798cdeb9d3981095d285bbe7e2bdeb5141` | Run #319 — **success**; job `verify` selesai, seluruh 12 langkah pemeriksaan berhasil | READY: https://suksessnbt-git-feat-p0-practice-rate-limit-ai-ced3.vercel.app | Kontrak statis lulus; runtime DB/gateway/concurrency masih belum diuji |
+| #12 SEO metadata | `0ec830565823631d8404ebe70d79ca85bcf9ccb4` | Run #328 — **success**; job `verify` selesai, seluruh 12 langkah pemeriksaan berhasil | READY: https://suksessnbt-git-feat-p0-seo-metadata-reconciliation-ai-ced3.vercel.app | Canonical/social metadata CI lulus; editorial review/Search Console belum dilakukan |
+
+Run #319 PR #11 mencakup langkah baru `Verify distributed practice rate-limit contract`, yang berhasil. Run #328 PR #12 mencakup `Verify canonical and social metadata`, yang berhasil. Status CI tidak membuktikan migrasi telah diterapkan atau endpoint telah diuji melalui gateway Supabase. Kedua PR belum di-merge.
+
+PR #10 tetap OPEN pada pemeriksaan issue terakhir. PR #11 dan #12 juga tercatat OPEN; tidak ada merge yang dilakukan pada refresh ini. Status draft/ready-for-review PR #12 harus mengikuti label/status aktual yang terlihat pada halaman GitHub; laporan snapshot sebelumnya memiliki catatan yang tidak konsisten tentang status draft-nya.
+
+### 14.2 Floot Admin APK — pengujian proyek langsung
+
+Proyek terpisah `SNBT Learning Center — Admin APK`, ID `b448b39c-e40b-4c6c-86a3-cb90bb6e74a9`, diperiksa langsung:
+
+- Typecheck aplikasi shipping: **clean**.
+- Spec awal `helpers/themeMode.spec.tsx`: **PASS**.
+- Dua hook spec `helpers/useDebounce.spec.tsx` dan `helpers/useMediaQuery.spec.tsx`: **PASS**.
+- Total seluruh spec yang tersedia dan dijalankan: **3 PASS, 0 FAIL**.
+- Typecheck tambahan untuk kedua hook spec: **clean**.
+- Preview berhasil ditangkap pada desktop 1280×800 dan iPhone 393×852; kedua tangkapan menampilkan halaman dashboard awal.
+- Metadata proyek memuat Android application ID `com.suksessnbt.admin`, bahasa `id-ID`, dan nama home screen `SNBT Admin`.
+- Icon dan splash screen belum disetel.
+- Proyek masih belum dipublish; belum ada bukti APK installable berhasil dibangun.
+- UI masih demo dan belum terhubung ke backend admin/API produksi. Tidak ada akun admin, role, secret, atau kredensial yang dibuat.
+
+Pengujian spec dan typecheck adalah validasi kode proyek, bukan uji autentikasi nyata, persistensi CRUD, API authorization, atau instalasi APK.
+
+### 14.3 Keputusan setelah refresh
+
+Status P0 tetap **OPEN — NO-GO**. Dua PR kandidat sekarang telah memiliki CI sukses, dan proyek Floot Admin APK memiliki typecheck/spec yang lulus. Namun rate limiter belum diuji pada database/gateway nyata, migration drift tetap terbuka, source production `admin-api` belum direkonsiliasi, branch protection dan hardening Auth belum dikonfirmasi, serta uji akun/perangkat nyata belum lengkap.
+
+Tidak ada merge, migration apply, perubahan Supabase Auth, deployment Edge Function, publish Floot, atau perubahan produksi pada refresh ini.
