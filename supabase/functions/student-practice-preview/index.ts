@@ -4,6 +4,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, authorization, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Expose-Headers": "Retry-After",
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
@@ -12,20 +13,24 @@ const fail = (message: string, status = 400) => json({ error: message }, status)
 const clean = (value: unknown, max = 200) => String(value ?? "").trim().slice(0, max);
 const uuid = (value: unknown) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(clean(value, 64));
 
-async function digestBucket(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+async function digestBucket(value: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function enforceLimit(
   db: ReturnType<typeof createClient>,
   identity: string,
+  secret: string,
   bankId: string,
   questionId: string,
   scope: "bank" | "question",
   limit: number,
 ): Promise<{ allowed: boolean; retryAfter: number }> {
-  const key = await digestBucket(`practice-v1|${scope}|${identity}|${bankId}|${scope === "question" ? questionId : "*"}`);
+  const key = await digestBucket(`practice-v1|${scope}|${identity}|${bankId}|${scope === "question" ? questionId : "*"}`, secret);
   const { data, error } = await db.rpc("consume_practice_rate_limit", {
     p_bucket_hash: key, p_limit: limit, p_window_seconds: 300,
   });
@@ -98,8 +103,8 @@ Deno.serve(async (req: Request) => {
       if (!clientIp) return fail("Identitas permintaan tidak tersedia. Coba kembali.", 503);
       const questionId = clean(body.question_id, 64);
       const limits = await Promise.all([
-        enforceLimit(db, clientIp, bankId, questionId, "question", 15),
-        enforceLimit(db, clientIp, bankId, questionId, "bank", 80),
+        enforceLimit(db, clientIp, secret, bankId, questionId, "question", 15),
+        enforceLimit(db, clientIp, secret, bankId, questionId, "bank", 80),
       ]);
       const denied = limits.find((result) => !result.allowed);
       if (denied) {
