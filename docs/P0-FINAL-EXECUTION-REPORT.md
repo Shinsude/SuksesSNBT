@@ -227,7 +227,7 @@ Daftar Floot yang tersedia menampilkan:
 
 File proyek SNBT Learning Center berisi UI pembelajaran peserta, auth, curriculum, quiz runner, dashboard, dan endpoint learning. Tidak ada bukti proyek terpisah APK Admin pada daftar yang tersedia. Karena itu proyek SNBT Learning Center tidak boleh diperlakukan sebagai APK Admin dan tidak diubah untuk menjadi panel admin.
 
-**Status APK Admin:** belum terbukti dibuat sebagai proyek Floot terpisah. Pemilik perlu membuat/menautkan proyek APK Admin khusus atau memberikan ID proyek yang benar sebelum audit lanjutan.
+**Status APK Admin pada baseline audit 1 Desember:** belum ada proyek terpisah yang terinventarisasi saat itu. Lihat update pembuatan proyek pada paragraf berikutnya; blocker pembuatan proyek sudah ditutup, sedangkan backend dan build APK masih terbuka.
 
 **Update eksekusi 1 Desember 2026:** proyek Floot terpisah berhasil dibuat: `SNBT Learning Center — Admin APK`, project ID `b448b39c-e40b-4c6c-86a3-cb90bb6e74a9`. UI dashboard admin awal dibangun dalam mode DEMO (tanpa data produksi), mencakup ringkasan, materi, bank soal, peserta, audit log, dan pengaturan. Design system dan metadata native Android disiapkan (`com.suksessnbt.admin`, nama ikon `SNBT Admin`, bahasa `id-ID`). Typecheck halaman bersih; smoke test browser membuka daftar materi, membuka modal tambah materi, dan menyimpan entri demo berhasil. Preview visual diuji pada desktop 1280×800 dan iPhone 393×852. Preview: https://floot.com/mcp-preview/b448b39c-e40b-4c6c-86a3-cb90bb6e74a9?ptoken=v4.b448b39c-e40b-4c6c-86a3-cb90bb6e74a9.2dc2aa81-c15d-49a6-85ba-2b71a4eb6ec9.omcp_client_d444fd78-8c5e-4081-bbcd-3da27aff838a.1796140123.1796744923.DQT3EJ4-7qlPj4wXoySHCx76j1Facfwiq0fiyJ0VvbM
 
@@ -283,9 +283,10 @@ Pemeriksaan ini hanya membuktikan HTTP resource tersedia, bukan interaksi browse
 | [#7](https://github.com/Shinsude/SuksesSNBT/pull/7) | Dokumentasi branch protection | Merged sebelumnya |
 | [#8](https://github.com/Shinsude/SuksesSNBT/pull/8) | Verifikasi P0 1 Desember | Merged sebelumnya; CI lulus |
 | [#9](https://github.com/Shinsude/SuksesSNBT/pull/9) | Refresh status P0 | OPEN; CI sukses |
-| [#10](https://github.com/Shinsude/SuksesSNBT/pull/10) | Dokumen laporan final ini | OPEN; update terakhir commit `b9991556c2`, CI run #309 success |
+| [#10](https://github.com/Shinsude/SuksesSNBT/pull/10) | Dokumen laporan final ini | OPEN; CI run #311 success |
+| [#11](https://github.com/Shinsude/SuksesSNBT/pull/11) | Rate limit practice terdistribusi (draft) | OPEN DRAFT; CI run #312 gagal pada assertion lama, lalu assertion diperbarui; CI untuk HEAD terbaru masih perlu diverifikasi |
 
-Tidak ada PR perbaikan runtime/database yang dibuat karena tidak ada patch yang dapat dipastikan aman tanpa baseline migration, desain rate-limit terdistribusi yang tervalidasi, atau review kompatibilitas produksi.
+PR #11 sekarang menyiapkan kandidat perbaikan runtime practice: migration counter atomik, RPC berizin service_role saja, rate limit per IP/bank/soal, 429, dan tes kontrak. PR masih draft karena migration drift menghalangi uji runtime DB dan belum ada uji concurrency/header gateway. Tidak ada migration diterapkan atau Edge Function dideploy.
 
 **Verifikasi setelah pembaruan laporan:** commit `b9991556c23617f49edf1390293009156666ad17` memicu GitHub Actions run #309 (`verify`); seluruh 9 langkah validasi dan job selesai **success**. Vercel membuat Preview deployment READY dari branch laporan dengan URL `https://suksessnbt-mt13c7tc7-ai-ced3.vercel.app`. Deployment ini hanya preview dokumentasi, bukan rilis production aplikasi.
 
@@ -331,3 +332,45 @@ Pada rangkaian ini tidak dilakukan:
 - perubahan konfigurasi Auth;
 - deploy atau penggantian Edge Function produksi;
 - perubahan kredensial, penghapusan branch, atau penghapusan data.
+
+
+## 13. Refresh audit dan eksekusi 2 Desember 2026
+
+### 13.1 Baseline repository terkini
+
+- Branches yang terinventarisasi: `baseline/p0-architecture-2026-11-30`, `chore/p0-ci-reconciliation`, `docs/branch-protection-p0`, `docs/p0-audit-findings-2026-11-30`, `docs/p0-final-execution-report-2026-12-01`, `docs/p0-status-refresh-2026-12-01`, `docs/p0-verification-2026-12-01`, `feat/remote-learning-history`, `feature/student-learning-center`, `integrasi-snbt-learning-center-2026-11`, `main`, `pengembangan-snbt-learning-center`. Search pagination returned no further branch names.
+- Compare main/integration tetap diverged: main HEAD `e457737d8f9a946b63b6172516f6b675bb7e2a67`, merge-base `afc079e4433c3c5e76525b9607cf269f89badf45`, integration ahead 297 dan behind 23.
+- Tidak ada commit atau merge ke main. Tidak ditemukan sumber SQL migration historis enam entri yang hilang pada pencarian commit GitHub.
+
+### 13.2 CI terbaru
+
+- Dokumentasi PR #10 HEAD commit `8fdccc15724aede701c8a392c0468d9c0ba4d831`, run #311: **success**, job `verify` dan semua pemeriksaan yang tercatat selesai.
+- PR #11 run #312 pada snapshot merge awal gagal di pemeriksaan `verify_student_practice.js`, karena assertion masih mengharapkan bentuk query lama `clean(body.question_id)`; implementasi mengubahnya ke variabel `questionId` setelah validasi UUID. Assertion diperbarui agar sesuai dengan query baru dan memeriksa header `cf-connecting-ip`. HEAD PR #11 setelah perbaikan adalah `a6826ae3bb77480fe17522b2a9954cb12ed94187`; status CI untuk HEAD ini belum tersedia pada saat dokumen diperbarui. PR tetap draft, belum dinyatakan lulus.
+
+### 13.3 Detail migration dan RLS yang diperiksa ulang
+
+- SQL read-only mengonfirmasi dua index identik pada `public.questions`: `questions_bank_order_idx` dan `questions_bank_sort_idx`, keduanya btree `(bank_id, sort_order)`. Belum ada index dihapus.
+- Policy `profiles` dan `progress_entries` membatasi operasi berdasarkan `auth.uid() = id/user_id`, termasuk WITH CHECK untuk insert/update. Policy admin pada `learning_materials`, `question_banks`, dan `questions` menggunakan `auth.jwt()->app_metadata`; tidak ditemukan penggunaan user_metadata sebagai sumber role di policy.
+- Policy publik hanya membaca materi/bank berstatus published. `admin_audit_logs` tidak muncul di daftar policy dan grants publik/authenticated tidak ditemukan pada audit sebelumnya; statusnya tetap informational/intentional isolation, bukan akses publik yang terbukti.
+- Leaked Password Protection masih dinilai disabled oleh Security Advisor. Tidak ada akses tool yang aman untuk mengubah Auth config dari rangkaian ini; pemilik harus mengaktifkannya melalui dashboard setelah menilai dampak login/reset.
+
+### 13.4 PR #11 — kandidat rate limiting
+
+Branch `feat/p0-practice-rate-limit`, PR [#11](https://github.com/Shinsude/SuksesSNBT/pull/11), draft menuju integration. File berubah:
+- `.github/workflows/verify.yml`
+- `scripts/verify_practice_rate_limit.js`
+- `scripts/verify_student_practice.js`
+- `supabase/functions/student-practice-preview/index.ts`
+- `supabase/migrations/20261202100000_practice_rate_limit.sql`
+
+Migration menambah tabel counter dengan RLS aktif, revoke untuk PUBLIC/anon/authenticated, grant hanya service_role, serta RPC atomic UPSERT untuk fixed window 5 menit. Function memakai hash SHA-256 untuk bucket per client IP + bank/soal; 15 check-answer per soal dan 80 per bank per 5 menit; melewati ambang menghasilkan HTTP 429 + Retry-After. Ketika layanan limiter gagal, endpoint mengembalikan 503 (fail closed). Raw IP tidak disimpan.
+
+Header identitas memakai `cf-connecting-ip`, tidak menggunakan `x-forwarded-for`. Cloudflare mendokumentasikan CF-Connecting-IP sebagai alamat client yang dikirim dari edge ke origin; caveat Worker subrequests dan konfigurasi header tetap harus diuji di jalur request Supabase proyek ini. Rujukan: https://developers.cloudflare.com/fundamentals/reference/http-headers/ dan https://supabase.com/docs/guides/observability/log-field-reference.
+
+**Belum boleh dianggap siap deploy:** CI awal gagal pada assertion lama, assertion sudah diperbarui tetapi CI HEAD terbaru belum diverifikasi; belum ada runtime SQL test, concurrent load test, request probe untuk memastikan header yang diterima, dan migration drift masih belum selesai. PR tetap DRAFT.
+
+### 13.5 Status penutupan
+
+- APK Admin terpisah sudah dibuat sebagai proyek Floot demo; pembuatan proyek bukan lagi blocker. Build APK installable, auth/backend dan CRUD persisten masih belum dikerjakan.
+- PR #11 adalah satu-satunya PR runtime kandidat yang dibuat pada rangkaian 2 Desember. Tidak ada merge, deployment Supabase, migration apply, perubahan Auth, atau perubahan production.
+- P0 tetap **OPEN / NO-GO**. P1 hanya boleh berjalan pada task terisolasi yang tidak membutuhkan baseline stabil atau perubahan production.
