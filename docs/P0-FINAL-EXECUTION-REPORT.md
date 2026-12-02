@@ -426,3 +426,10 @@ Pengujian spec dan typecheck adalah validasi kode proyek, bukan uji autentikasi 
 Status P0 tetap **OPEN — NO-GO**. Dua PR kandidat sekarang telah memiliki CI sukses, dan proyek Floot Admin APK memiliki typecheck/spec yang lulus. Namun rate limiter belum diuji pada database/gateway nyata, migration drift tetap terbuka, source production `admin-api` belum direkonsiliasi, branch protection dan hardening Auth belum dikonfirmasi, serta uji akun/perangkat nyata belum lengkap.
 
 Tidak ada merge, migration apply, perubahan Supabase Auth, deployment Edge Function, publish Floot, atau perubahan produksi pada refresh ini.
+
+
+### 14.4 Hasil CI laporan setelah refresh
+
+Pembaruan §14 dikomit sebagai `b3c465638bc85b227d6986b95408b3c41986a276`. GitHub Actions run #332 (ID `46876346080`) selesai dengan **success**; seluruh langkah job `verify` lulus. Vercel Preview status juga **success/READY**: https://vercel.com/ai-ced3/suksessnbt/7YevBrLA29w1TGdCzRvF9XupeSts.
+
+Dengan demikian laporan P0 terbaru sudah melewati CI dan Preview build. Ini hanya validasi dokumentasi dan tidak mengubah status gate P0.
