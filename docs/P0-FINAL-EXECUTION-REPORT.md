@@ -469,3 +469,173 @@ Source branch telah diperiksa ulang:
 - Tidak ada PR yang di-merge. Tidak ada migration yang dijalankan, Edge Function yang dideploy, Auth setting yang diubah, atau perubahan produksi.
 
 **Keputusan:** P0 tetap **OPEN — NO-GO**. Lulusnya CI memperkuat kesiapan review dua kandidat perubahan, tetapi tidak menyelesaikan migration drift, pemeriksaan runtime limiter, rekonsiliasi production `admin-api`, hardening Auth, branch protection, maupun QA akun/perangkat nyata.
+
+
+## 16. Audit komprehensif P0 — 4 Desember 2026, 13:03 WIB
+
+Snapshot ini memperbarui temuan migration, database security, Edge Functions, GitHub, Auth, dan Vercel. Hasil yang lebih baru pada bagian ini mengungguli snapshot lama di §4–§15 bila berbeda.
+
+### 16.1 Temuan baru: SQL historis delapan migration berhasil dipulihkan dari ledger Supabase
+
+Pemeriksaan langsung terhadap `supabase_migrations.schema_migrations` menemukan bahwa tabel ledger memiliki kolom `statements`, dan **seluruh delapan versi** memiliki SQL historis lengkap. Ini adalah sumber sah dari database yang sama, bukan hasil rekonstruksi asumtif.
+
+Delapan versi yang dibaca:
+- `20261114100705_snbt_user_progress`
+- `20261115181922_harden_snbt_table_permissions`
+- `20261124014412_create_admin_content_management`
+- `20261124014622_lock_content_tables_to_admin_and_index_owners`
+- `20261124014643_optimize_content_admin_rls_policies`
+- `20261124020338_publish_learning_content_read_access`
+- `20261124020432_keep_answer_keys_private`
+- `20261124021643_admin_audit_trail_and_content_indexes`
+
+Tindakan repository:
+- Branch `fix/p0-restore-supabase-migration-history-2026-12-04` dibuat dari integration HEAD `396b7d39fd0b995481b5b21f93c7cdf591321cb5`.
+- Delapan file SQL dipulihkan memakai isi kolom historis `statements` dan nama file memakai version ledger persis.
+- Dua file lama dengan timestamp berbeda dari ledger diganti namanya melalui penghapusan file lama + penambahan file dengan versi historis yang tepat.
+- Ditambahkan `scripts/verify_migration_history.js` dan step CI untuk memeriksa delapan filename/version, trigger profil, ownership check, empat admin policies, pembatasan public question read, serta audit-log grants/RLS.
+- PR [#13 — restore exact Supabase migration history](https://github.com/Shinsude/SuksesSNBT/pull/13) dibuat OPEN/DRAFT menuju integration.
+
+**Penting:** belum ada migration dijalankan atau DDL dilakukan. PR #13 memulihkan source history di Git. Belum ada `supabase migration list` atau dry-run pada database branch terisolasi. CI untuk PR #13 belum muncul saat snapshot ini dibuat. File historis tidak boleh diaplikasikan ke database yang sudah memiliki versi tersebut; setelah merge, CLI harus mengenali versi sebagai sudah diterapkan dan hanya melaporkan status sinkron.
+
+### 16.2 Database: schema, RLS, grants, trigger, function, index, constraints
+
+Project Supabase `yogtbxautvovqazmthwn` diperiksa dalam status `ACTIVE_HEALTHY`, Postgres 17.11.
+
+Tabel public yang diperiksa (semuanya RLS enabled):
+- `profiles`
+- `progress_entries`
+- `learning_materials`
+- `question_banks`
+- `questions`
+- `app_settings`
+- `admin_audit_logs`
+
+Kebijakan dan grants aktual:
+- `profiles`: authenticated mendapat SELECT/INSERT/UPDATE; policy membatasi `auth.uid() = id`. Tidak ada DELETE grant untuk authenticated.
+- `progress_entries`: authenticated mendapat SELECT/INSERT/UPDATE; policy SELECT/INSERT/UPDATE/DELETE dibatasi `auth.uid() = user_id`, tetapi DELETE grant tidak diberikan. Ini adalah pembatasan tambahan, bukan kegagalan policy.
+- `learning_materials`, `question_banks`, `questions`, `app_settings`: authenticated mempunyai table-level SELECT/INSERT/UPDATE/DELETE, tetapi policy tulis/baca privat memakai klaim `app_metadata.role=admin` atau `app_metadata.admin=true`. Kebijakan SELECT published juga ada pada materi dan bank soal.
+- `anon`: tidak memiliki table privilege langsung pada tujuh tabel public yang diperiksa. Karena itu policy SELECT untuk anon saja tidak membuat REST table dapat dibaca tanpa GRANT. Endpoint practice saat ini membaca konten menggunakan service role.
+- `admin_audit_logs`: anon dan authenticated tidak memiliki privilege SELECT/INSERT/UPDATE/DELETE; service_role memiliki privilege. RLS aktif dan tidak ada policy, sesuai isolasi akses service role. Advisor no-policy pada tabel ini bersifat informational dengan grant aktual tersebut.
+
+Trigger dan function:
+- Trigger aplikasi `auth.on_snbt_auth_user_created` benar-benar terpasang AFTER INSERT pada `auth.users`.
+- Trigger menjalankan `public.handle_new_snbt_user()`; function SECURITY DEFINER memakai `search_path=pg_catalog, public`, mengisi profil dari metadata display name, dan EXECUTE dicabut untuk public/anon/authenticated. Trigger ini adalah satu-satunya trigger aplikasi di luar trigger bawaan Supabase yang teridentifikasi pada query.
+- Tidak ada trigger pada tabel public SNBT yang ditemukan.
+- Tidak ditemukan function bisnis lain di schema public selain `handle_new_snbt_user`.
+
+Constraints:
+- PK/FK pada ketujuh tabel sesuai relasi user, bank soal, dan audit actor yang diharapkan.
+- Check constraints mengunci activity type, score 0–100, status konten, difficulty, bentuk array options, serta panjang title/action/resource.
+- Belum dilakukan regression test mutasi dengan tiga identitas nyata (anon, student A/B, admin). Audit catalog dan grants bukan pengganti pengujian JWT/RLS runtime.
+
+Index:
+- `questions_bank_order_idx` dan `questions_bank_sort_idx` benar-benar identik: btree `(bank_id, sort_order)`. Pertahankan salah satu dan hapus duplikat melalui migration baru setelah tes query dan persetujuan.
+- Advisor mencatat tujuh index belum digunakan; data workload masih sangat kecil, jadi belum cukup untuk menghapusnya.
+- Dua policy SELECT permissive pada `learning_materials` dan `question_banks` terjadi karena admin ALL dan published SELECT. Ini menambah evaluasi policy, bukan bukti bypass: ekspresi admin tetap memerlukan klaim app_metadata.
+- Tidak ada perubahan policy, grants, trigger, function, index, atau constraint pada database.
+
+### 16.3 Edge Functions: perbedaan produksi vs preview yang terkonfirmasi
+
+Status deployment aktual:
+- `admin-api`: version 9, `verify_jwt=true`, hash `a2cf6cd1...`.
+- `admin-api-preview`: version 4, `verify_jwt=true`, hash `35df73b8...`.
+- `student-practice-preview`: version 6, `verify_jwt=false`, hash `f2f03993...`.
+
+Temuan `admin-api`:
+- Kedua source memvalidasi Bearer token melalui `auth.getUser` dan mengecek role dari `app_metadata`, bukan `user_metadata`.
+- Preview version 4 melakukan validasi opsi soal: array 2–8 string nonkosong, pilihan unik, dan jawaban benar cocok dengan salah satu opsi.
+- Production version 9 hanya memeriksa array opsi 2–8 pada jalur simpan soal; tidak memastikan setiap opsi string/nonkosong, tidak memeriksa duplikasi, dan tidak memvalidasi jawaban benar terhadap pilihan.
+- Production version 9 mengabaikan hasil kegagalan audit insert pada jalur content create/update dan delete. Perubahan konten dapat sukses walau audit log gagal.
+- Preview version 4 memeriksa hasil audit. Untuk save, ia mencoba rollback update/insert; untuk delete, ia mencoba insert ulang row lama. Kegagalan rollback tetap perlu alarm dan rekonsiliasi manual.
+- Jalur perubahan akses pengguna pada kedua source sudah mencoba mengembalikan status ban ketika audit gagal.
+- Bootstrap owner tersedia pada kedua source; identitas owner ditetapkan secara tetap di source dan klaim disimpan pada app_metadata. Jangan mengubah atau mengulang bootstrap tanpa prosedur owner.
+
+**Keputusan:** preview v4 adalah kandidat source yang lebih ketat daripada production v9, tetapi belum boleh dipromosikan otomatis. Dibutuhkan tes CRUD, audit failure, rollback failure, duplicate option, invalid answer, akses non-admin, dan bootstrap pada environment terisolasi.
+
+Temuan `student-practice-preview`:
+- Version 6 menerima endpoint publik (`verify_jwt=false`) dan memakai service-role client.
+- Belum memiliki rate limiter; check-answer memberikan oracle benar/salah yang dapat diotomasi.
+- PR #11 menyediakan kandidat rate limiter Postgres atomik, HMAC bucket, 15 request/question dan 80 request/bank per lima menit, 429 + Retry-After, serta fail-closed 503. CI #319 success.
+- Migration rate-limit belum diterapkan pada database test; belum ada concurrent DB test, trusted header gateway test, atau abuse/load test. Jangan deploy PR #11.
+
+### 16.4 Auth dan privilege escalation
+
+Review source code:
+- Integration `js/auth.js` memiliki Google OAuth, email/password sign-in, email signup, password recovery, dan update password.
+- `next` redirect dibatasi ke `admin.html` atau `riwayat.html`; Google OAuth diarahkan ke `/akun.html`, signup confirmation ke `/akun.html?verified=1`, dan recovery ke `/akun.html?mode=update-password`.
+- Main memiliki jalur login Google tersendiri melalui `login.html` + `js/login.js`; ini berbeda dari alur akun integration yang lebih lengkap. Rekonsiliasi frontend jangan menghapus salah satu kemampuan.
+- Supabase Auth settings tidak dapat dibaca melalui tool yang tersedia pada audit ini. Security Advisor masih melaporkan leaked password protection disabled.
+- Admin authorization di Edge Function dan policy RLS membaca `app_metadata`; tidak ada bukti penggunaan `user_metadata` untuk grant admin.
+- Source client main menggunakan publishable key. Pemeriksaan source ini tidak membuktikan tidak ada secret di seluruh history/build artifact.
+- Vercel menyimpan environment variable sebagai encrypted dan tidak ada nilai yang didekripsi dalam audit. Namun Vercel menandai beberapa secret/DB credential sebagai `readable-secret`; beberapa key sensitif (termasuk service-role/JWT/DB credentials) ditargetkan ke development, preview, dan production. Ini memerlukan review akses project/team dan pemisahan secret per environment. Jangan rotasi otomatis sebelum inventory consumer dan jadwal rotasi disetujui owner.
+
+Belum ada login OAuth/email/recovery live test, token refresh/revocation test, role escalation test, atau pemeriksaan konfigurasi provider/redirect allowlist melalui Auth settings.
+
+### 16.5 GitHub: branches, divergence, PR, rulesets
+
+Branch listing mengembalikan 13 branch; seluruhnya dilaporkan `protected=false`. Rulesets API mengembalikan array kosong. Pembacaan legacy protection endpoint ditolak HTTP 403, sehingga detail required reviews/status checks tidak dapat diverifikasi lewat koneksi ini.
+
+Branch utama:
+- `main`: `e457737d8f9a946b63b6172516f6b675bb7e2a67`.
+- `integrasi-snbt-learning-center-2026-11`: `396b7d39fd0b995481b5b21f93c7cdf591321cb5`.
+- Compare saat audit: integration ahead **298**, behind **23**, merge base `afc079e4433c3c5e76525b9607cf269f89badf45`, status diverged.
+- 23 commit main-only yang diaudit sebelumnya tetap merupakan kandidat kehilangan fitur jika main diganti/ditimpa: Google OAuth/student auth/dashboard/progress, latihan interaktif tujuh subtes, PWA/offline, SEO/structured data, pillar content, glossary, dan sitemap. 16 path overlap memerlukan adaptasi per file; jangan merge massal.
+- Matriks rekonsiliasi sebelumnya di §3 tetap berlaku; PR #12 hanya menyelaraskan metadata head pada 11 halaman, bukan seluruh konten/fitur main.
+
+Status PR per snapshot:
+| PR | Status | CI | Catatan |
+|---|---|---|---|
+| #2 | OPEN / DRAFT, base main | belum ada Actions run pada HEAD; Vercel status success | baseline arsitektur, belum layak merge |
+| #9 | OPEN, base integration | run #305 success; Vercel success | refresh dokumentasi |
+| #10 | OPEN, base integration | run #334 success; Vercel success | laporan P0 |
+| #11 | OPEN / DRAFT, base integration | run #319 success; Vercel success | runtime rate-limit belum diuji |
+| #12 | OPEN, base integration | run #328 success; Vercel success | metadata SEO; editorial review belum selesai |
+| #13 | OPEN / DRAFT, base integration | belum ada run saat dibuat; menunggu CI | restore delapan migration historis |
+
+Tidak ada PR yang merged pada rangkaian ini. Tidak ada reviewer yang diminta pada PR #2/#9/#10/#11/#12 saat snapshot; review independen tetap diperlukan.
+
+Persyaratan owner: aktifkan ruleset untuk `main` dan integration; wajibkan PR, status check `verify`, blokir force push dan deletion, dan minta minimal satu review independen jika tersedia. Koneksi saat ini tidak memiliki akses administrasi yang cukup untuk membuat aturan tersebut.
+
+### 16.6 Vercel: deployment dan environment inventory
+
+- Latest integration deployment yang terdaftar: **READY**, commit `396b7d39fd0b995481b5b21f93c7cdf591321cb5`, preview URL `https://suksessnbt-36sa59jje-ai-ced3.vercel.app`.
+- Latest production deployment yang terdaftar: **READY**, branch `main`, commit `e457737d8f9a946b63b6172516f6b675bb7e2a67`.
+- Deployment integration memiliki target null pada record Vercel dan branch metadata integration; jangan menyebutnya production.
+- Environment inventory diperiksa dengan decrypt=false. Semua nilai tetap encrypted/tidak dibuka. Beberapa credential rahasia mendapat flag `readable-secret`; review hak akses project/team dan pemisahan preview/prod diperlukan.
+- Belum dilakukan audit lengkap redirect/routing domain, browser smoke test interaktif, atau verifikasi environment binding per deployment. HTTP smoke test historis hanya membuktikan GET 200, bukan fungsi login/CRUD.
+
+Deployment checklist:
+1. Pastikan source commit dan branch sesuai release candidate.
+2. Pastikan preview environment memakai database dan secrets non-production yang terpisah.
+3. Jalankan CI, browser/device smoke, Auth, CRUD, RLS, dan Edge Function runtime tests.
+4. Review migration list dan schema diff; jangan jalankan DDL ke production dari branch preview.
+5. Owner menyetujui deployment dan reviewer menyetujui PR.
+6. Simpan deployment ID/commit production terakhir sebagai rollback candidate; siapkan revert PR, redeploy deployment terakhir yang READY, dan rollback database hanya jika migration memang reversible dan rencana sudah diuji.
+
+### 16.7 Database branch terisolasi — kebutuhan dan biaya
+
+Tes berikut memerlukan database terisolasi: migration CLI/list validation, policy regression dengan anon/student A/student B/admin, admin-api CRUD/audit-failure rollback, serta concurrency/load test rate limiter.
+
+Belum dibuat Supabase development branch. Pembuatan branch dapat menambah biaya compute per jam dan penggunaan resource. Sebelum dibuat, owner harus menyetujui estimasi biaya aktual yang dikembalikan Supabase untuk organisasi yang benar dan menyetujui organisasi tempat branch dibuat. Tidak ada biaya baru yang dipicu pada audit ini.
+
+### 16.8 Keputusan P0 per 4 Desember
+
+**P0 tetap OPEN — NO-GO.**
+
+Yang sudah dikerjakan:
+- SQL historis delapan migration ditemukan dari ledger Supabase dan dipulihkan ke branch PR #13.
+- Audit schema, RLS, grants, trigger, function, indexes, constraints, Advisor, dan Edge Function production/preview diperbarui.
+- Review source Auth, branch protection, PR, deployment Vercel, serta inventory environment dilakukan tanpa membuka nilai secret.
+- Tidak ada perubahan production.
+
+Gate yang masih terbuka:
+1. CI PR #13 harus lulus dan file history harus diverifikasi dengan Supabase CLI pada database branch terisolasi.
+2. Regression RLS anon/student A/student B/admin harus lulus dengan akun uji nyata.
+3. Uji rate limiter concurrent, batas, 429/Retry-After, dan gateway client-IP harus lulus.
+4. Admin API v9 harus direkonsiliasi melalui kandidat preview dan audit/rollback failure tests.
+5. Owner harus memeriksa leaked password protection, provider OAuth/redirect allowlist, dan Vercel secret exposure/access scope.
+6. Branch rulesets harus diaktifkan; reviewer independen diperlukan.
+7. Vercel preview-vs-production routing/environment serta browser/device QA harus dibuktikan.
+
+Tidak ada migration apply, Auth mutation, Edge Function deploy, Vercel production deploy, force push, atau merge ke `main` dilakukan.
