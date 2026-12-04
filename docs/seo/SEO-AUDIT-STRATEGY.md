@@ -39,6 +39,8 @@ This is a positive technical baseline, not proof that Google has indexed the URL
 
 The repository tree contains 58 sitemap URLs, plus private/noindex and support pages. Sitemap URL coverage was compared with the HTML paths on `main`; all listed sitemap URLs have a matching HTML source path. The root sitemap URL maps to `index.html`.
 
+All 58 sitemap URLs were fetched from Production and returned HTTP 200 (10 + 10 + 10 + 10 + 10 + 8 checks). This verifies response status for the submitted sitemap set, not Google's indexed state.
+
 Pages sampled live:
 - `/` — HTTP 200; title, description, canonical, robots, H1, WebSite + EducationalOrganization JSON-LD.
 - `/panduan-snbt.html` — HTTP 200; title, description, canonical, H1, article/webpage/breadcrumb/FAQ structured data.
