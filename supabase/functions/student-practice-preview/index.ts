@@ -4,6 +4,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, authorization, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Expose-Headers": "Retry-After",
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
@@ -11,6 +12,36 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const fail = (message: string, status = 400) => json({ error: message }, status);
 const clean = (value: unknown, max = 200) => String(value ?? "").trim().slice(0, max);
 const uuid = (value: unknown) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(clean(value, 64));
+
+async function digestBucket(value: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function enforceLimit(
+  db: ReturnType<typeof createClient>,
+  identity: string,
+  secret: string,
+  bankId: string,
+  questionId: string,
+  scope: "bank" | "question",
+  limit: number,
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  const key = await digestBucket(`practice-v1|${scope}|${identity}|${bankId}|${scope === "question" ? questionId : "*"}`, secret);
+  const { data, error } = await db.rpc("consume_practice_rate_limit", {
+    p_bucket_hash: key, p_limit: limit, p_window_seconds: 300,
+  });
+  if (error) {
+    console.error("Practice rate-limit service failed.", error);
+    throw new Error("rate_limit_unavailable");
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row.allowed !== "boolean") throw new Error("rate_limit_invalid_response");
+  return { allowed: row.allowed, retryAfter: Math.max(1, Number(row.retry_after_seconds) || 300) };
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -28,8 +59,8 @@ Deno.serve(async (req: Request) => {
 
     if (action === "catalog") {
       const { data, error } = await db.from("question_banks")
-        .select("id,title,subject,description")
-        .eq("status", "published").order("updated_at", { ascending: false }).limit(100);
+        .select("id,title,subject,description").eq("status", "published")
+        .order("updated_at", { ascending: false }).limit(100);
       if (error) {
         console.error("Practice catalog query failed.", error);
         return fail("Bank soal belum dapat dimuat.", 500);
@@ -67,9 +98,23 @@ Deno.serve(async (req: Request) => {
       if (!uuid(body.question_id)) return fail("Soal tidak valid.");
       const answer = clean(body.answer, 8).toUpperCase();
       if (!/^[A-H]$/.test(answer)) return fail("Pilih salah satu jawaban yang tersedia.");
+      // Cloudflare ingress supplies CF-Connecting-IP for ordinary proxied requests. Never trust client-supplied X-Forwarded-For.
+      const clientIp = clean(req.headers.get("cf-connecting-ip"), 100);
+      if (!clientIp) return fail("Identitas permintaan tidak tersedia. Coba kembali.", 503);
+      const questionId = clean(body.question_id, 64);
+      const limits = await Promise.all([
+        enforceLimit(db, clientIp, secret, bankId, questionId, "question", 15),
+        enforceLimit(db, clientIp, secret, bankId, questionId, "bank", 80),
+      ]);
+      const denied = limits.find((result) => !result.allowed);
+      if (denied) {
+        return new Response(JSON.stringify({ error: "Terlalu banyak percobaan. Coba kembali setelah jeda." }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Retry-After": String(denied.retryAfter) },
+        });
+      }
       const { data: question, error } = await db.from("questions")
-        .select("id,options,correct_answer,explanation")
-        .eq("id", clean(body.question_id, 64)).eq("bank_id", bankId).maybeSingle();
+        .select("id,options,correct_answer,explanation").eq("id", questionId).eq("bank_id", bankId).maybeSingle();
       if (error) return fail("Jawaban belum dapat diperiksa.", 500);
       if (!question || !Array.isArray(question.options)) return fail("Soal tidak ditemukan.", 404);
       const index = answer.charCodeAt(0) - 65;
@@ -82,15 +127,13 @@ Deno.serve(async (req: Request) => {
           storedAnswer === optionLabel || storedAnswer === optionText.toUpperCase();
       });
       if (correctIndex < 0) return fail("Kunci jawaban soal belum valid.", 500);
-      const correctAnswer = String.fromCharCode(65 + correctIndex);
-      const isCorrect = index === correctIndex;
-      return json({
-        is_correct: isCorrect,
-        explanation: clean(question.explanation, 30000),
-      });
+      return json({ is_correct: index === correctIndex, explanation: clean(question.explanation, 30000) });
     }
     return fail("Aksi tidak dikenal.", 404);
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith("rate_limit_")) {
+      return fail("Proteksi percobaan jawaban sedang tidak tersedia. Coba kembali.", 503);
+    }
     console.error("Student practice request failed.", error);
     return fail("Permintaan latihan tidak dapat diproses.", 400);
   }

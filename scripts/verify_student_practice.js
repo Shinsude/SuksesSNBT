@@ -15,7 +15,8 @@ assert.doesNotMatch(api, /select\("id,bank_id,prompt,options,correct_answer/, "q
 assert.match(api, /action === "check-answer"/, "server must provide answer checking");
 assert.match(api, /select\("id,options,correct_answer,explanation"\)/, "answer key may only be selected for answer checking");
 assert.doesNotMatch(api, /is_correct: isCorrect,[\\s\\S]{0,120}correct_answer/, "student answer-check response must not return the answer key");
-assert.match(api, /eq\("id", clean\(body.question_id, 64\)\)\.eq\("bank_id", bankId\)/, "answer checking must scope question to the requested bank");
+assert.match(api, /eq\("id", questionId\)\.eq\("bank_id", bankId\)/, "answer checking must scope question to the requested bank");
+assert.match(api, /cf-connecting-ip/, "rate limiting must use the Cloudflare client IP header");
 assert.match(catalog, /action: "catalog"/, "student catalog must call the practice API");
 assert.match(runner, /action: "question"/, "database practice must load questions from the API");
 assert.match(runner, /action: "check-answer"/, "database practice must check answers through the API");
