@@ -44,3 +44,5 @@ jobs:
         run: node scripts/verify_auth.js
       - name: Verify Admin panels, authorization, CRUD and audit contracts
         run: node scripts/verify_admin.js
+      - name: Verify restored Supabase migration history
+        run: node scripts/verify_migration_history.js
