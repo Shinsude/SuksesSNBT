@@ -14,7 +14,7 @@ This is a source, schema, policy-advisor, and deployment-configuration audit. It
 - Admin entry point: `/admin.html`; the owner confirmed browser access and reported the Dashboard/navigation checks passed 5/5.
 - Supabase project health: active; Preview Edge Function `admin-api-preview` active, version 4, JWT verification enabled.
 - Production Edge Function `admin-api` active, version 9. This audit did not deploy or modify it.
-- The repository contains `supabase/functions/admin-api/index.ts`; a matching Preview function source path was not found in the inspected branch. The hosted Preview function must be treated as a separately managed artifact until source parity is established.
+- The repository contains `supabase/functions/admin-api/index.ts`. The hosted Preview function source was retrieved and compared byte-for-byte with that repository file; the contents match. The hosted Preview function remains separately versioned (active version 4), so future deployments still need explicit source/version tracking.
 
 ## Feature audit
 
