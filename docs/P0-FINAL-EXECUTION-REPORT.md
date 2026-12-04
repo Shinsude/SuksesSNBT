@@ -639,3 +639,12 @@ Gate yang masih terbuka:
 7. Vercel preview-vs-production routing/environment serta browser/device QA harus dibuktikan.
 
 Tidak ada migration apply, Auth mutation, Edge Function deploy, Vercel production deploy, force push, atau merge ke `main` dilakukan.
+
+
+### 16.9 Hasil CI setelah audit dan pemulihan migration
+
+- PR #13 HEAD `b9c96f4cca9e4863134d40552e12425df6499ba6`: GitHub Actions run **#336 success**. Job `verify` menyelesaikan seluruh 12 langkah, termasuk `Verify restored Supabase migration history`. Vercel status: success.
+- Laporan audit ini pada HEAD `99ebf7bb5861f164459b27818442cf9c4d2de018`: GitHub Actions run **#337 success**. Seluruh langkah job `verify` selesai success. Vercel status: success.
+- Run #336 membuktikan pemeriksaan statis repository lulus. Ia tidak membuktikan migration list/dry-run terhadap database, runtime RLS, SQL execution, atau deployment.
+
+Status PR #13 tetap OPEN/DRAFT. P0 tetap OPEN/NO-GO.
