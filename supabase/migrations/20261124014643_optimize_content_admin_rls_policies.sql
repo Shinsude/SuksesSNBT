@@ -17,4 +17,4 @@ with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin' or ((se
 create policy "Admins manage questions" on public.questions
 for all to authenticated
 using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin' or ((select auth.jwt()) -> 'app_metadata' ->> 'admin') = 'true')
-with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin' or ((select auth.jwt()) -> 'app_metadata' ->> 'admin') ->> 'admin') = 'true');
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin' or ((select auth.jwt()) -> 'app_metadata' ->> 'admin') = 'true');
