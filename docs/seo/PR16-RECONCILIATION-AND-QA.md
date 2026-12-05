@@ -124,3 +124,42 @@ This section supersedes stale connection/CI statements above where they conflict
 5. Keep PR #16 Draft until all P0 acceptance criteria have evidence.
 
 Rollback: revert only the specific commit on its originating branch. Do not revert shared integration history or use a blind merge.
+
+
+## Sinkronisasi Tahap 1 — 5 Desember 2026 (supersedes)
+
+Pemeriksaan ulang langsung terhadap GitHub pada 2026-12-05. Bagian ini menggantikan angka/status yang berbeda pada catatan sebelumnya; riwayat audit lama dipertahankan untuk jejak audit.
+
+| Item | Status | Bukti terkini |
+|---|---|---|
+| PR #16 lifecycle | PASS (status tercatat) | Open, Draft, not merged. Base `main` SHA `e457737d8f9a946b63b6172516f6b675bb7e2a67`; head `seo/technical-content-foundation-2026-12-04` SHA `fbb97f7642887b8aabebfe6b0bfc5cf29d5ad8e4`; updated 2026-12-05T05:14:20Z. |
+| PR #16 compare | PASS | Head is 10 commits ahead, 0 behind `main`; merge base equals main SHA `e457737d8f9a946b63b6172516f6b675bb7e2a67`. Changed files: this report, PREVIEW-VALIDATION.md, SEO-AUDIT-STRATEGY.md, keyword-map.csv, latihan.html, seo-dashboard.html. |
+| PR #16 GitHub Actions | BLOCKED / NOT RUN | Query for event `pull_request` at exact head `fbb97f7642887b8aabebfe6b0bfc5cf29d5ad8e4` returned zero workflow runs. Vercel Preview status is a separate deployment signal and is not CI. |
+| PR #16 latihan source | PASS | Current branch `latihan.html`: one H1 (`Latihan Soal SNBT Interaktif untuk 7 Subtes`), canonical `https://suksessnbt.vercel.app/latihan.html`, descriptive title and meta description, OG title/description, Twitter card, and `js/latihan.js` reference. Source contains zero literal backslash-n sequences. |
+| PR #16 28-question claim | NOT TESTED | Page metadata title/OG description state 28 questions. `js/latihan.js` contains the questionSets source; a fresh automated count of actual rendered questions was not run. Do not use this audit as runtime proof of the exact count. |
+| PR #12 lifecycle | PASS (status tercatat) | Open, non-Draft, not merged. Base `integrasi-snbt-learning-center-2026-11` SHA `09f44f2d7b7c32755d54970e0d10eec19062082e`; head `feat/p0-seo-metadata-reconciliation` SHA `58417980029c3c53005a7ed7952e50525da2e164`; updated 2026-12-05T05:14:29Z. |
+| PR #12 compare | BLOCKED for merge | Diverged: 34 commits ahead, 1 behind. Base tip SHA `396b7d39fd0b995481b5b21f93c7cdf591321cb5`; merge base `09f44f2d7b7c32755d54970e0d10eec19062082e`. Do not merge before reconciling the one-commit base drift. |
+| PR #12 GitHub Actions | PASS | Latest queried `pull_request` workflow at exact head `58417980029c3c53005a7ed7952e50525da2e164`: “Verify SuksesSNBT”, run #342, completed, conclusion success. This is GitHub Actions, not Vercel. |
+| PR #12 latihan catalogue | PASS (source) | The seven cards/links remain: PU, PPU, PBM, PK, PenMat, LI, LE, each routes to `paket-latihan.html?subtest=<key>`. H1 is `Latihan Soal SNBT untuk 7 Subtes`; title and description describe choosing seven-subtest packages. No `js/latihan.js` interactive quiz reference is present, as expected for the catalogue. |
+| PR #12 metadata | PASS with note | Canonical is self-referencing `https://suksessnbt.vercel.app/latihan.html`; OG title/description match the seven-package catalogue; Twitter card is `summary_large_image`. Explicit `twitter:title` and `twitter:description` tags are absent (platform fallback to OG may apply); record this as absent, not as explicit tags. The inaccurate “28 soal” OG description has been corrected in head `5841798`. |
+| PR #12 Vercel Preview | PASS (deployment only) | Vercel bot comment reports Preview deployment READY at `https://suksessnbt-git-feat-p0-seo-metadata-reconciliation-ai-ced3.vercel.app`, deployment `4RahUc4XxMtj8JeB3RE3xUgzntiX`, updated 2026-12-05T05:14:28.729Z. This does not replace GitHub Actions or browser QA. |
+| PR #16 Preview/browser QA and CLS | BLOCKED / NOT TESTED | No current-head authenticated browser run or post-fix CLS measurement was available. Prior Preview audit was redirected to Vercel SSO. Do not claim runtime interaction, console/network, or post-fix CLS success. |
+| Real GSC CSV import | NOT TESTED | No authentic exported CSV was supplied or imported in this re-check. Synthetic parser checks recorded earlier are not real-export validation. |
+
+### File-level change inventories
+
+- PR #16 (6 files): `docs/seo/PR16-RECONCILIATION-AND-QA.md`, `docs/seo/PREVIEW-VALIDATION.md`, `docs/seo/SEO-AUDIT-STRATEGY.md`, `docs/seo/keyword-map.csv`, `latihan.html`, `seo-dashboard.html`.
+- PR #12 (14 files): `.github/workflows/verify.yml`, `index.html`, `latihan.html`, `materi.html`, `materi/literasi-indonesia.html`, `materi/literasi-inggris.html`, `materi/pbm.html`, `materi/penalaran-matematika.html`, `materi/penalaran-umum.html`, `materi/pk.html`, `materi/ppu-pertemuan-1.html`, `materi/ppu.html`, `offline.html`, `scripts/verify_seo_metadata.js`.
+
+### SUPERSEDED notes
+
+- SUPERSEDED: PR #16 was 9 commits ahead; current compare is 10 ahead, 0 behind.
+- SUPERSEDED: PR #16 CI check against head `ee124fab...`; current head is `fbb97f7...` and has no returned pull_request workflow run.
+- SUPERSEDED: PR #12 CI run #341 / head `b24c151...`; latest exact-head run is #342 on `5841798...` and succeeded.
+- SUPERSEDED: PR #12 was 33 commits ahead; current compare is 34 ahead, 1 behind.
+- SUPERSEDED: PR #12 OG description still said “28 soal”; current head's OG description now accurately describes seven packages.
+- SUPERSEDED: Search Console was not connected; latest OpenSEO project context reports it connected. GA4 remains disconnected (see project context / measurement notes).
+
+### Tahap 1 disposition
+
+No application source, authentication, quiz logic, Supabase, Edge Function, DNS, Vercel Production setting, or Production deployment was changed in this documentation synchronization. Neither PR was merged. Keep PR #16 Draft pending browser QA, post-fix CLS and real CSV validation. Keep PR #12 unmerged until its 1-commit base drift is reconciled and reviewed. Stop here pending coordinator instruction for Tahap 2.
