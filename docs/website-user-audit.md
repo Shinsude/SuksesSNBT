@@ -103,3 +103,22 @@ Semua temuan database dibiarkan apa adanya sesuai batas kewenangan perintah ini.
 - Bukti struktur: Git tree pada commit audit.
 - Bukti database: read-only list_tables, list_migrations, get_issues, pg_policies, dan source Edge Function.
 - Bukti deploy: Vercel deployment target preview berstatus READY; bukan bukti E2E.
+
+## Tindak lanjut audit kode — 5 Desember 2026
+
+Pemeriksaan ulang terhadap implementasi dashboard dan riwayat menemukan dua masalah akurasi metrik yang dapat diperbaiki tanpa menyentuh backend:
+
+1. **Skor kosong terbaca sebagai 0.** JavaScript `Number(null)` menghasilkan 0, sehingga aktivitas tanpa skor dapat ditampilkan sebagai 0/100 dan ikut menurunkan rata-rata. Diperbaiki di `js/riwayat.js`: nilai null/kosong sekarang ditampilkan sebagai “—” dan dikeluarkan dari agregasi skor.
+2. **Cakupan ringkasan tidak dinyatakan.** Dashboard hanya mengambil 20 aktivitas terbaru; halaman riwayat menghitung ringkasan dari halaman data yang sudah dimuat, bukan seluruh histori tanpa batas. Label diperjelas menjadi “Aktivitas terbaru (maks. 20)” di dashboard dan “aktivitas termuat” pada ringkasan riwayat agar tidak menyiratkan total seluruh histori.
+3. **Tanggal tidak valid.** Formatter riwayat kini memeriksa validitas tanggal sebelum memformat agar data timestamp yang rusak tidak menyebabkan `RangeError` saat render.
+
+Status validasi perubahan: **kode diperbarui pada branch**; belum ada runtime/browser test. Belum ada test runner atau direktori test pada repository saat audit ulang (tree branch berisi 85 entri dan tidak memuat `package.json`, Playwright, Vitest, Jest, atau workflow test). Karena itu perubahan belum boleh diberi status lulus pengujian otomatis.
+
+### Temuan yang tetap memblokir rilis
+
+- Kunci jawaban masih disertakan di `js/latihan.js`; ini bukan sekadar risiko teoretis, karena file dikirim ke browser peserta.
+- Fungsi `student-practice-preview` masih tercatat tanpa verifikasi JWT dan menyediakan pemeriksaan jawaban publik; perlu penanganan backend oleh pemilik project dengan kontrak yang disetujui.
+- Belum ada halaman/alur tryout penuh dan data tabel materi/bank soal/soal masih kosong pada pemeriksaan sebelumnya.
+- Login/OAuth/reset, isolasi dua akun, PWA offline, serta responsive desktop/tablet/mobile belum diuji melalui browser nyata.
+
+Tidak ada perubahan production, schema, RLS, Auth setting, atau Edge Function pada tindak lanjut ini.
