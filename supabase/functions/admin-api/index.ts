@@ -115,9 +115,6 @@ Deno.serve(async (req: Request) => {
       const p = ids.length ? await admin.from("profiles").select("id,display_name").in("id", ids) : { data: [], error: null };
       if (p.error) return fail("Profil pengguna belum dapat dimuat.", 500);
       const names = new Map((p.data || []).map(x => [x.id, x.display_name]));
-      const scores = (progress.data || []).map(x => Number(x.score)).filter(Number.isFinite);
-      const counts = new Map<string, number>();
-      for (const row of breakdown.data || []) counts.set(row.activity_type, (counts.get(row.activity_type) || 0) + 1);
       return json({
         userCount: profiles.count || 0, progressCount: progressCount.count || 0,
         averageScore: scoreCount ? scoreSum / scoreCount : null,
