@@ -14,22 +14,24 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
 
 function formatDate(value) {
   if (!value) return "Tanggal tidak tersedia";
-  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Tanggal tidak tersedia";
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 function render() {
   const visible = activeFilter === "all" ? allEntries : allEntries.filter((entry) => entry.activity_type === activeFilter);
   $("#historyList").innerHTML = visible.length ? visible.map((entry) => {
     const type = entry.activity_type === "tryout" ? "Tryout" : "Latihan";
-    const score = Number(entry.score);
+    const score = entry.score == null || entry.score === "" ? null : Number(entry.score);
     return `<article class="history-item">
       <div><strong>${escapeHtml(entry.label || "Aktivitas SNBT")}</strong>
       <small>${type} · ${formatDate(entry.completed_at || entry.created_at)} · ${Number(entry.correct_count || 0)} benar dari ${Number(entry.total_count || 0)} soal</small></div>
-      <div class="history-score">${Number.isFinite(score) ? score + "/100" : "—"}</div>
+      <div class="history-score">${score !== null && Number.isFinite(score) ? score + "/100" : "—"}</div>
     </article>`;
   }).join("") : '<div class="history-empty">Belum ada aktivitas untuk filter ini. Yuk, mulai latihan pertamamu!</div>';
   $("#totalCount").textContent = allEntries.length;
-  const scores = allEntries.map((entry) => Number(entry.score)).filter(Number.isFinite);
+  const scores = allEntries.filter((entry) => entry.score != null && entry.score !== "").map((entry) => Number(entry.score)).filter(Number.isFinite);
   $("#averageScore").textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : "—";
   $("#bestScore").textContent = scores.length ? Math.max(...scores) : "—";
 }
