@@ -315,6 +315,8 @@
       const panel = document.querySelector("#user-detail-panel");
       panel.hidden = false;
       document.querySelector("#user-detail-title").textContent = data.profile?.display_name || "Detail pengguna";
+      document.querySelector("#user-profile-user-id").value = userId;
+      document.querySelector("#user-profile-display-name").value = data.profile?.display_name || "";
       document.querySelector("#user-detail-summary").innerHTML = [
         ["Aktivitas tersimpan", data.activityCount],
         ["Rata-rata nilai", data.averageScore == null ? "—" : Math.round(data.averageScore)],
@@ -415,6 +417,26 @@
         await loadUsers(usersPage);
         await loadAuditLogs();
       } catch (error) { showNotice(error.message, "error"); access.disabled = false; }
+    });
+    document.querySelector("#user-profile-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const result = await callAdmin("user-profile-save", 1, {
+          user_id: form.elements.namedItem("user_id").value,
+          display_name: form.elements.namedItem("display_name").value
+        });
+        document.querySelector("#user-detail-title").textContent = result.profile.display_name;
+        showNotice("Profil pengguna berhasil diperbarui.", "success");
+        await loadUsers(usersPage);
+        await loadAuditLogs();
+      } catch (error) {
+        showNotice(error.message || "Profil pengguna gagal diperbarui.", "error");
+      } finally {
+        submit.disabled = false;
+      }
     });
     document.querySelector("#close-user-detail").addEventListener("click", () => { document.querySelector("#user-detail-panel").hidden = true; });
     document.querySelector("#materials-view").addEventListener("click", (event) => handleContentClick(event).catch((error) => showNotice(error.message, "error")));
