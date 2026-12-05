@@ -163,3 +163,16 @@ Pemeriksaan ulang langsung terhadap GitHub pada 2026-12-05. Bagian ini mengganti
 ### Tahap 1 disposition
 
 No application source, authentication, quiz logic, Supabase, Edge Function, DNS, Vercel Production setting, or Production deployment was changed in this documentation synchronization. Neither PR was merged. Keep PR #16 Draft pending browser QA, post-fix CLS and real CSV validation. Keep PR #12 unmerged until its 1-commit base drift is reconciled and reviewed. Stop here pending coordinator instruction for Tahap 2.
+
+
+## Pembaruan lanjutan — 5 Desember 2026
+
+Audit tambahan setelah sinkronisasi Tahap 1:
+
+- PR #16: dokumentasi ini sudah berada di branch SEO setelah commit dokumentasi `84a1dd87e321d111d8fab110630e76591be6dbfa`. Pemeriksaan head tersebut menemukan 11 commits ahead dan 0 behind dari `main`. Commit dokumentasi ini sendiri menambah satu commit di atas snapshot tersebut. Tidak ada workflow `pull_request` atau `push` yang dikembalikan untuk SHA `84a1dd87e321d111d8fab110630e76591be6dbfa`; status CI untuk head sesudah update tetap harus diverifikasi lagi.
+- PR #12: dibuat commit `52f3b27d34821441fb44e49f1616d47609e1e86f` untuk menyamakan isi `css/celadon-system.css` dengan perubahan CSS yang ada pada base commit `396b7d39fd0b995481b5b21f93c7cdf591321cb5`. Ini hanya sinkronisasi konten file, bukan merge atau rebase commit base.
+- Setelah commit tersebut, GitHub compare PR #12 masih melaporkan 35 commits ahead dan 1 behind karena commit ancestry base belum masuk ke riwayat head. File CSS kini identik pada kedua branch, tetapi status behind **belum terselesaikan secara ancestry**. Jangan menganggap branch sudah up-to-date atau merge-ready.
+- Query Actions untuk event `pull_request` pada commit `52f3b27d34821441fb44e49f1616d47609e1e86f` mengembalikan nol run. CI exact-head belum terverifikasi; run #342 pada SHA sebelumnya tidak membuktikan commit ini lulus.
+- Perubahan CSS yang dipindahkan hanya selector visual untuk katalog materi dan komponen terkait. Tidak ada perubahan logika aplikasi, latihan, atau autentikasi.
+
+Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsiliasi ancestry PR #12; NOT RUN untuk CI exact-head setelah commit sinkronisasi.
