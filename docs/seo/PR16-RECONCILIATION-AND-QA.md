@@ -85,3 +85,42 @@ The required dedicated guide-page Lighthouse run is tracked separately because t
 - Browser interaction QA (start, answer selection, submit, timer, score, explanations), physical mobile QA, and real-device testing were not run. HTTP checks do not execute JavaScript.
 - No GitHub Actions workflow run was returned for the two updated commits in the queried pull_request event; CI status must be checked on the PR checks tab.
 - No Production deployment or merge was performed.
+
+
+## Re-check and execution status — 5 December 2026
+
+This section supersedes stale connection/CI statements above where they conflict.
+
+| Work item | Status | Evidence / limitation |
+|---|---|---|
+| Literal newline repair | PASS (source check) | Commit 71899b88c541e7e30fba73efc978b822b1e99192 is included in PR #16 history. Current SEO-branch `latihan.html` contains one H1 and the cleaned intro markup. No full browser rendering assertion was available in this run. |
+| PR #16 CI | BLOCKED / NOT RUN | No GitHub Actions run was returned for head ee124fab42ee65e60094740a32679fbbf0aecc70 on pull_request event. This is not a passing check. |
+| PR #12 CI | PASS | Workflow “Verify SuksesSNBT”, run #341, conclusion success, for head b24c15163da010e73e170dfaa6068f36d5d0e52d. |
+| PR #12 branch relation | BLOCKED for merge recommendation | GitHub compare now reports diverged: 33 commits ahead and 1 behind relative to integration base. Changed files are 11 HTML metadata targets, offline.html, workflow and metadata verifier. No blind merge performed. |
+| PR #12 practice page content | PASS (source comparison) | Base and PR head retain the same seven-subtest catalogue cards, routes and page structure. Only page heading and metadata were adjusted in the inspected portion. The OG description still says “28 soal” although this branch is a seven-package catalogue; review/correct that mismatch before merge. |
+| PR #16 vs integration compatibility | BLOCKED | SEO branch page is a separate 28-question interactive experience, while integration branch is a seven-package catalogue linked to paket-latihan routes. Do not port/replace the full HTML. |
+| Preview Lighthouse / CLS | BLOCKED | OpenSEO audit 16a7ab2f-4855-4bda-8f7c-c98bfae2f861 was started against Preview, but the crawler was redirected to Vercel SSO login before reading pages (0/10 pages; 0/20 Lighthouse runs at first status check). No post-fix CLS/LCP result is available. |
+| Interactive browser QA | NOT TESTED | No browser automation session or authenticated Preview access was available. Timer, seven subtests, answer, submit, scoring, explanations, retry and back-to-material flows remain unverified end-to-end. |
+| CSV parser synthetic tests | PASS (prior evidence only) | Existing three synthetic fixtures are recorded above. This re-check did not rerun the fixtures against the exact current browser runtime. |
+| Real GSC CSV import | NOT TESTED | No original GSC export file was supplied in this session. |
+| Search Console connection | PASS | OpenSEO project connection now reports connected for https://suksessnbt.vercel.app/. GA4 remains disconnected. |
+| Search Console performance | PASS (data retrieval; sparse) | 28-day window 2026-11-05 to 2026-12-02: returned page row is /materi/ppu.html, 10 impressions, 0 clicks, CTR 0%, avg position 42.3. Country dimension: IDN, 10 impressions. Device dimension: DESKTOP, 10 impressions. Seven query rows in both 90-day and 16-month calls total 10 impressions and 0 clicks. These are returned rows, not proof of total lifetime/site-wide demand. |
+| Search Console date series | PASS (data retrieval) | 26 daily rows returned for 2026-11-07 to 2026-12-02; impressions are concentrated on 2026-11-18 to 2026-11-24. No clicks in returned rows. |
+| GA4 | BLOCKED | No connected GA4 property; traffic acquisition and conversion events unavailable. |
+| Sitemap processing in Google | NOT TESTED | No verified sitemap submission/processing status in this execution. |
+
+### PR and branch decisions
+
+- PR #16 remains Draft. It is 9 commits ahead of main and 0 behind. Its latest head has no returned pull_request workflow run. Keep Draft because the interactive browser QA, preview Lighthouse, post-fix CLS and real GSC CSV validation are not complete.
+- PR #12 remains open and non-draft. Its latest workflow run #341 passed, but the branch has diverged (33 ahead, 1 behind), and the catalogue OG description contains a likely inaccurate 28-question claim. Do not recommend merge until the single-behind base commit is reconciled and metadata is checked against visible content.
+- No merge, Production deployment, DNS, Vercel Production configuration, Supabase, Auth, or Edge Function changes were made.
+
+### Next safe actions
+
+1. Make the Preview deployment accessible to the audit/browser runner or provide an authorized Preview URL/session; then rerun desktop/mobile interaction QA and Lighthouse on the exact current commit.
+2. Inspect the source of CLS on /latihan.html with a browser performance trace before making CSS changes. Do not apply speculative layout changes.
+3. Supply a genuine Search Console Performance CSV export (Queries, Pages, and Date) to validate the CSV parser against actual headers and values.
+4. Reconcile PR #12's one-behind base commit with a file-by-file comparison, then correct its OG description so it describes the seven-package catalogue rather than 28 questions.
+5. Keep PR #16 Draft until all P0 acceptance criteria have evidence.
+
+Rollback: revert only the specific commit on its originating branch. Do not revert shared integration history or use a blind merge.
