@@ -148,6 +148,40 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, enabled, banned_until: updated.user.banned_until || null });
     }
 
+    if (action === "user-profile-save") {
+      const targetId = clean(body.user_id, 64);
+      const displayName = clean(body.display_name, 120);
+      if (!targetId || !/^[0-9a-f-]{36}$/i.test(targetId)) return fail("ID pengguna tidak valid.");
+      if (!displayName) return fail("Nama pengguna wajib diisi.");
+      const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
+      if (targetError || !target?.user) return fail("Pengguna tidak ditemukan.", 404);
+      const { data: existing, error: profileError } = await admin.from("profiles")
+        .select("*").eq("id", targetId).maybeSingle();
+      if (profileError) return fail("Profil pengguna gagal diperiksa.", 500);
+      const before = existing || null;
+      const saved = before
+        ? await admin.from("profiles").update({ display_name: displayName, updated_at: new Date().toISOString() })
+            .eq("id", targetId).select("*").single()
+        : await admin.from("profiles").insert({ id: targetId, display_name: displayName })
+            .select("*").single();
+      if (saved.error || !saved.data) {
+        console.error("User profile update failed.", saved.error);
+        return fail("Profil pengguna gagal diperbarui.", 500);
+      }
+      const auditResult = await audit("user_profile_update", "pengguna", targetId, before, saved.data);
+      if (auditResult.error) {
+        const rollback = before
+          ? await admin.from("profiles").update(before).eq("id", targetId)
+          : await admin.from("profiles").delete().eq("id", targetId);
+        if (rollback.error) {
+          console.error("User profile rollback failed after audit failure.", rollback.error);
+          return fail("Audit gagal dan pemulihan profil juga gagal. Periksa log layanan segera.", 500);
+        }
+        return fail("Perubahan profil dibatalkan karena audit log gagal disimpan.", 500);
+      }
+      return json({ profile: saved.data });
+    }
+
     if (action === "user-detail") {
       const id = clean(body.user_id, 64);
       const [{ data: profile }, { data: activities, error, count: activityCount }, { data: authUser, error: authErr }] = await Promise.all([
