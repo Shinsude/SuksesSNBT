@@ -7,3 +7,11 @@ for(const [id,act] of [["material-form","material-save"],["bank-form","bank-save
 for(const act of ["material-delete","bank-delete","question-delete","setting-delete","audit-logs","user-detail","progress","users"]){a.ok(c.includes('"'+act+'"'));a.ok(s.includes('"'+act+'"'));}
 a.match(s,/auth\.getUser\(token\)/);a.match(s,/metadata\.role !== "admin" && metadata\.admin !== true/);a.doesNotMatch(s,/user_metadata\?\.role|user_metadata\.role/);a.match(s,/if \(!token\).*?401/s);a.match(s,/admin_audit_logs/);a.match(s,/auditResult\.error/);a.match(s,/rollback/i);a.match(s,/targetId === user\.id/);a.match(s,/targetId === "8b2a6f97-3b12-44a9-b1da-59c759a7de24"/);a.match(s,/new Set\(normalizedOptions\.map/);a.match(s,/answerExists/);a.match(s,/payload\.updated_by=user\.id/);
 console.log("OK: seven Admin panels, CRUD wiring, authorization, validation and audit contracts.");
+
+a.ok(h.includes('id="user-profile-form"'));
+a.ok(h.includes('name="display_name"'));
+a.match(c,/user-profile-save/);
+a.match(c,/user-profile-display-name/);
+a.match(s,/action === "user-profile-save"/);
+a.match(s,/user_profile_update/);
+a.match(s,/rollback\.error/);
