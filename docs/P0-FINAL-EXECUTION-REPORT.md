@@ -648,3 +648,15 @@ Tidak ada migration apply, Auth mutation, Edge Function deploy, Vercel productio
 - Run #336 membuktikan pemeriksaan statis repository lulus. Ia tidak membuktikan migration list/dry-run terhadap database, runtime RLS, SQL execution, atau deployment.
 
 Status PR #13 tetap OPEN/DRAFT. P0 tetap OPEN/NO-GO.
+
+
+### 16.10 Verifikasi ulang baca-saja — 5 Desember 2026
+
+Snapshot ulang dilakukan setelah audit 4 Desember, tanpa mutasi database atau deployment:
+
+- Supabase migration ledger saat ini tetap berisi tepat delapan versi: `20261114100705`, `20261115181922`, `20261124014412`, `20261124014622`, `20261124014643`, `20261124020338`, `20261124020432`, dan `20261124021643`. Nama migrasi cocok dengan delapan file historis yang dipulihkan pada PR #13.
+- Supabase development branch listing mengembalikan **kosong**. Dengan demikian, belum ada database branch terisolasi dan tidak ada runtime DB regression test yang dapat diklaim.
+- Edge Functions aktif yang terdaftar: `admin-api` v9 (`verify_jwt=true`, SHA-256 `a2cf6cd1cb3c41b34c4141bf612b44577fd38fcab685be3503d071214c962069`); `admin-api-preview` v4 (`verify_jwt=true`, SHA-256 `35df73b8e0530be46ef32634997b5aa27a60882e80487dd5418ac29054746efd`); `student-practice-preview` v6 (`verify_jwt=false`, SHA-256 `f2f03993660ad6dfb93e9598526d7a26e0ec1538d8b1c90e787c69dc95b1ea45`). Hash mengidentifikasi source yang terdaftar, bukan bukti runtime test.
+- Verifikasi ulang source menegaskan perbedaan penting: production `admin-api` v9 tidak memeriksa hasil audit insert pada operasi simpan/hapus konten; preview v4 memeriksa error audit dan mencoba rollback. Preview belum otomatis aman untuk promosi karena rollback-failure, authorization, CRUD, dan concurrency tests masih belum dilakukan.
+
+**Batas audit:** tidak ada branch DB dibuat, tidak ada SQL/DDL dijalankan, tidak ada perubahan Auth, tidak ada Edge Function yang di-deploy, dan tidak ada perubahan production. P0 tetap **OPEN / NO-GO**.
