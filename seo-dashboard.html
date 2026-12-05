@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SEO Monitor — SNBT Learning Center</title>
+<style>
+:root{color-scheme:light;--ink:#17243b;--muted:#64748b;--line:#dbe3ed;--paper:#f5f7fb;--card:#fff;--accent:#176b87}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px 60px}h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.note{background:#eef6f8;border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px #17243b08}.metric{font-size:30px;font-weight:750;letter-spacing:-.04em}.metric-label{font-size:13px;color:var(--muted)}
+section{margin-top:22px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar input[type=file]{max-width:100%}button{border:0;border-radius:9px;background:var(--accent);color:#fff;padding:10px 15px;font-weight:650;cursor:pointer}button:focus,input:focus{outline:3px solid #7dd3fc;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{overflow:auto}
+.status{font-size:13px;padding:10px 12px;border-radius:8px;background:#f1f5f9;color:#334155}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:24px}main{padding:24px 14px}}
+</style>
+</head>
+<body><main>
+<p class="muted">SNBT Learning Center · Internal monitoring template</p>
+<h1>SEO Performance Monitor</h1>
+<p class="muted">Impor CSV Performance dari Google Search Console untuk menghitung clicks, impressions, CTR, dan average position. Data tidak dikirim ke server dan tidak disimpan.</p>
+<div class="note"><strong>Catatan:</strong> dashboard ini adalah template lokal. Status indexing harus diisi dari laporan Page indexing / URL Inspection Search Console. Angka tidak diisi otomatis dan tidak boleh dianggap sebagai data Google.</div>
+<section class="card">
+<h2>Impor data Search Console</h2>
+<div class="toolbar"><input id="csv" type="file" accept=".csv,text/csv"><button id="clear" type="button">Bersihkan data</button><span id="status" class="muted">Belum ada CSV dimuat.</span></div>
+<p class="muted">Ekspor dari GSC → Performance → Search results. CSV boleh berisi kolom Query atau Page, Clicks, Impressions, CTR, Position (atau Posisi).</p>
+</section>
+<div class="grid">
+<div class="card"><div class="metric" id="clicks">—</div><div class="metric-label">Clicks</div></div>
+<div class="card"><div class="metric" id="impressions">—</div><div class="metric-label">Impressions</div></div>
+<div class="card"><div class="metric" id="ctr">—</div><div class="metric-label">CTR</div></div>
+<div class="card"><div class="metric" id="position">—</div><div class="metric-label">Average position</div></div>
+</div>
+<div class="two">
+<section class="card"><h2>Status indexing (isi manual dari GSC)</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label>Indexed URLs<input id="indexed" type="number" min="0" placeholder="—"></label>
+<label>Not indexed URLs<input id="notIndexed" type="number" min="0" placeholder="—"></label>
+</div><p id="indexStatus" class="status">Belum ada angka indexing yang diinput.</p></section>
+<section class="card"><h2>Periode laporan</h2><div class="toolbar"><label>Dari <input id="from" type="date"></label><label>Sampai <input id="to" type="date"></label></div><p class="muted">Simpan rentang tanggal yang sama saat membandingkan periode.</p></section>
+</div>
+<section class="card"><h2>Tren performa harian (jika CSV memuat kolom Date)</h2><div id="trend" class="muted">Belum ada data tanggal pada CSV.</div></section>
+<section class="card"><h2>Top queries / pages</h2><div class="table-wrap"><table><thead><tr><th>Query / Page</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Position</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="muted">Impor CSV untuk melihat data.</td></tr></tbody></table></div></section>
+<p class="muted">Privasi: pemrosesan CSV berjalan di browser. Jangan unggah file berisi data pribadi pengguna. Rekomendasi SEO dibuat setelah memeriksa intent, halaman, dan periode yang sebanding.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let records=[],daily=[];
+function detectDelimiter(text){const line=(text.replace(/^\uFEFF/,"").split(/\r?\n/).find(x=>x.trim())||"");const opts=[",",";","\t"];return opts.map(d=>({d,n:(line.match(new RegExp(d==="\t"?"\\t":d===";"?";":",","g"))||[]).length})).sort((a,b)=>b.n-a.n)[0].d}
+function csvRows(text){text=String(text||"").replace(/^\uFEFF/,"");const delimiter=detectDelimiter(text);const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===delimiter&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows}
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function parseNum(v){let s=String(v??"").trim().replace(/\u00a0/g,"").replace(/\s/g,"");if(!s)return 0;if(s.endsWith("%"))return Number(s.slice(0,-1).replace(",", "."));if(s.includes(",")&&s.includes(".")){s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}else if(s.includes(",")){const parts=s.split(",");s=parts.length===2&&parts[1].length<=2?s.replace(",","."):s.replace(/,/g,"")}const n=Number(s);return Number.isFinite(n)?n:0}
+function fmt(n){return new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(n)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const clicks=records.reduce((s,r)=>s+r.clicks,0),impr=records.reduce((s,r)=>s+r.impressions,0),pos=impr?records.reduce((s,r)=>s+r.position*r.impressions,0)/impr:0;$("clicks").textContent=fmt(clicks);$("impressions").textContent=fmt(impr);$("ctr").textContent=impr?(clicks/impr*100).toFixed(2)+"%":"—";$("position").textContent=impr?pos.toFixed(1):"—";$("rows").innerHTML=records.slice().sort((a,b)=>b.impressions-a.impressions).slice(0,50).map(r=>'<tr><td>'+esc(r.label)+'</td><td class="num">'+fmt(r.clicks)+'</td><td class="num">'+fmt(r.impressions)+'</td><td class="num">'+(r.impressions?(r.clicks/r.impressions*100).toFixed(2)+"%":"—")+'</td><td class="num">'+(r.position?r.position.toFixed(1):"—")+'</td></tr>').join("")||'<tr><td colspan="5">Tidak ada baris data.</td></tr>';renderTrend()}
+function renderTrend(){if(!daily.length){$("trend").textContent="CSV tidak memuat kolom tanggal; grafik tren belum tersedia.";return}const data=daily.sort((a,b)=>a.date.localeCompare(b.date));const max=Math.max(1,...data.map(x=>x.impressions));const w=720,h=190,p=28;const pts=data.map((d,i)=>({x:p+(data.length===1?0:i*(w-2*p)/(data.length-1)),y:h-p-(d.impressions/max)*(h-2*p)}));const path=pts.map((v,i)=>(i?"L":"M")+v.x.toFixed(1)+","+v.y.toFixed(1)).join(" ");$("trend").innerHTML='<p>Impressions per tanggal (agregat dari baris CSV).</p><svg viewBox="0 0 '+w+" "+h+'" role="img" aria-label="Grafik tren impressions harian" style="width:100%;height:auto"><path d="'+path+'" fill="none" stroke="#176b87" stroke-width="3"/>'+pts.map(v=>'<circle cx="'+v.x+'" cy="'+v.y+'" r="3" fill="#176b87"/>').join("")+'</svg><p>'+esc(data[0].date)+" — "+esc(data[data.length-1].date)+" · "+data.length+" tanggal</p>"}
+function findHead(heads,names){return heads.findIndex(x=>names.includes(x))}
+$("csv").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const rows=csvRows(await file.text());if(rows.length<2)throw Error("CSV kosong atau hanya memiliki header.");const heads=rows.shift().map(norm);const ix={label:findHead(heads,["query","topqueries","page","toppages"]),clicks:findHead(heads,["clicks","klik"]),impressions:findHead(heads,["impressions","tayangan"]),ctr:findHead(heads,["ctr","clickthroughrate"]),position:findHead(heads,["position","averageposition","posisi"]),date:findHead(heads,["date","tanggal"])};if(ix.clicks<0||ix.impressions<0||ix.position<0)throw Error("Header tidak dikenali. Perlu Clicks, Impressions, Position; kolom Query/Page dan Date opsional.");const parsed=rows.filter(r=>r.length).map(r=>({label:ix.label>=0?(r[ix.label]||"(kosong)"):"Total",clicks:parseNum(r[ix.clicks]),impressions:parseNum(r[ix.impressions]),position:parseNum(r[ix.position]),date:ix.date>=0?(r[ix.date]||""):""}));records=parsed;const byDate=new Map();parsed.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)).forEach(r=>{const v=byDate.get(r.date)||{date:r.date,clicks:0,impressions:0};v.clicks+=r.clicks;v.impressions+=r.impressions;byDate.set(r.date,v)});daily=[...byDate.values()];$("status").textContent=records.length+" baris dimuat · "+file.name+" · "+(ix.date>=0?"tanggal tersedia":"tanpa tanggal");render()}catch(err){records=[];daily=[];render();$("status").textContent="Gagal membaca CSV: "+err.message}}
+);
+$("clear").addEventListener("click",()=>{records=[];daily=[];$("csv").value="";$("status").textContent="Data dibersihkan.";render()});
+function indexUpdate(){const a=$("indexed").value,b=$("notIndexed").value;if(a===""&&b===""){$("indexStatus").textContent="Belum ada angka indexing yang diinput.";return}const x=Number(a||0),y=Number(b||0),t=x+y;$("indexStatus").textContent="Input manual · Total "+fmt(t)+" URL · Indexed "+fmt(x)+" · Not indexed "+fmt(y)+(t?" · "+(x/t*100).toFixed(1)+"% indexed":"")}
+$("indexed").addEventListener("input",indexUpdate);$("notIndexed").addEventListener("input",indexUpdate);
+</script></body></html>
