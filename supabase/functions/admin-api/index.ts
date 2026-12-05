@@ -212,6 +212,8 @@ Deno.serve(async (req: Request) => {
       }
       if (action === "bank-save") {
         for (const k of ["title","subject","description","status"]) if (k in payload) payload[k]=clean(payload[k],2000);
+        const allowedSubtests = new Set(["PU","PPU","PBM","PK","PM","LI","LE"]);
+        if (!allowedSubtests.has(String(payload.subject || ""))) return fail("Subtes harus salah satu dari tujuh subtes SNBT yang tersedia.");
       }
       if (action === "question-save") {
         payload.prompt=clean(payload.prompt,20000); payload.correct_answer=clean(payload.correct_answer,20);
