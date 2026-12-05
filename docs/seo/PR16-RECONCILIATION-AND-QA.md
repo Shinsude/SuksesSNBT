@@ -176,3 +176,11 @@ Audit tambahan setelah sinkronisasi Tahap 1:
 - Perubahan CSS yang dipindahkan hanya selector visual untuk katalog materi dan komponen terkait. Tidak ada perubahan logika aplikasi, latihan, atau autentikasi.
 
 Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsiliasi ancestry PR #12; NOT RUN untuk CI exact-head setelah commit sinkronisasi.
+
+
+### Hasil CI susulan — PR #12 (5 Desember 2026)
+
+- GitHub Actions kemudian mengembalikan workflow run **#345**, ID `47547494741`, pada exact head `52f3b27d34821441fb44e49f1616d47609e1e86f`.
+- Status run: completed / success. Job `verify` sukses pada seluruh langkah: internal links/PWA, canonical dan social metadata, Android TWA, JavaScript syntax, question bank/packages, tryout/subtest interactions, student question-bank security, progress ownership/offline retention, auth redirect wiring, serta Admin authorization/CRUD/audit contracts.
+- Ini memperbarui status sebelumnya yang menyatakan belum ada run pada exact head; hasil terkini **PASS untuk GitHub Actions PR #12**.
+- Branch relation PR #12 tetap 35 ahead / 1 behind; CI sukses tidak menyelesaikan ancestry drift. Browser QA dan Vercel runtime tetap terpisah dari CI.
