@@ -24,6 +24,8 @@ for (const [path, canonical] of pages) {
   assert.match(head, /<meta\b[^>]*name=["']description["']/i, path + " description missing");
   assert.match(head, /<meta\b[^>]*property=["']og:title["']/i, path + " Open Graph title missing");
   assert.match(head, /<meta\b[^>]*name=["']twitter:card["']/i, path + " Twitter card missing");
+  assert.match(head, /<meta\b[^>]*name=["']twitter:title["']/i, path + " Twitter title missing");
+  assert.match(head, /<meta\b[^>]*name=["']twitter:description["']/i, path + " Twitter description missing");
 }
 const offline = fs.readFileSync("offline.html", "utf8");
 assert.match(offline.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "", /name=["']robots["'][^>]*content=["']noindex/i, "offline page must remain noindex");
