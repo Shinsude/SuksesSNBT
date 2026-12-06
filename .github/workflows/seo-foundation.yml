@@ -1,0 +1,30 @@
+name: SEO Foundation
+on:
+  push:
+    branches:
+      - seo/technical-content-foundation-2026-12-04
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: seo-foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  seo-source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check js/latihan.js
+          node --check js/main.js
+      - name: Validate SEO and page contracts
+        run: node scripts/verify_seo_foundation.js
