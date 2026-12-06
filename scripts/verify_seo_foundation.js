@@ -14,6 +14,8 @@ for (const [path, canonical] of [["index.html",base+"/"],["materi.html",base+"/m
   assert.equal(count(/<h1\b/gi,html),1,path+": exactly one H1");
   for(const tag of ["og:title","og:description","og:image"]) assert.ok(h.includes('property="'+tag+'"'),path+": "+tag);
   assert.match(h,/name=["']twitter:card["']/i,path+": Twitter card");
+  assert.match(h,/name=["']twitter:title["']/i,path+": Twitter title");
+  assert.match(h,/name=["']twitter:description["']/i,path+": Twitter description");
 }
 const practice=read("latihan.html"); assert.ok(practice.includes("js/latihan.js")); assert.ok(!practice.includes("\\n"));
 const quiz=read("js/latihan.js"); for(const token of ["function startTimer","function finishPractice","function renderQuestion","function saveResult","retryButton","review-item"]) assert.ok(quiz.includes(token),"quiz contract: "+token);
