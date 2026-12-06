@@ -92,3 +92,11 @@ No Production deployment, DNS change, Search Console sitemap submission, Analyti
 - Vercel Preview for that exact code head: READY, deployment `dpl_3HrAjCj3S1QsHzqVbtUDne9TA28d`, URL `https://suksessnbt-1e9embuum-ai-ced3.vercel.app`. Deployment READY is not E2E.
 - The browser QA was attempted against an earlier deployment of the same protected PR16 branch and was redirected to Vercel SSO. The current deployment is under the same Vercel team Preview protection; do not infer interactive PASS from CI or READY.
 - PR #16 remains Draft pending authorized Preview browser QA and Lighthouse on the actual Preview pages. No Production changes.
+
+
+### Final exact-head validation after documentation sync
+- Exact PR #16 head: `ff5f7e39ec3c0556e9b2005dc489448eece1f009`; base SHA `e457737d8f9a946b63b6172516f6b675bb7e2a67`; compare remains 16 ahead / 0 behind.
+- GitHub Actions SEO Foundation run #33, ID `47711719030`: completed / success. Node syntax and SEO/page/CSV parser contract checks all passed.
+- Vercel Preview exact-head deployment: READY, ID `dpl_8tbaT6U698XxN8ScNmyaeM59mvV6`, URL `https://suksessnbt-4cngwp3el-ai-ced3.vercel.app`.
+- Browser E2E is still BLOCKED by Vercel SSO. Lighthouse Preview crawl was redirected to Vercel login; its Lighthouse results are discarded. Production Lighthouse has only one funded mobile homepage result; desktop and page-specific practice measurements unavailable.
+- PR #16 remains Draft solely for these external acceptance gates: authorized Preview browser access and Lighthouse credits/results. No merge or Production change.
