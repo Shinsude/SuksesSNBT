@@ -122,3 +122,72 @@ Status validasi perubahan: **kode diperbarui pada branch**; belum ada runtime/br
 - Login/OAuth/reset, isolasi dua akun, PWA offline, serta responsive desktop/tablet/mobile belum diuji melalui browser nyata.
 
 Tidak ada perubahan production, schema, RLS, Auth setting, atau Edge Function pada tindak lanjut ini.
+
+## Final QA pass — 7 Desember 2026
+
+### Repository, integration branch, dan Production baseline
+
+- Repository: `Shinsude/SuksesSNBT`.
+- Production branch: `main`, deployed commit `e457737d8f9a946b63b6172516f6b675bb7e2a67`; deployment Vercel `dpl_5shydf3k1zsooZhLVSe6FLbKa7p3`, state **READY**.
+- Work branch: `feature/student-learning-center`, head pada saat dokumentasi ini `649e8868a3b326aa596d42404913064249c77d99`; compare terhadap main: **14 commits ahead, 0 behind**.
+- PR #15 tetap Draft/open; tidak di-merge.
+- Preview commit terakhir READY menurut Vercel, tetapi browser QA terhadap URL preview tertahan Deployment Protection/SSO. Ini bukan kegagalan rendering aplikasi; halaman aplikasi tidak pernah tersaji ke browser penguji.
+- Production browser QA read-only berhasil membuka 8 route pada viewport 390×844 dan 1365×900 serta sejumlah halaman materi. Browser agent melaporkan tidak ada overflow horizontal atau blank page pada rute yang dikunjungi. Catatan: laporan browser melihat beberapa label/tautan versi Production yang tidak identik dengan branch kerja (mis. tautan APK), sehingga temuan ini hanya baseline Production, bukan validasi branch. Satu respons HTTP 200 untuk path APK tidak membuktikan file APK benar-benar ada/valid.
+- Bukti browser run Preview: `881849b9-766e-4846-8afb-df68550f54ee` — terblokir SSO.
+- Bukti browser run Production: `794ead1e-09eb-4151-bb6e-33adc1fd397b` — rute publik dan responsive smoke test.
+
+### Matriks final berdasarkan bukti
+
+| Area | Status | Bukti / batasan |
+|---|---|---|
+| Inventaris repo dan perbandingan main | PASS (statis) | Tree GitHub dan compare commit; branch 14 ahead/0 behind |
+| Rute publik Production | PASS (smoke browser) | 8 rute dimuat; tidak ada blank/error yang terlihat |
+| Responsive Production | PASS (smoke browser) | 390×844 dan 1365×900; tidak tampak overflow horizontal |
+| Responsive branch Preview | NOT TESTED | Vercel Deployment Protection mengarahkan browser ke SSO |
+| Navigasi seluruh halaman branch | PARTIAL | Inspeksi sumber dan smoke baseline; belum crawl seluruh 60 HTML branch |
+| Registrasi/login/Google OAuth/callback | NOT TESTED E2E | Tidak memakai akun nyata; Preview terkunci SSO |
+| Session/refresh/logout/proteksi dashboard | PARTIAL statis | Handler client ditemukan; belum diuji dengan sesi browser |
+| Dashboard/profil/progres/riwayat | PARTIAL | Implementasi client dan perbaikan metrik; belum E2E |
+| Materi tujuh subtes | PASS (inventaris statis) | Halaman indeks dan lesson tersedia; konten database kosong |
+| Pencarian materi | NOT VERIFIED | Tidak ditemukan kontrak pencarian server yang dapat dibuktikan |
+| Latihan 7 subtes | FAIL untuk rilis aman | Kunci jawaban disertakan dalam JS client; timer menghitung durasi elapsed, bukan batas waktu ujian |
+| Simpan hasil latihan | PARTIAL | Insert client ke progress_entries; skor dan rincian dihitung client, belum divalidasi server |
+| Tryout penuh dan submit ganda | FAIL / NOT AVAILABLE | Tidak ada alur tryout penuh; tidak dapat membuktikan timer, penanda, submit dan scoring server |
+| Supabase RLS | PARTIAL (statis) | Semua tabel publik yang diperiksa mengaktifkan RLS; belum tes dua akun |
+| Isolasi antarpeserta | NOT TESTED E2E | Perlu dua akun nyata dan verifikasi SELECT/UPDATE/DELETE |
+| Keamanan answer key | FAIL (P0) | Kunci statis di `js/latihan.js`; Edge Function `student-practice-preview` sebelumnya terverifikasi `verify_jwt=false` dan menyediakan check-answer publik |
+| PWA manifest/SW | PASS (statis) | Manifest, ikon, strategi cache, private paths; install/offline belum E2E |
+| Offline dan pemulihan koneksi | NOT TESTED E2E | Offline fallback halaman teruji sebagai route, bukan simulasi pemutusan jaringan |
+| Accessibility | PARTIAL | Skip-link, label, aria state/status ditemukan; belum audit axe/WCAG penuh |
+| Lint/typecheck/unit/integration | NOT AVAILABLE | Branch tidak memiliki package.json, test runner, atau test workflow GitHub Actions |
+| Build | PASS (deployment) | Vercel Preview READY; bukan pengganti test suite atau browser E2E |
+| Production/schema/Auth/RLS/Edge Function changes | NONE | Tidak ada perubahan production pada eksekusi ini |
+
+### Pemeriksaan Supabase read-only terbaru
+
+Project `yogtbxautvovqazmthwn`; semua tabel publik yang diperiksa mengaktifkan RLS. Row count saat audit:
+- `profiles`: 2
+- `progress_entries`: 2
+- `learning_materials`: 0
+- `question_banks`: 0
+- `questions`: 0
+
+Aktivasi RLS tidak dengan sendirinya membuktikan policy benar atau isolasi data berjalan. Uji dua akun belum dilakukan. Tabel materi/bank soal/soal kosong sehingga belum ada dasar menyatakan konten database menjadi sumber materi/soal aktif.
+
+### Toolchain, environment, rollback
+
+- Repository berupa website statis HTML/CSS/ES modules; tidak ditemukan `package.json`, konfigurasi lint/typecheck/test, atau workflow test. Karena itu lint, typecheck, unit test, integration test, dan build lokal **tidak tersedia untuk dijalankan** pada branch ini.
+- Vercel Preview build berhasil READY pada commit `649e8868a3b326aa596d42404913064249c77d99`; preview protected by SSO sehingga tidak dapat diuji sebagai peserta anonim.
+- Client menggunakan Supabase URL dan publishable key di `js/supabase-client.js`. Publishable key memang konfigurasi client publik, bukan service-role secret. Jangan menaruh service-role key, JWT signing secret, atau credential admin di repository/browser. Environment server-side yang mungkin diperlukan untuk backend aman harus ditetapkan oleh pemilik backend melalui kontrak dan secret manager; belum ada env var backend baru yang ditambahkan.
+- Rollback branch: revert commit perubahan terkait pada `feature/student-learning-center` melalui commit revert terpisah setelah meninjau dependensi commit; jangan reset/force-push branch bersama. Untuk rollback preview cukup hentikan promosi/merge dan arahkan pengujian ke deployment Production yang tetap berada di commit `e457737...`. Production tidak disentuh dalam pekerjaan ini.
+
+### Blocker P0/P1 dan keputusan rilis
+
+1. **P0 — answer key disclosure:** jangan merilis latihan sebagai penilaian aman sampai soal dan kunci dipindahkan ke backend terautentikasi dengan kontrak resmi, pemeriksaan jawaban server-side, otorisasi, rate limiting, dan hasil terverifikasi server. Jangan memakai Edge Function publik saat ini.
+2. **P0 — Preview QA inaccessible:** Deployment Protection/SSO menghalangi browser E2E. Pemilik Vercel perlu menyediakan jalur QA Preview yang aman (mis. test access profile) tanpa menurunkan proteksi Production. Tidak ada perubahan setting yang dilakukan.
+3. **P1 — tryout belum tersedia:** perlu kontrak API dan implementasi penuh yang disetujui; jangan mengarang endpoint/schema.
+4. **P1 — Auth/data isolation:** perlu akun uji yang disetujui, callback allow-list, tes dua akun, logout/session refresh, dan verifikasi RLS runtime.
+5. **P1 — materi/bank soal kosong:** konten database perlu diisi melalui alur admin yang disetujui, bukan seed atau perubahan schema oleh Website User.
+6. **P1 — test infrastructure:** tambahkan lint/test/E2E workflow setelah toolchain dan dependency disepakati; jangan menyatakan PASS tanpa menjalankan suite.
+
+**Keputusan:** PR #15 tetap Draft; tidak merge, tidak deploy Production. Kriteria selesai pengguna belum tercapai karena P0 keamanan jawaban dan Preview E2E terblokir. Tidak ada secret yang dicatat di dokumen.
