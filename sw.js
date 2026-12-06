@@ -3,12 +3,12 @@
  * - Navigasi (HTML): network-first, fallback cache, lalu halaman offline
  * - Aset statis (CSS/JS/gambar/font): stale-while-revalidate
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const CORE_CACHE = `snbt-core-${VERSION}`;
 const RUNTIME_CACHE = `snbt-runtime-${VERSION}`;
 
 /* Halaman privat: jangan pernah disimpan di cache */
-const PRIVATE_PATHS = ["/login.html", "/dashboard.html"];
+const PRIVATE_PATHS = ["/login.html", "/dashboard.html", "/riwayat.html"];
 
 const CORE_ASSETS = [
   "/",
