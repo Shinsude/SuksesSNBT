@@ -1,34 +1,55 @@
-# Android TWA packaging preparation
+# Sukses SNBT Android — debug build
 
-This folder prepares a Trusted Web Activity (TWA) wrapper for the Sukses SNBT PWA.
+Aplikasi Android saat ini adalah pembungkus Trusted Web Activity (TWA) berbasis Android Browser Helper yang membuka PWA melalui HTTPS. Website tetap menjadi sumber UI dan fitur peserta; proyek Android tidak menggandakan alur autentikasi, materi, latihan, atau penyimpanan.
 
-## Confirmed Android application ID
-`id.suksessnbt.app` has been confirmed for the Sukses SNBT Android application. Changing the package ID after release creates a separate Android application.
+## Identitas dan versi
+- Nama launcher: Sukses SNBT
+- Release application ID: `id.suksessnbt.app`
+- Debug application ID: `id.suksessnbt.app.debug` (suffix agar dapat dipasang berdampingan)
+- Versi dasar: `1.0.0`, versionCode `1`; versi debug: `1.0.0-debug`
+- Host: `https://suksessnbt.vercel.app/`
+- minSdk 24; target/compile SDK 35
+- Java 17; Android Gradle Plugin 8.6.1; Gradle 8.7
+- Android Browser Helper 2.5.0
 
-## Build prerequisites
-1. Use a trusted computer with Node.js 18 or newer, Java JDK, and Android SDK tools.
-2. Install Bubblewrap CLI: `npm i -g @bubblewrap/cli`.
-3. Initialize a TWA project from the production web manifest:
-   `bubblewrap init --manifest=https://suksessnbt.vercel.app/manifest.webmanifest --directory=android/twa`
-4. During initialization, confirm the package ID, app name, and signing-key details. Use the confirmed ID `id.suksessnbt.app`.
-5. Generate or select a dedicated release keystore. Keep the keystore and passwords outside Git, Vercel, and the website's public directory. Store at least one encrypted backup.
-6. Build from the generated project directory using `bubblewrap build`. Bubblewrap can produce a signed APK and an Android App Bundle (AAB).
-7. Obtain the SHA-256 fingerprint for the exact certificate used to sign the APK.
-8. Publish the matching Digital Asset Links file at `https://suksessnbt.vercel.app/.well-known/assetlinks.json`, with package ID and certificate fingerprint.
-9. Verify domain association and install/test the signed APK on Android before distribution.
+## Build lokal
+Prasyarat: JDK 17, Android SDK platform 35 dan build-tools 35.0.0, Gradle 8.7.
+```sh
+cd android
+gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
+gradle --no-daemon :app:assembleDebug
+```
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-## Template
-`twa-manifest.template.json` records the current proposed app identity and appearance. Bubblewrap's `init` command creates the actual `twa-manifest.json` and Android project from the live web manifest; reconcile its generated values with the template rather than replacing generated project files blindly.
+Debug build ditandatangani otomatis dengan debug keystore lokal Gradle. Sertifikat debug tidak boleh digunakan sebagai identitas rilis.
 
-## Security
-- Never commit `.jks`, `.keystore`, `.p12`, signing passwords, Google OAuth secrets, or Supabase service-role keys.
-- `.gitignore` excludes common Android signing and build outputs.
-- The website remains the source of truth. TWA simply opens the verified HTTPS PWA.
-- Do not publish an APK until the package ID, signing identity, domain association, and release approval are confirmed.
+## CI
+Workflow: `.github/workflows/android-debug.yml`
+- Memeriksa identitas Android dan keberadaan ikon PWA.
+- Menjalankan Android lint dan unit-test task.
+- Membangun debug APK.
+- Memverifikasi application ID, versionName, dan tanda tangan APK.
+- Menghitung SHA-256 APK dan mengunggah APK + checksum sebagai artifact selama 14 hari.
 
-## Current status
-This is preparation only. The application ID is confirmed as `id.suksessnbt.app`, but no signed APK or Digital Asset Links association has been generated yet because the release signing identity must be created and secured.
+Belum ada release keystore atau secret signing di repository. Karena signing configuration milik owner belum tersedia, release APK/AAB bertanda tangan belum dapat diterbitkan.
 
-## Official references
-- Bubblewrap CLI: https://github.com/GoogleChromeLabs/bubblewrap
-- Android Trusted Web Activity quick start: https://developer.android.com/develop/ui/views/layout/webapps/guide-trusted-web-activities-version2
+## Branding dan permission
+Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon tersebut dengan latar `#F3F8FC`; warna tema/status bar `#4B9BC9`; font native sans-serif. Manifest Android hanya meminta permission INTERNET. Notifikasi dinonaktifkan dan tidak ada runtime permission notifikasi.
+
+## Batasan yang belum ditutup
+1. **Digital Asset Links belum tersedia/terverifikasi** di `/.well-known/assetlinks.json`. Jangan menganggap TWA fullscreen/domain verification aktif; Android Browser Helper dapat jatuh kembali ke Custom Tab.
+2. Belum ada bukti pengujian instalasi, upgrade, login Google OAuth/callback, logout, alur latihan/tryout, atau pemulihan koneksi pada emulator/perangkat fisik.
+3. TWA mengandalkan perilaku PWA/website dan browser Chrome; wrapper ini tidak menggunakan native WebView bridge.
+4. Belum ada bukti audit menyeluruh endpoint/RLS/token/session backend dari APK. Keberhasilan build bukan sertifikasi keamanan autentikasi.
+5. Modul Android belum memiliki test source khusus; `testDebugUnitTest` adalah gate Gradle, bukan bukti cakupan end-to-end.
+6. Release signing key belum tersedia. Jangan meminta owner mengirim private key/password melalui chat atau memasukkannya ke Git.
+
+## Prosedur instalasi debug
+1. Unduh artifact `suksessnbt-android-debug-<run>` dari GitHub Actions.
+2. Ekstrak ZIP, lalu verifikasi SHA-256 APK dengan `SHA256SUMS.txt` (Windows PowerShell: `Get-FileHash .\app-debug.apk -Algorithm SHA256`).
+3. Pindahkan APK ke Android, buka file, dan izinkan pemasangan dari sumber tersebut bila Android meminta.
+4. Instal dan jalankan **Sukses SNBT**. Build debug memakai package `id.suksessnbt.app.debug`.
+5. Uji login, navigasi, materi, latihan/tryout, simpan progres, logout, dan kondisi offline/online. Catat versi Android/browser dan screenshot tanpa token atau data pribadi.
+
+## Syarat rilis
+Owner perlu menyediakan signing identity melalui penyimpanan secret yang aman, menetapkan fingerprint SHA-256, menyiapkan Digital Asset Links pada domain produksi dengan persetujuan owner, memvalidasi OAuth redirect/callback, menjalankan tes perangkat, dan menyetujui publikasi. Jangan mengubah backend/database atau production untuk menyelesaikan build debug.
