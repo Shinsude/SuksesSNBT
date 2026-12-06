@@ -230,3 +230,11 @@ Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsilias
 - Latest PR #16 source head at the time of this note: `e5040ad963b54195d6b9917b20b574a818005475`. Previous exact-head run #4 passed before these later metadata/parser refinements; do not use it as evidence for this new head.
 - Lighthouse Production baseline audit completed: mobile homepage only returned a valid result (Performance 94, Accessibility 98, Best Practices 96, SEO 100, LCP 2504 ms, CLS 0.018, INP unavailable, TTFB 13 ms). The other 13/14 requested Lighthouse samples failed due insufficient OpenSEO credits. Desktop results unavailable. This is not PR Preview or post-fix data.
 - Preview audit was a false measurement of Vercel SSO login pages (50/50 redirects; four Lighthouse results for vercel.com login pages). Discard all those scores as non-site measurements.
+
+
+## Final exact-head checkpoint — 7 December 2026
+- PR #16 current code head before this documentation-only checkpoint: `f63675c71e0b5d1f2da6b419faa8442da8db32ad`.
+- Exact-head GitHub Actions: SEO Foundation run #30, ID `47711534574`, completed/success. JavaScript syntax and SEO/page/CSV parser contracts passed, including GSC API fixture, UTF-8 BOM/quoted comma, semicolon/localized numeric parsing, malformed quote rejection, invalid number rejection, metadata, robots, sitemap and noindex.
+- Vercel Preview for that exact code head: READY, deployment `dpl_3HrAjCj3S1QsHzqVbtUDne9TA28d`, URL `https://suksessnbt-1e9embuum-ai-ced3.vercel.app`. Deployment READY is not E2E.
+- The browser QA was attempted against an earlier deployment of the same protected PR16 branch and was redirected to Vercel SSO. The current deployment is under the same Vercel team Preview protection; do not infer interactive PASS from CI or READY.
+- PR #16 remains Draft pending authorized Preview browser QA and Lighthouse on the actual Preview pages. No Production changes.
