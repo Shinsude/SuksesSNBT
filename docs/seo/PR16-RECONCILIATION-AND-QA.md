@@ -219,3 +219,14 @@ Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsilias
 - PR #12: Open, non-Draft, mergeable, 36 ahead / 0 behind, exact merge-head CI #349 PASS. Review all 14 changed files (the previous 15-file compare included the single base CSS change now reconciled by the merge parent). PR remains unmerged.
 - PR #16: Open, Draft, 16 ahead / 0 behind, exact-head CI #4 PASS. Keep Draft because browser E2E and exact-head mobile/desktop Lighthouse are blocked by Preview SSO/access and audit credits. Do not mark ready until these checks are completed.
 - No Production deployment, DNS change, merge, or Production configuration change was performed.
+
+
+## Final follow-up — 7 December 2026
+- Explicit `twitter:title` and `twitter:description` tags were added to PR #16 homepage, materi hub and interactive practice page; the exact-head CI test now requires both tags in addition to `twitter:card`.
+- The interactive practice source contains seven subtest keys and 28 question answer entries (source count). This is source evidence, not a completed interactive browser test.
+- SEO dashboard CSV parser now rejects unmatched quotation marks and invalid numeric fields instead of silently treating malformed numeric text as zero.
+- Added `docs/seo/fixtures/gsc-api-snapshot-2026-12-07.csv`: seven real query/page rows normalized from the connected Search Console API result for 2026-11-06 through 2026-12-03. This is an API-derived test fixture, **not an original Search Console CSV export**.
+- Exact-head CI now also exercises the dashboard's own parser functions against the API-derived fixture, UTF-8 BOM + quoted comma, semicolon/localized numbers, malformed quoting and invalid numeric input. Results are pending the newest workflow run.
+- Latest PR #16 source head at the time of this note: `e5040ad963b54195d6b9917b20b574a818005475`. Previous exact-head run #4 passed before these later metadata/parser refinements; do not use it as evidence for this new head.
+- Lighthouse Production baseline audit completed: mobile homepage only returned a valid result (Performance 94, Accessibility 98, Best Practices 96, SEO 100, LCP 2504 ms, CLS 0.018, INP unavailable, TTFB 13 ms). The other 13/14 requested Lighthouse samples failed due insufficient OpenSEO credits. Desktop results unavailable. This is not PR Preview or post-fix data.
+- Preview audit was a false measurement of Vercel SSO login pages (50/50 redirects; four Lighthouse results for vercel.com login pages). Discard all those scores as non-site measurements.
