@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   build-debug:
-    name: Build and inspect debug APK
+    name: Lint, test and build debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,11 +57,16 @@ jobs:
           assert twa["name"] == "Sukses SNBT"
           assert twa["host"] == "suksessnbt.vercel.app"
           assert twa["startUrl"] == web["start_url"]
-          assert (root / "icon-512.png").is_file()
+          for icon in ["icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png"]:
+              assert (root / icon).is_file(), icon
           manifest = (root / "android/app/src/main/AndroidManifest.xml").read_text()
           assert "https://suksessnbt.vercel.app/" in manifest
           print("Android identity and PWA source checks passed.")
           PY
+
+      - name: Run Android lint and unit tests
+        working-directory: android
+        run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
 
       - name: Build debug APK
         working-directory: android
@@ -73,6 +78,7 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q "package: name='id.suksessnbt.app.debug'" /tmp/apk-badging.txt
+          grep -q "versionName='1.0.0-debug'" /tmp/apk-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
 
