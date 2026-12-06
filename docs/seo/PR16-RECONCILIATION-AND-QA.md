@@ -184,3 +184,38 @@ Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsilias
 - Status run: completed / success. Job `verify` sukses pada seluruh langkah: internal links/PWA, canonical dan social metadata, Android TWA, JavaScript syntax, question bank/packages, tryout/subtest interactions, student question-bank security, progress ownership/offline retention, auth redirect wiring, serta Admin authorization/CRUD/audit contracts.
 - Ini memperbarui status sebelumnya yang menyatakan belum ada run pada exact head; hasil terkini **PASS untuk GitHub Actions PR #12**.
 - Branch relation PR #12 tetap 35 ahead / 1 behind; CI sukses tidak menyelesaikan ancestry drift. Browser QA dan Vercel runtime tetap terpisah dari CI.
+
+
+## Execution update — 7 December 2026
+
+### Exact branch and CI status
+- PR #16 head: `4c4a8080906d8364db4fef958de52efe4aadb153`; base main `e457737d8f9a946b63b6172516f6b675bb7e2a67`; compare: 16 ahead / 0 behind.
+- Added `.github/workflows/seo-foundation.yml` and `scripts/verify_seo_foundation.js`. Workflow runs on branch pushes and PRs targeting main. It checks Node syntax, exactly one H1, title/description/canonical, OG/Twitter metadata on homepage/materi/practice, practice JS wiring, quiz code contracts, dashboard noindex/CSV UI contracts, robots/sitemap and exclusion of login/dashboard/offline from sitemap.
+- First CI run #2 (ID `47711022569`) failed because the test script regex was over-escaped. Logs showed a SyntaxError before assertions. Fixed in commit `4c4a8080906d8364db4fef958de52efe4aadb153`.
+- Exact-head workflow run #4 (ID `47711122748`) completed successfully. Steps: checkout PASS, Node setup PASS, JS syntax PASS, SEO/page contracts PASS. This is source-contract CI, not browser E2E.
+- PR #12 base drift reconciled safely: the only missing base commit `396b7d39fd0b995481b5b21f93c7cdf591321cb5` changed only `css/celadon-system.css`; that exact file content had already been ported and verified identical on PR head. Created a two-parent merge commit with the existing PR tree preserved: `00a18e6aa697abef5e59070194b9b91e690061a4`; updated branch by fast-forward compare-and-swap. PR #12 now 36 ahead / 0 behind; merge base equals base tip. No catalogue body, routes or scripts replaced.
+- PR #12 exact merge-head GitHub Actions run #349 (ID `47711045461`) completed successfully.
+
+### Browser QA and Preview access
+- PR #16 Preview deployment for exact pre-test head `fe2fe3327bb87a9fb99f78f3bb1bf9044acff397`: READY at `https://suksessnbt-gcjrri8xd-ai-ced3.vercel.app`, deployment `dpl_Gn69UnKMzanSjo8c5ap73XCCZ5Y5`. This is a later deployment for the previous head; updated commits need their own current deployment.
+- Browser QA run `https://agent.tinyfish.ai/runs/9854f6b9-3f97-4a74-9f53-f41e71b530ca` attempted exact preview pages `/latihan.html` and `/seo-dashboard.html`; both, and root, redirected to Vercel SSO. Browser interaction checklist could not execute: subtest selection, timer, answer selection, previous/next, submit, score, explanations, retry, material navigation, CSV fixture import, metrics, malformed/empty CSV, clear, responsive layout. These remain NOT TESTED, not failed.
+- Access required: a Vercel Preview URL accessible to the QA runner, or an authorized browser profile/session with access to the Vercel team deployment. Do not disable SSO solely to bypass review controls.
+- Dashboard source declares `noindex,nofollow`; the PR16 CI checks it and verifies exclusion from sitemap. Runtime response header/X-Robots-Tag on exact current head remains unverified because of SSO.
+
+### GSC data and keyword research (7 Dec 2026)
+- Connected Search Console property verified as `https://suksessnbt.vercel.app/`.
+- Actual GSC API data for 2026-11-06 through 2026-12-03 (28-day final data), dimensions query + page: 7 query/page rows, all for `/materi/ppu.html`; 10 impressions total, 0 clicks, 0% CTR. Average positions returned per row: 64, 83, 11, 10, 50, 79, 20.7. This is sparse property data and not a ranking/traffic growth claim.
+- No actual GSC CSV export file was available in this session. API rows are not represented as an exported CSV and were not imported into the dashboard. Real CSV import remains NOT TESTED.
+- Keyword volume estimates (Indonesia, DataForSEO/OpenSEO snapshot 7 Dec 2026; estimates, not GSC volume): `materi SNBT` 1,600/month; `latihan soal SNBT` 880/month; `belajar SNBT dari nol` 10/month; `tryout SNBT online` 10/month. All other keyword-map rows remain unverified. Volumes are directional estimates and seasonal; do not infer actual clicks or rank.
+- SERP competitor sample for the three seeds `latihan soal SNBT`, `materi SNBT`, `tryout SNBT online`: observed domains included bisadanedu.com, masoemuniversity.ac.id, cerebrum.id, pintarly.id, tribunnews.com, analitica.id, a masukptn.com and tryout.id. Positions are a one-time SERP snapshot and vary by location/device/time; not a ranking guarantee.
+
+### Lighthouse / Core Web Vitals
+- Preview audit `4064f0e9-7ecc-4f20-8a7b-aa78f4763edc` was redirected to Vercel SSO. The crawler read the login wall (50/50) and Lighthouse had 0 completed runs at last check; its results are invalid for the site and must not be reported as site performance.
+- A Production baseline Lighthouse audit `1b4e70d8-e648-4c82-97d4-97ad8acc5d2c` was started with 10 pages and Lighthouse enabled without JS rendering. It was still running at last check; scores are pending. This is Production baseline only, not PR Preview or post-fix performance.
+- Prior baseline remains: mobile /latihan.html Performance 75, LCP 2622 ms, CLS 0.504; desktop sample performance 92–99, LCP 489–839 ms. INP was not supplied by the earlier Lighthouse sample. No post-fix CLS claim.
+- A JS-rendered 10-page audit was refused because OpenSEO organization credits were insufficient (request $0.02). A 58-page JS-rendered audit was also refused ($0.07). No credits were purchased.
+
+### Current disposition
+- PR #12: Open, non-Draft, mergeable, 36 ahead / 0 behind, exact merge-head CI #349 PASS. Review all 14 changed files (the previous 15-file compare included the single base CSS change now reconciled by the merge parent). PR remains unmerged.
+- PR #16: Open, Draft, 16 ahead / 0 behind, exact-head CI #4 PASS. Keep Draft because browser E2E and exact-head mobile/desktop Lighthouse are blocked by Preview SSO/access and audit credits. Do not mark ready until these checks are completed.
+- No Production deployment, DNS change, merge, or Production configuration change was performed.
