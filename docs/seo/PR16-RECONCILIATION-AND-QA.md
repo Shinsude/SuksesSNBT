@@ -246,3 +246,10 @@ Status tindakan: PASS untuk sinkronisasi isi file CSS; BLOCKED untuk rekonsilias
 - Vercel Preview exact-head deployment: READY, ID `dpl_8tbaT6U698XxN8ScNmyaeM59mvV6`, URL `https://suksessnbt-4cngwp3el-ai-ced3.vercel.app`.
 - Browser E2E is still BLOCKED by Vercel SSO. Lighthouse Preview crawl was redirected to Vercel login; its Lighthouse results are discarded. Production Lighthouse has only one funded mobile homepage result; desktop and page-specific practice measurements unavailable.
 - PR #16 remains Draft solely for these external acceptance gates: authorized Preview browser access and Lighthouse credits/results. No merge or Production change.
+
+
+### Final CI refresh — 7 December 2026
+- PR #16 exact head after final report sync: `1383b98605334975f8be6d28bbd359dc471f045c`.
+- Exact-head GitHub Actions run #36 (`47711781440`) completed/success. Both validation steps passed: JavaScript syntax and SEO/page/CSV parser contracts.
+- Exact-head Vercel Preview READY: `dpl_EvJAMHJpRd4JzskPDnQN2BDdYtJ5`, `https://suksessnbt-lx5picrad-ai-ced3.vercel.app`.
+- This does not lift the browser SSO gate or supply the missing mobile/desktop page Lighthouse results.
