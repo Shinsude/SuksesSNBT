@@ -235,6 +235,28 @@
         ])
       );
     }
+    async function uploadAttachment() {
+      const input = document.querySelector("#material-file");
+      const file = input.files[0];
+      if (!file) throw new Error("Pilih berkas terlebih dahulu.");
+      if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(file.type)) throw new Error("Berkas harus berupa PDF, PNG, JPG, atau WebP.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("Ukuran berkas maksimal 10 MB.");
+      const button = document.querySelector("#material-upload");
+      button.disabled = true;
+      try {
+        const extension = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[file.type];
+        const path = crypto.randomUUID() + "." + extension;
+        const { error } = await db.storage.from("materi").upload(path, file, { contentType: file.type });
+        if (error) throw new Error("Unggah gagal: " + error.message);
+        const url = db.storage.from("materi").getPublicUrl(path).data.publicUrl;
+        const content = document.querySelector("#material-form textarea[name=content]");
+        content.value = (content.value.trim() + "\n\n" + url).trim();
+        input.value = "";
+        showNotice("Lampiran terunggah. Klik simpan materi agar tautannya tersimpan.", "success");
+      } finally {
+        button.disabled = false;
+      }
+    }
     async function importQuestions() {
       const bankId = document.querySelector("#question-bank-select").value;
       const file = document.querySelector("#bulk-file").files[0];
@@ -478,6 +500,7 @@
     document.querySelector("#questions-view").addEventListener("click", (event) => handleContentClick(event).catch((error) => showNotice(error.message, "error")));
     document.querySelector("#settings-view").addEventListener("click", (event) => handleContentClick(event).catch((error) => showNotice(error.message, "error")));
     document.querySelector("#refresh-audit-button").addEventListener("click", () => loadAuditLogs().catch((error) => showNotice(error.message, "error")));
+    document.querySelector("#material-upload").addEventListener("click", () => uploadAttachment().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-import").addEventListener("click", () => importQuestions().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-export").addEventListener("click", exportQuestions);
     document.querySelector("#question-bank-select").addEventListener("change", (event) => loadQuestions(event.target.value).catch((error) => showNotice(error.message, "error")));

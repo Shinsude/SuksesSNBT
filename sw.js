@@ -3,7 +3,7 @@
  * - Navigasi (HTML): network-first, fallback cache, lalu halaman offline
  * - Aset statis (CSS/JS/gambar/font): stale-while-revalidate
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const CORE_CACHE = `snbt-core-${VERSION}`;
 const RUNTIME_CACHE = `snbt-runtime-${VERSION}`;
 

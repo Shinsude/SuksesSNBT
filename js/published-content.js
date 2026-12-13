@@ -42,7 +42,17 @@
         const content = document.createElement("div");
         content.className = "published-material-content";
         content.hidden = true;
-        content.textContent = item.content || "Belum ada isi materi.";
+        // Hanya tautan lampiran dari penyimpanan materi sendiri yang dibuat bisa diklik.
+        const base = (window.SNBT_SUPABASE_CONFIG?.url || "") + "/storage/v1/object/public/materi/";
+        String(item.content || "Belum ada isi materi.").split(/(https:\/\/[^\s]+)/).forEach((part) => {
+          if (!base.startsWith("https://") || !part.startsWith(base)) return content.append(part);
+          const link = document.createElement("a");
+          link.href = part;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "Buka lampiran";
+          content.append(link);
+        });
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "button button-light";
