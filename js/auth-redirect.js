@@ -1,4 +1,4 @@
-import { supabase } from "./supabase-client.js";
+import { supabase } from "./supabase-module.js";
 
 // OAuth returns to the configured site URL (the homepage). Supabase restores
 // the session from the URL before this check, then sends signed-in users onward.
