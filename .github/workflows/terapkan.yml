@@ -1,0 +1,17 @@
+name: Terapkan bundle
+on:
+  push:
+    branches: [Shinsude-patch-1]
+permissions:
+  contents: write
+jobs:
+  terapkan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buat branch rilis-gabungan
+        run: |
+          git fetch suksesnbt.bundle rilis
+          git push origin FETCH_HEAD:refs/heads/rilis-gabungan
