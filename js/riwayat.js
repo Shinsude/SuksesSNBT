@@ -8,8 +8,27 @@
   let offset = 0;
   let totalCount = 0;
   let activeFilter = "all";
+  let activeSubtest = null;
   let entries = [];
   let loading = false;
+
+  // Nilai details.subtest di database tidak seragam: kode paket (PU, PENMAT), kode bank soal
+  // (PU, PM, LI, LE), dan nama lengkap dari latihan harian. Tryout menyimpan "ALL" dengan
+  // rincian nilai per subtes di details.subtestScores (kunci huruf kecil: pu, ppu, pbm, pk, pm, li, le).
+  const SUBTESTS = [
+    { code: "PU", name: "Penalaran Umum", aliases: ["PU"] },
+    { code: "PPU", name: "Pengetahuan dan Pemahaman Umum", aliases: ["PPU"] },
+    { code: "PBM", name: "Pemahaman Bacaan dan Menulis", aliases: ["PBM"] },
+    { code: "PK", name: "Pengetahuan Kuantitatif", aliases: ["PK"] },
+    { code: "PM", name: "Penalaran Matematika", aliases: ["PM", "PENMAT", "PenMat"] },
+    { code: "LI", name: "Literasi Bahasa Indonesia", aliases: ["LI"] },
+    { code: "LE", name: "Literasi Bahasa Inggris", aliases: ["LE"] }
+  ];
+
+  function subtestClause(subtest) {
+    const values = subtest.aliases.concat(subtest.name).map((value) => '"' + value + '"').join(",");
+    return "details->>subtest.in.(" + values + "),details->subtestScores->>" + subtest.code.toLowerCase() + ".not.is.null";
+  }
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -28,7 +47,7 @@
     if (!entries.length) {
       const empty = document.createElement("div");
       empty.className = "history-empty";
-      empty.textContent = activeFilter === "all"
+      empty.textContent = activeFilter === "all" && !activeSubtest
         ? "Belum ada aktivitas belajar tersimpan pada akun ini."
         : "Belum ada aktivitas untuk filter ini.";
       list.append(empty);
@@ -43,7 +62,14 @@
         const type = entry.activity_type === "tryout" ? "Tryout" : "Latihan";
         const correct = Number(entry.correct_count || 0);
         const total = Number(entry.total_count || 0);
-        meta.textContent = type + " · " + formatDate(entry.completed_at || entry.created_at) + " · " + correct + " benar dari " + total + " soal";
+        let metaText = type + " · " + formatDate(entry.completed_at || entry.created_at) + " · " + correct + " benar dari " + total + " soal";
+        const partScore = activeSubtest && entry.details && entry.details.subtestScores
+          ? entry.details.subtestScores[activeSubtest.code.toLowerCase()]
+          : null;
+        if (typeof partScore === "number" && Number.isFinite(partScore)) {
+          metaText += " · nilai " + activeSubtest.code + " dalam tryout: " + partScore + "/100";
+        }
+        meta.textContent = metaText;
         details.append(title, meta);
         const score = document.createElement("span");
         score.className = "history-score";
@@ -79,9 +105,10 @@
 
     try {
       let query = client.from("progress_entries")
-        .select("id,activity_type,label,score,correct_count,total_count,completed_at,created_at", { count: "exact" })
+        .select("id,activity_type,label,score,correct_count,total_count,completed_at,created_at,details", { count: "exact" })
         .eq("user_id", userId);
       if (activeFilter !== "all") query = query.eq("activity_type", activeFilter);
+      if (activeSubtest) query = query.or(subtestClause(activeSubtest));
       const { data, error, count } = await query
         .order("completed_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
@@ -126,6 +153,16 @@
     button.addEventListener("click", () => {
       activeFilter = button.dataset.filter;
       document.querySelectorAll("[data-filter]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      loadPage(true);
+    });
+  });
+
+  document.querySelectorAll("[data-subtes]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeSubtest = SUBTESTS.find((item) => item.code === button.dataset.subtes) || null;
+      document.querySelectorAll("[data-subtes]").forEach((item) => {
         item.setAttribute("aria-pressed", String(item === button));
       });
       loadPage(true);
