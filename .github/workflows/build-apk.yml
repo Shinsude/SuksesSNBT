@@ -1,0 +1,36 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Android project when absent on main
+        run: |
+          if [ ! -f android/app/build.gradle ]; then
+            git fetch --depth 1 origin android/apk-user-debug-build
+            git checkout FETCH_HEAD -- android
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Lint and build debug APK
+        working-directory: android
+        run: gradle --no-daemon :app:lintDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suksessnbt-apk-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
