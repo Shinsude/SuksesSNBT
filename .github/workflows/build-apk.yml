@@ -1,36 +1,58 @@
-name: Build Android APK
+name: Build APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  build-debug:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch Android project when absent on main
+
+      - name: Ambil folder android jika belum ada di main
         run: |
           if [ ! -f android/app/build.gradle ]; then
             git fetch --depth 1 origin android/apk-user-debug-build
             git checkout FETCH_HEAD -- android
           fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      # "packages: platform-tools" wajib: tanpa ini action memasang paket bawaan "tools"
+      # yang sudah tidak ada dan gagal dengan "Failed to find package 'tools'".
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Lint and build debug APK
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Lint dan build APK debug
         working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: suksessnbt-apk-debug-${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
