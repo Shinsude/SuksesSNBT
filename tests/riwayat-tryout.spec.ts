@@ -179,3 +179,24 @@ test('riwayat: subtes tanpa aktivitas menampilkan pesan kosong', async ({ page }
   await page.locator('[data-subtes="PBM"]').click();
   await expect(page.locator('#historyList .history-empty')).toHaveText('Belum ada aktivitas untuk filter ini.');
 });
+
+const HALAMAN_MENU = ['akun', 'latihan-paket', 'materi-tambahan', 'paket-latihan', 'progres', 'riwayat', 'tryout'];
+
+test('menu aplikasi memuat tautan Riwayat di semua halaman bermenu', async ({ request }) => {
+  for (const halaman of HALAMAN_MENU) {
+    const res = await request.get(`/${halaman}.html`);
+    expect(res.status(), halaman).toBe(200);
+    const nav = (await res.text()).match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(nav, halaman).toContain('<a href="riwayat.html"');
+  }
+});
+
+test('menu Riwayat dari halaman Progres membuka Riwayat dan ditandai aktif', async ({ page }) => {
+  await pasangKlienTiruan(page, { login: true });
+  await page.goto('/progres.html');
+  await page.locator('#navToggle').click(); // di layar HP menu tertutup di balik tombol hamburger
+  await page.locator('#nav').getByRole('link', { name: 'Riwayat' }).click();
+  await page.waitForURL(/riwayat\.html/);
+  await expect(itemRiwayat(page)).toHaveCount(BARIS.length);
+  await expect(page.locator('#nav a[aria-current="page"]')).toHaveText('Riwayat');
+});
