@@ -660,3 +660,8 @@
     justify-content: flex-end;
   }
 }
+
+/* Tabel kata kunci bisa digeser di layar kecil */
+@media (max-width: 600px) {
+  .keyword-table { display: block; overflow-x: auto; }
+}

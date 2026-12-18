@@ -1,4 +1,4 @@
-import { supabase } from "./supabase-client.js";
+import { supabase } from "./supabase-module.js";
 
 const subtests = [
   { key: "penalaran-umum", name: "Penalaran Umum", link: "materi/penalaran-umum.html" },

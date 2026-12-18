@@ -1,4 +1,4 @@
-import { supabase } from "./supabase-client.js";
+import { supabase } from "./supabase-module.js";
 
 const button = document.querySelector("#googleLogin");
 const status = document.querySelector("#loginStatus");
