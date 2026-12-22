@@ -14,5 +14,5 @@ assert.equal((sql.match(/for select/gi) || []).length, 2);
 assert.equal((sql.match(/for all/gi) || []).length, 0);
 assert.equal((sql.match(/with check \(/gi) || []).length, 4);
 assert.equal((sql.match(/app_metadata' ->> 'admin/g) || []).length, 10);
-assert.equal((optimized.match(/\(select auth\.jwt\(\)\)/g) || []).length, 16);
+assert.equal((optimized.match(/\(select auth\.jwt\(\)\)/g) || []).length, 20);
 console.log("PASS: one public/admin SELECT policy per table, explicit admin write policies, and cached JWT claims.");
