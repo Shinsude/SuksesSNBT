@@ -1,4 +1,5 @@
 name: Auto Test
+# Includes the RLS policy contract regression check.
 
 on:
   push:
