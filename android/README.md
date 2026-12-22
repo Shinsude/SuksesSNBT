@@ -34,7 +34,7 @@ Workflow: `.github/workflows/build-apk.yml`
 Belum ada release keystore atau secret signing di repository. Karena signing configuration milik owner belum tersedia, release APK/AAB bertanda tangan belum dapat diterbitkan.
 
 ## Branding dan permission
-Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon tersebut dengan latar `#F3F8FC`; warna tema/status bar `#4B9BC9`; font native sans-serif. Manifest Android hanya meminta permission INTERNET. Notifikasi dinonaktifkan dan tidak ada runtime permission notifikasi.
+Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon tersebut dengan latar `#F3F8FC`; warna tema/status bar mengikuti PWA `#2563eb`; font native sans-serif. Manifest Android hanya meminta permission INTERNET. Notifikasi dinonaktifkan dan tidak ada runtime permission notifikasi.
 
 ## Batasan yang belum ditutup
 1. **Digital Asset Links belum tersedia/terverifikasi** di `/.well-known/assetlinks.json`. Jangan menganggap TWA fullscreen/domain verification aktif; Android Browser Helper dapat jatuh kembali ke Custom Tab.
@@ -46,7 +46,7 @@ Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon ters
 
 ## Prosedur instalasi debug
 1. Unduh artifact `suksessnbt-android-debug-<run>` dari GitHub Actions.
-2. Ekstrak ZIP, lalu verifikasi SHA-256 APK dengan `SHA256SUMS.txt` (Windows PowerShell: `Get-FileHash .\app-debug.apk -Algorithm SHA256`).
+2. Ekstrak ZIP, lalu verifikasi SHA-256 APK dengan `SHA256SUMS.txt` (Windows PowerShell: `Get-FileHash .\\app-debug.apk -Algorithm SHA256`).
 3. Pindahkan APK ke Android, buka file, dan izinkan pemasangan dari sumber tersebut bila Android meminta.
 4. Instal dan jalankan **Sukses SNBT**. Build debug memakai package `id.suksessnbt.app.debug`.
 5. Uji login, navigasi, materi, latihan/tryout, simpan progres, logout, dan kondisi offline/online. Catat versi Android/browser dan screenshot tanpa token atau data pribadi.
