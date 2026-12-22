@@ -1,4 +1,5 @@
 "use strict";
+// Regression guard for the practice page’s crawlable heading structure.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const html = fs.readFileSync("latihan.html", "utf8");
