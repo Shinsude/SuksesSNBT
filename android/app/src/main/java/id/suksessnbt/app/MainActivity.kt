@@ -1,0 +1,350 @@
+package id.suksessnbt.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+private val Blue = Color(0xFF2563EB)
+private val Ink = Color(0xFF14213D)
+private val Muted = Color(0xFF64748B)
+private val Page = Color(0xFFF5F8FC)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { SnbtNativeApp(SnbtRepository(applicationContext)) }
+    }
+}
+
+private enum class Tab(val label: String, val symbol: String) {
+    HOME("Beranda", "⌂"), MATERIAL("Materi", "▤"), PRACTICE("Latihan", "✎"),
+    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥")
+}
+
+@Composable
+private fun SnbtNativeApp(repository: SnbtRepository) {
+    val scope = rememberCoroutineScope()
+    var session by remember { mutableStateOf(repository.currentSession()) }
+    var selectedTab by remember { mutableStateOf(Tab.HOME) }
+    var selectedMaterial by remember { mutableStateOf<Subtest?>(null) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
+    var registering by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var materials by remember { mutableStateOf<List<PublishedMaterial>>(emptyList()) }
+    var progress by remember { mutableStateOf<List<ProgressEntry>>(emptyList()) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(session, refreshKey) {
+        if (session != null) {
+            runCatching { repository.fetchProgress() }.onSuccess { progress = it }
+            runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
+        }
+    }
+
+    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White)) {
+        if (session == null) {
+            AuthScreen(email, { email = it }, password, { password = it }, displayName, { displayName = it },
+                registering, { registering = !registering }, busy) {
+                busy = true
+                scope.launch {
+                    runCatching {
+                        if (registering) repository.signUp(displayName.trim(), email.trim(), password)
+                        else repository.signIn(email.trim(), password)
+                    }.onSuccess { result -> if (result != null) { session = result; refreshKey++ } }
+                    busy = false
+                }
+            }
+        } else {
+            Scaffold(containerColor = Page, bottomBar = {
+                NavigationBar(containerColor = Color.White) {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(selectedTab == tab, onClick = { selectedTab = tab; selectedMaterial = null },
+                            icon = { Text(tab.symbol, fontSize = 19.sp) }, label = { Text(tab.label, fontSize = 10.sp) })
+                    }
+                }
+            }) { padding ->
+                Column(Modifier.fillMaxSize().padding(padding)) {
+                    Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            Text("SUKSES SNBT", color = Blue, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+                            Text("Learning Center", color = Muted, fontSize = 11.sp)
+                        }
+                        Text("Keluar", color = Blue, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clickable {
+                                busy = true
+                                scope.launch { repository.signOut(); session = null; password = ""; busy = false }
+                            }.padding(8.dp))
+                    }
+                    when {
+                        selectedMaterial != null -> MaterialDetail(selectedMaterial!!, materials)
+                        selectedTab == Tab.HOME -> HomeScreen(session!!.email, progress) { selectedTab = it }
+                        selectedTab == Tab.MATERIAL -> MaterialScreen(materials) { selectedMaterial = it }
+                        selectedTab == Tab.PRACTICE -> QuizScreen(repository, false) { refreshKey++ }
+                        selectedTab == Tab.TRYOUT -> QuizScreen(repository, true) { refreshKey++ }
+                        else -> ProgressScreen(progress) {
+                            scope.launch { runCatching { repository.fetchProgress() }.onSuccess { progress = it } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuthScreen(
+    email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit,
+    displayName: String, onDisplayName: (String) -> Unit, registering: Boolean,
+    onToggleMode: () -> Unit, busy: Boolean, onSubmit: () -> Unit
+) {
+    var notice by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().background(Page).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(68.dp).background(Blue, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+            Text("SN", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("Selamat datang!", fontSize = 27.sp, color = Ink, fontWeight = FontWeight.Bold)
+        Text("Masuk untuk menyimpan progres belajar SNBT.", color = Muted)
+        Spacer(Modifier.height(24.dp))
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(if (registering) "Buat akun" else "Masuk ke akun", color = Ink, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                if (registering) OutlinedTextField(displayName, onDisplayName, label = { Text("Nama") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(email, onEmail, label = { Text("Email") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(password, onPassword, label = { Text("Kata sandi") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth())
+                if (notice.isNotBlank()) Text(notice, color = Color(0xFFB91C1C), fontSize = 13.sp)
+                Button(onClick = {
+                    if (!email.contains("@") || password.length < 8 || (registering && displayName.isBlank()))
+                        notice = "Periksa email, nama, dan kata sandi (minimal 8 karakter)."
+                    else { notice = ""; onSubmit() }
+                }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (busy) "Memproses…" else if (registering) "Buat akun" else "Masuk")
+                }
+                TextButton(onClick = { notice = ""; onToggleMode() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(if (registering) "Sudah punya akun? Masuk" else "Belum punya akun? Daftar")
+                }
+                Text("Login Google native memerlukan callback URI aplikasi ditambahkan ke Supabase Redirect URL allow-list.",
+                    color = Muted, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(email: String, progress: List<ProgressEntry>, onNavigate: (Tab) -> Unit) {
+    val average = if (progress.isEmpty()) 0 else progress.map { it.score }.average().toInt()
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF2FF)), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(22.dp)) {
+                    Text("DASHBOARD PESERTA", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Semangat belajar!", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text(email, color = Muted, fontSize = 13.sp)
+                    Spacer(Modifier.height(18.dp))
+                    Button(onClick = { onNavigate(Tab.MATERIAL) }) { Text("Lanjutkan belajar") }
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatCard("Aktivitas", progress.size.toString(), Modifier.weight(1f))
+                StatCard("Rata-rata", if (progress.isEmpty()) "—" else average.toString(), Modifier.weight(1f))
+            }
+        }
+        item { Text("Mulai persiapan SNBT", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+        item { ActionCard("📚", "Materi 7 subtes", "Pelajari konsep dan strategi tiap subtes.") { onNavigate(Tab.MATERIAL) } }
+        item { ActionCard("✍️", "Latihan soal", "Kerjakan soal pilihan ganda dan lihat pembahasan.") { onNavigate(Tab.PRACTICE) } }
+        item { ActionCard("⏱️", "Simulasi mini", "Uji pemahaman lintas subtes.") { onNavigate(Tab.TRYOUT) } }
+    }
+}
+
+@Composable
+private fun StatCard(title: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(17.dp)) {
+            Text(title, color = Muted, fontSize = 12.sp)
+            Text(value, color = Blue, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+private fun ActionCard(icon: String, title: String, description: String, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 25.sp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Ink, fontWeight = FontWeight.Bold)
+                Text(description, color = Muted, fontSize = 12.sp)
+            }
+            Text("›", color = Blue, fontSize = 25.sp)
+        }
+    }
+}
+
+@Composable
+private fun MaterialScreen(materials: List<PublishedMaterial>, onSelect: (Subtest) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Text("Materi SNBT", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text("Pilih satu dari tujuh subtes untuk mulai belajar.", color = Muted)
+            Spacer(Modifier.height(8.dp))
+        }
+        items(Subtest.all) { subtest ->
+            ActionCard(subtest.icon, subtest.name,
+                subtest.description + " · " + materials.count { it.category.equals(subtest.code, true) } + " materi terbit") {
+                onSelect(subtest)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MaterialDetail(subtest: Subtest, materials: List<PublishedMaterial>) {
+    val matching = materials.filter { it.category.equals(subtest.code, true) || it.category.equals(subtest.name, true) }
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Text(subtest.icon, fontSize = 32.sp)
+            Text(subtest.name, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(subtest.description, color = Muted)
+            Text("Pokok bahasan", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            subtest.topics.forEach { Text("• " + it, color = Ink, modifier = Modifier.padding(vertical = 3.dp)) }
+        }
+        if (matching.isEmpty()) item {
+            Text("Materi terbit tambahan belum tersedia untuk subtes ini. Pokok bahasan di atas dapat digunakan sebagai panduan belajar.", color = Muted)
+        }
+        items(matching) { material ->
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(material.title, color = Ink, fontWeight = FontWeight.Bold)
+                    if (material.description.isNotBlank()) Text(material.description, color = Muted)
+                    if (material.content.isNotBlank()) Text(material.content.take(1800), color = Ink, modifier = Modifier.padding(top = 10.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: () -> Unit) {
+    val questions = remember(isTryout) { QuestionBank.questions.shuffled() }
+    var index by remember(isTryout) { mutableIntStateOf(0) }
+    var answers by remember(isTryout) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var finished by remember(isTryout) { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val correct = questions.count { answers[it.id] == it.answer }
+    val blank = questions.count { !answers.containsKey(it.id) }
+    val wrong = questions.size - correct - blank
+    if (finished) {
+        val score = QuizScoring.score(correct, questions.size)
+        Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (isTryout) "Hasil simulasi mini" else "Hasil latihan", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(score.toString(), color = Blue, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)
+            Text(correct.toString() + " benar dari " + questions.size + " soal · " + wrong + " salah · " + blank + " kosong", color = Muted)
+            questions.forEachIndexed { i, question ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Soal " + (i + 1) + " · " + question.subtest, fontWeight = FontWeight.Bold, color = Ink)
+                        Text(question.question, color = Ink)
+                        Text("Kunci: " + question.answer + ". " + question.explanation, color = Muted, fontSize = 12.sp)
+                    }
+                }
+            }
+            if (message.isNotBlank()) Text(message, color = Muted)
+            Button(enabled = !saving, onClick = {
+                saving = true
+                scope.launch {
+                    runCatching {
+                        repository.saveProgress(ProgressEntry("", if (isTryout) "tryout" else "latihan",
+                            if (isTryout) "Simulasi Mini 7 Subtes" else "Latihan 7 Subtes",
+                            score, correct, wrong, blank, questions.size, System.currentTimeMillis()))
+                    }.onSuccess { message = "Hasil tersimpan ke akun."; onSaved() }
+                        .onFailure { message = "Hasil belum tersinkron: " + (it.message ?: "kesalahan jaringan") }
+                    saving = false
+                }
+            }) { Text(if (saving) "Menyimpan…" else "Simpan hasil") }
+            OutlinedButton(onClick = { index = 0; answers = emptyMap(); finished = false; message = "" }) { Text("Ulangi") }
+        }
+    } else {
+        val question = questions[index]
+        Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (isTryout) "SIMULASI MINI · 7 SOAL" else "LATIHAN SOAL · 7 SUBTES",
+                color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Soal " + (index + 1) + " dari " + questions.size, color = Muted)
+            LinearProgressIndicator(progress = { (index + 1f) / questions.size }, modifier = Modifier.fillMaxWidth())
+            Text(question.subtest + " · " + question.topic, color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(question.question, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            question.options.forEachIndexed { optionIndex, option ->
+                val letter = ('A' + optionIndex).toString()
+                val selected = answers[question.id] == letter
+                Card(Modifier.fillMaxWidth().clickable { answers = answers + (question.id to letter) },
+                    colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFEAF2FF) else Color.White),
+                    shape = RoundedCornerShape(13.dp)) {
+                    Text(letter + ". " + option, color = Ink, modifier = Modifier.padding(15.dp))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(onClick = { if (index > 0) index-- }, enabled = index > 0) { Text("Sebelumnya") }
+                Button(onClick = { if (index < questions.lastIndex) index++ else finished = true }) {
+                    Text(if (index == questions.lastIndex) "Selesai" else "Berikutnya")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressScreen(progress: List<ProgressEntry>, onRefresh: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Progres belajar", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onRefresh) { Text("Muat ulang") }
+            }
+            Text(progress.size.toString() + " aktivitas tersimpan", color = Muted)
+        }
+        if (progress.isEmpty()) item { Text("Belum ada aktivitas. Selesaikan latihan untuk mencatat progres.", color = Muted) }
+        items(progress) { entry ->
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.label, color = Ink, fontWeight = FontWeight.Bold)
+                        Text(entry.type + " · " + entry.correct + "/" + entry.total + " benar", color = Muted, fontSize = 12.sp)
+                    }
+                    Text(entry.score.toString(), color = Blue, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
