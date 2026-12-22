@@ -1,0 +1,41 @@
+name: Core SEO Title Contracts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "contoh-soal-snbt.html"
+      - "kamus-istilah-snbt.html"
+      - "panduan-snbt.html"
+      - "materi/literasi-indonesia.html"
+      - "materi/literasi-inggris.html"
+      - "materi/penalaran-matematika.html"
+      - "materi/penalaran-umum.html"
+      - "materi/pk.html"
+      - "materi/pbm.html"
+      - "scripts/verify_core_page_titles.js"
+      - ".github/workflows/verify-core-seo-titles.yml"
+  push:
+    branches: [main]
+    paths:
+      - "contoh-soal-snbt.html"
+      - "kamus-istilah-snbt.html"
+      - "panduan-snbt.html"
+      - "materi/literasi-indonesia.html"
+      - "materi/literasi-inggris.html"
+      - "materi/penalaran-matematika.html"
+      - "materi/penalaran-umum.html"
+      - "materi/pk.html"
+      - "materi/pbm.html"
+      - "scripts/verify_core_page_titles.js"
+      - ".github/workflows/verify-core-seo-titles.yml"
+permissions:
+  contents: read
+jobs:
+  seo-titles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/verify_core_page_titles.js
