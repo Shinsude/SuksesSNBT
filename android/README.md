@@ -32,6 +32,9 @@ Google OAuth native belum diaktifkan: Supabase perlu mengizinkan callback URI ap
 
 Bank soal native memuat 105 soal orisinal yang disalin dari bank latihan repository (termasuk tingkat mudah, sedang, dan sulit). Mode latihan memilih 14 soal seimbang lintas tujuh subtes; mode tryout memilih 28 soal seimbang dengan timer 105 menit dan menyimpan hasil ke progres akun. Ini tetap perlu diuji terhadap seluruh variasi data dan hasil website sebelum dinyatakan setara penuh. Sinkronisasi progres memakai kebijakan RLS yang sudah ada; aplikasi tidak mengubah skema, RLS, Auth, atau database.
 
+## Akses penyimpanan Android
+Manifest mendeklarasikan `android.permission.MANAGE_EXTERNAL_STORAGE`. Pada Android 11 (API 30) ke atas, izin ini merupakan akses khusus: pengguna harus mengaktifkannya secara manual melalui Pengaturan > Akses semua file. Tombol **Izinkan akses file** di bilah atas aplikasi membuka halaman pengaturan aplikasi dan status diperbarui saat kembali. Pada Android di bawah API 30, pemeriksaan akses khusus ini tidak berlaku. Izin ini memberi akses luas ke penyimpanan bersama; gunakan hanya untuk fitur inti pengelolaan file dan jangan menganggap deklarasi manifest sebagai persetujuan otomatis.
+
 ## Build dan pengujian
 Jalankan dari direktori android:
 gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
