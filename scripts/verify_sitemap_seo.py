@@ -85,7 +85,7 @@ if not urls:
     errors.append("sitemap contains no URLs")
 
 if errors:
-    print("\\n".join("ERROR: " + item for item in errors))
+    print(*["ERROR: " + item for item in errors], sep="\n")
     raise SystemExit(1)
 
 print(f"PASS: validated {len(urls)} sitemap URLs for existence, unique URL, title, description, canonical, robots and exactly one H1.")
