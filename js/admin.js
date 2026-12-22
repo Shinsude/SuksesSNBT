@@ -449,6 +449,7 @@
       showNotice("Akun ini belum memiliki hak akses administrator. Panel hanya dapat dibuka oleh akun yang ditetapkan sebagai admin.", "error");
       return;
     }
+    document.body.classList.add("admin-authorized");
     content.hidden = false;
     const loginLink = document.querySelector(".admin-login-link");
     if (loginLink) loginLink.hidden = true;
