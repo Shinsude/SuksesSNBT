@@ -51,27 +51,30 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
     var displayName by remember { mutableStateOf("") }
     var registering by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var guestMode by remember { mutableStateOf(false) }
+    var authNotice by remember { mutableStateOf("") }
     var materials by remember { mutableStateOf<List<PublishedMaterial>>(emptyList()) }
     var progress by remember { mutableStateOf<List<ProgressEntry>>(emptyList()) }
     var refreshKey by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(session, refreshKey) {
-        if (session != null) {
-            runCatching { repository.fetchProgress() }.onSuccess { progress = it }
-            runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
-        }
+        runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
+        if (session != null) runCatching { repository.fetchProgress() }.onSuccess { progress = it }
     }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White)) {
-        if (session == null) {
+        if (session == null && !guestMode) {
             AuthScreen(email, { email = it }, password, { password = it }, displayName, { displayName = it },
-                registering, { registering = !registering }, busy) {
+                registering, { registering = !registering; authNotice = "" }, busy, authNotice, { guestMode = true }) {
                 busy = true
                 scope.launch {
                     runCatching {
                         if (registering) repository.signUp(displayName.trim(), email.trim(), password)
                         else repository.signIn(email.trim(), password)
-                    }.onSuccess { result -> if (result != null) { session = result; refreshKey++ } }
+                    }.onSuccess { result ->
+                        if (result != null) { session = result; guestMode = false; authNotice = ""; refreshKey++ }
+                        else authNotice = "Akun dibuat. Periksa email untuk konfirmasi sebelum masuk."
+                    }.onFailure { error -> authNotice = error.message ?: "Autentikasi gagal. Periksa koneksi lalu coba lagi." }
                     busy = false
                 }
             }
@@ -91,15 +94,18 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                             Text("SUKSES SNBT", color = Blue, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
                             Text("Learning Center", color = Muted, fontSize = 11.sp)
                         }
-                        Text("Keluar", color = Blue, fontWeight = FontWeight.SemiBold,
+                        Text(if (session == null) "Masuk" else "Keluar", color = Blue, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clickable {
-                                busy = true
-                                scope.launch { repository.signOut(); session = null; password = ""; busy = false }
+                                if (session == null) { guestMode = false }
+                                else {
+                                    busy = true
+                                    scope.launch { repository.signOut(); session = null; password = ""; guestMode = false; busy = false }
+                                }
                             }.padding(8.dp))
                     }
                     when {
                         selectedMaterial != null -> MaterialDetail(selectedMaterial!!, materials)
-                        selectedTab == Tab.HOME -> HomeScreen(session!!.email, progress) { selectedTab = it }
+                        selectedTab == Tab.HOME -> HomeScreen(session?.email ?: "Mode tamu · masuk untuk sinkronisasi", progress) { selectedTab = it }
                         selectedTab == Tab.MATERIAL -> MaterialScreen(materials) { selectedMaterial = it }
                         selectedTab == Tab.PRACTICE -> QuizScreen(repository, false) { refreshKey++ }
                         selectedTab == Tab.TRYOUT -> QuizScreen(repository, true) { refreshKey++ }
@@ -117,7 +123,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
 private fun AuthScreen(
     email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit,
     displayName: String, onDisplayName: (String) -> Unit, registering: Boolean,
-    onToggleMode: () -> Unit, busy: Boolean, onSubmit: () -> Unit
+    onToggleMode: () -> Unit, busy: Boolean, externalNotice: String, onGuest: () -> Unit, onSubmit: () -> Unit
 ) {
     var notice by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(Page).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -138,7 +144,7 @@ private fun AuthScreen(
                 OutlinedTextField(password, onPassword, label = { Text("Kata sandi") }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth())
-                if (notice.isNotBlank()) Text(notice, color = Color(0xFFB91C1C), fontSize = 13.sp)
+                if (notice.isNotBlank() || externalNotice.isNotBlank()) Text(if (notice.isNotBlank()) notice else externalNotice, color = Color(0xFFB91C1C), fontSize = 13.sp)
                 Button(onClick = {
                     if (!email.contains("@") || password.length < 8 || (registering && displayName.isBlank()))
                         notice = "Periksa email, nama, dan kata sandi (minimal 8 karakter)."
@@ -149,6 +155,7 @@ private fun AuthScreen(
                 TextButton(onClick = { notice = ""; onToggleMode() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(if (registering) "Sudah punya akun? Masuk" else "Belum punya akun? Daftar")
                 }
+                TextButton(onClick = onGuest, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Lanjut tanpa akun") }
                 Text("Login Google native memerlukan callback URI aplikasi ditambahkan ke Supabase Redirect URL allow-list.",
                     color = Muted, fontSize = 11.sp)
             }
@@ -289,7 +296,7 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
                 }
             }
             if (message.isNotBlank()) Text(message, color = Muted)
-            Button(enabled = !saving, onClick = {
+            if (repository.currentSession() != null) Button(enabled = !saving, onClick = {
                 saving = true
                 scope.launch {
                     runCatching {
@@ -301,6 +308,7 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
                     saving = false
                 }
             }) { Text(if (saving) "Menyimpan…" else "Simpan hasil") }
+            else Text("Masuk ke akun untuk menyimpan hasil ke progres lintas perangkat.", color = Muted, fontSize = 12.sp)
             OutlinedButton(onClick = { index = 0; answers = emptyMap(); remainingSeconds = if (isTryout) 105 * 60 else 0; finished = false; message = "" }) { Text("Ulangi") }
         }
     } else {
