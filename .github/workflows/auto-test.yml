@@ -28,6 +28,8 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, PWA assets, and metadata
         run: python scripts/verify_site.py
+      - name: Validate PPU page SEO content
+        run: node scripts/verify_ppu_seo.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)
