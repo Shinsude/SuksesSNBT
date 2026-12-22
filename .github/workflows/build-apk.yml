@@ -52,6 +52,9 @@ jobs:
           grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
           grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
           grep -q 'android:name=".MainActivity"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' android/app/src/main/AndroidManifest.xml
+          grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
       - name: Run Android lint and unit tests
         working-directory: android
