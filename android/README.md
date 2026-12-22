@@ -46,7 +46,7 @@ Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon ters
 
 ## Prosedur instalasi debug
 1. Unduh artifact `suksessnbt-android-debug-<run>` dari GitHub Actions.
-2. Ekstrak ZIP, lalu verifikasi SHA-256 APK dengan `SHA256SUMS.txt` (Windows PowerShell: `Get-FileHash .\\app-debug.apk -Algorithm SHA256`).
+2. Ekstrak ZIP, lalu verifikasi SHA-256 APK dengan `SHA256SUMS.txt` (Windows PowerShell: `Get-FileHash .\app-debug.apk -Algorithm SHA256`).
 3. Pindahkan APK ke Android, buka file, dan izinkan pemasangan dari sumber tersebut bila Android meminta.
 4. Instal dan jalankan **Sukses SNBT**. Build debug memakai package `id.suksessnbt.app.debug`.
 5. Uji login, navigasi, materi, latihan/tryout, simpan progres, logout, dan kondisi offline/online. Catat versi Android/browser dan screenshot tanpa token atau data pribadi.
