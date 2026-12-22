@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const sql = fs.readFileSync("supabase/migrations/20261222000200_consolidate_content_read_rls.sql", "utf8");
+const sql = fs.readFileSync("supabase/migrations/20261222100758_consolidate_content_read_rls.sql", "utf8");
 for (const table of ["learning_materials", "question_banks"]) {
   assert.match(sql, new RegExp('drop policy if exists "Admins manage .*?" on public\\.' + table));
   assert.match(sql, new RegExp('create policy "Read .*?"\\s+on public\\.' + table + '\\s+for select\\s+to anon, authenticated'));
