@@ -93,5 +93,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify Android TWA identity and manifest configuration
+      - name: Verify native Kotlin Android configuration
         run: python scripts/verify_android_config.py
