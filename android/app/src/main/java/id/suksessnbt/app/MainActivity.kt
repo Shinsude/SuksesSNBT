@@ -1,8 +1,15 @@
 package id.suksessnbt.app
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -44,6 +52,11 @@ private enum class Tab(val label: String, val symbol: String) {
 private fun SnbtNativeApp(repository: SnbtRepository) {
     val scope = rememberCoroutineScope()
     var session by remember { mutableStateOf(repository.currentSession()) }
+    val context = LocalContext.current
+    var hasAllFilesAccess by remember { mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) }
+    val allFilesAccessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        hasAllFilesAccess = Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
+    }
     var selectedTab by remember { mutableStateOf(Tab.HOME) }
     var selectedMaterial by remember { mutableStateOf<Subtest?>(null) }
     var email by remember { mutableStateOf("") }
@@ -94,7 +107,20 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                             Text("SUKSES SNBT", color = Blue, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
                             Text("Learning Center", color = Muted, fontSize = 11.sp)
                         }
-                        Text(if (session == null) "Masuk" else "Keluar", color = Blue, fontWeight = FontWeight.SemiBold,
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !hasAllFilesAccess) {
+                                    val appSettings = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                        Uri.parse("package:" + context.packageName))
+                                    val generalSettings = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                                    val target = if (appSettings.resolveActivity(context.packageManager) != null) appSettings else generalSettings
+                                    allFilesAccessLauncher.launch(target)
+                                }
+                            }) {
+                                Text(if (hasAllFilesAccess) "Akses file aktif" else "Izinkan akses file",
+                                    color = if (hasAllFilesAccess) Color(0xFF15803D) else Blue, fontSize = 11.sp)
+                            }
+                            Text(if (session == null) "Masuk" else "Keluar", color = Blue, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clickable {
                                 if (session == null) { guestMode = false }
                                 else {
@@ -102,6 +128,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                                     scope.launch { repository.signOut(); session = null; password = ""; guestMode = false; busy = false }
                                 }
                             }.padding(8.dp))
+                        }
                     }
                     when {
                         selectedMaterial != null -> MaterialDetail(selectedMaterial!!, materials)
