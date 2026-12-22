@@ -2,35 +2,87 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
   push:
-    branches:
-      - main
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  build-debug:
+    name: Lint, test and build debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch Android project when absent on main
-        run: |
-          if [ ! -f android/app/build.gradle ]; then
-            git fetch --depth 1 origin android/apk-user-debug-build
-            git checkout FETCH_HEAD -- android
-          fi
-      - uses: actions/setup-java@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.7"
+
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Lint and build debug APK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate Android identity and PWA assets
+        run: |
+          grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
+          grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
+          grep -q "https://suksessnbt.vercel.app/" android/app/src/main/AndroidManifest.xml
+          test -s icon-192.png
+          test -s icon-512.png
+          test -s icon-maskable-192.png
+          test -s icon-maskable-512.png
+
+      - name: Run Android lint and unit tests
         working-directory: android
-        run: gradle --no-daemon :app:lintDebug :app:assembleDebug
-      - uses: actions/upload-artifact@v4
+        run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Verify APK package, version and signature
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -q "package: name='id.suksessnbt.app.debug'" /tmp/apk-badging.txt
+          grep -q "versionName='1.0.0-debug'" /tmp/apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: suksessnbt-apk-debug-${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: suksessnbt-android-debug-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
