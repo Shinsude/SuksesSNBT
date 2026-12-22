@@ -28,6 +28,15 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, PWA assets, and metadata
         run: python scripts/verify_site.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run admin, auth, and student-practice regression contracts
+        run: |
+          node scripts/verify_admin.js
+          node scripts/verify_admin_regression.js
+          node scripts/verify_auth.js
+          node scripts/verify_student_practice.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)
