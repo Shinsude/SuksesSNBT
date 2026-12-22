@@ -28,6 +28,8 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, PWA assets, and metadata
         run: python scripts/verify_site.py
+      - name: Validate Admin authentication gate
+        run: node scripts/verify_admin_gate.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)
