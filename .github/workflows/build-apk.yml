@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Native Android APK
 
 on:
   workflow_dispatch:
@@ -17,70 +17,64 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-apk-${{ github.ref }}
+  group: build-native-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-debug:
-    name: Lint, test and build debug APK
+    name: Lint, test and build native Kotlin APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.7"
-
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Validate Android identity and PWA assets
+      - name: Verify native Kotlin project (no TWA or WebView)
         run: |
+          test -s android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          test -s android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt
+          grep -q "org.jetbrains.kotlin.android" android/build.gradle
           grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
           grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
-          grep -q "https://suksessnbt.vercel.app/" android/app/src/main/AndroidManifest.xml
-          test -s icon-192.png
-          test -s icon-512.png
-          test -s icon-maskable-192.png
-          test -s icon-maskable-512.png
-
+          grep -q 'android:name=".MainActivity"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' android/app/src/main/AndroidManifest.xml
+          grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
       - name: Run Android lint and unit tests
         working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
-
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
-
-      - name: Verify APK package, version and signature
+      - name: Verify native APK package, version and signature
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q "package: name='id.suksessnbt.app.debug'" /tmp/apk-badging.txt
-          grep -q "versionName='1.0.0-debug'" /tmp/apk-badging.txt
+          grep -q "versionName='1.1.0-debug'" /tmp/apk-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
-
-      - name: Upload debug APK artifact
+      - name: Upload native debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: suksessnbt-android-debug-${{ github.run_number }}
+          name: suksessnbt-android-native-debug-${{ github.run_number }}
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/SHA256SUMS.txt

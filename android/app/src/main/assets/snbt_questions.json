@@ -1,0 +1,1917 @@
+[
+  {
+    "id": "pu-001",
+    "subtest": "PU",
+    "topic": "Pola Bilangan",
+    "difficulty": "mudah",
+    "question": "Perhatikan pola bilangan berikut: 2, 4, 6, 8, ... Bilangan berikutnya adalah ...",
+    "options": [
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Pola bilangan bertambah 2 pada setiap langkah.",
+      "correct": "B benar karena 8 + 2 = 10.",
+      "incorrect": {
+        "A": "A salah karena 9 bukan hasil penambahan 2 dari 8.",
+        "C": "C salah karena 11 bukan hasil penambahan 2 dari 8.",
+        "D": "D salah karena 12 memerlukan penambahan 4 dari 8."
+      }
+    }
+  },
+  {
+    "id": "pu-002",
+    "subtest": "PU",
+    "topic": "Analogi",
+    "difficulty": "mudah",
+    "question": "Buku : Membaca = Musik : ...",
+    "options": [
+      "Menulis",
+      "Menggambar",
+      "Mendengarkan",
+      "Menghitung"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Analogi membandingkan kegiatan yang umum dilakukan terhadap suatu objek.",
+      "correct": "C benar karena buku dibaca, sedangkan musik didengarkan.",
+      "incorrect": {
+        "A": "A salah karena menulis bukan kegiatan utama untuk menikmati musik.",
+        "B": "B salah karena menggambar tidak memiliki hubungan langsung dengan musik pada analogi ini.",
+        "D": "D salah karena menghitung tidak berkaitan dengan cara menikmati musik."
+      }
+    }
+  },
+  {
+    "id": "pu-003",
+    "subtest": "PU",
+    "topic": "Silogisme",
+    "difficulty": "sedang",
+    "question": "Semua siswa rajin membaca. Rani adalah siswa. Kesimpulan yang tepat adalah ...",
+    "options": [
+      "Rani rajin membaca",
+      "Rani tidak suka membaca",
+      "Semua pembaca adalah siswa",
+      "Rani selalu mendapat nilai 100"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Kesimpulan ditarik dari hubungan antara kelompok siswa dan sifat rajin membaca.",
+      "correct": "A benar karena Rani adalah siswa dan semua siswa rajin membaca.",
+      "incorrect": {
+        "B": "B salah karena bertentangan dengan informasi bahwa semua siswa rajin membaca.",
+        "C": "C salah karena premis tidak menyatakan bahwa semua pembaca adalah siswa.",
+        "D": "D salah karena premis tidak memberikan informasi tentang nilai Rani."
+      }
+    }
+  },
+  {
+    "id": "pu-004",
+    "subtest": "PU",
+    "topic": "Perbandingan",
+    "difficulty": "mudah",
+    "question": "Dina memiliki 6 pensil. Bima memiliki 2 pensil lebih banyak daripada Dina. Berapa pensil Bima?",
+    "options": [
+      "4",
+      "6",
+      "8",
+      "12"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Jumlah pensil Bima diperoleh dengan menambahkan 2 pada jumlah pensil Dina.",
+      "correct": "C benar karena 6 + 2 = 8 pensil.",
+      "incorrect": {
+        "A": "A salah karena 4 adalah hasil pengurangan 2 dari 6.",
+        "B": "B salah karena 6 adalah jumlah pensil Dina, bukan jumlah pensil Bima.",
+        "D": "D salah karena 12 merupakan hasil menggandakan 6, bukan menambahkan 2."
+      }
+    }
+  },
+  {
+    "id": "pu-005",
+    "subtest": "PU",
+    "topic": "Logika Pernyataan",
+    "difficulty": "sedang",
+    "question": "Jika hari ini hujan, maka lapangan basah. Hari ini hujan. Kesimpulannya adalah ...",
+    "options": [
+      "Lapangan pasti kering",
+      "Lapangan basah",
+      "Besok pasti hujan",
+      "Tidak ada kesimpulan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Pernyataan bersyarat menyebutkan bahwa hujan menyebabkan lapangan basah.",
+      "correct": "B benar karena hari ini hujan, sehingga berdasarkan pernyataan lapangan basah.",
+      "incorrect": {
+        "A": "A salah karena bertentangan dengan akibat yang disebutkan dalam premis.",
+        "C": "C salah karena premis hanya membahas hari ini, bukan cuaca besok.",
+        "D": "D salah karena dua premis sudah cukup untuk menarik kesimpulan."
+      }
+    }
+  },
+  {
+    "id": "ppu-001",
+    "subtest": "PPU",
+    "topic": "Makna kata",
+    "difficulty": "mudah",
+    "question": "Dalam kalimat “Kebijakan itu mendapat respons positif dari masyarakat”, makna kata respons adalah …",
+    "options": [
+      "Tanggapan",
+      "Peraturan",
+      "Penolakan",
+      "Keputusan"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Respons berarti reaksi atau tanggapan terhadap sesuatu.",
+      "correct": "A benar karena respons adalah tanggapan atau reaksi."
+    }
+  },
+  {
+    "id": "ppu-002",
+    "subtest": "PPU",
+    "topic": "Sinonim",
+    "difficulty": "mudah",
+    "question": "Kata yang paling dekat maknanya dengan “akurat” adalah …",
+    "options": [
+      "Cepat",
+      "Tepat",
+      "Lengkap",
+      "Rumit"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Akurat berkaitan dengan ketepatan.",
+      "correct": "B benar karena akurat berarti tepat atau cermat."
+    }
+  },
+  {
+    "id": "ppu-003",
+    "subtest": "PPU",
+    "topic": "Antonim",
+    "difficulty": "mudah",
+    "question": "Lawan kata “sporadis” dalam konteks kejadian yang muncul tidak teratur adalah …",
+    "options": [
+      "Jarang",
+      "Terpencar",
+      "Teratur",
+      "Mendadak"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Sporadis berarti terjadi sesekali atau tidak teratur.",
+      "correct": "C benar karena teratur merupakan lawan makna yang paling sesuai."
+    }
+  },
+  {
+    "id": "ppu-004",
+    "subtest": "PPU",
+    "topic": "Hubungan kata",
+    "difficulty": "sedang",
+    "question": "Dokter : pasien memiliki hubungan profesi dan pihak yang dilayani. Hubungan serupa terdapat pada …",
+    "options": [
+      "Guru : murid",
+      "Buku : rak",
+      "Pohon : daun",
+      "Kunci : pintu"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Hubungan yang dicari adalah profesi dengan pihak yang menerima layanan.",
+      "correct": "A benar karena guru memberikan layanan pendidikan kepada murid."
+    }
+  },
+  {
+    "id": "ppu-005",
+    "subtest": "PPU",
+    "topic": "Ide pokok",
+    "difficulty": "sedang",
+    "question": "Bacalah: “Ruang terbuka hijau membantu menyerap air hujan, menurunkan suhu, dan menyediakan ruang interaksi warga. Karena itu, keberadaannya perlu dijaga.” Ide pokok paragraf tersebut adalah …",
+    "options": [
+      "Warga membutuhkan tempat parkir",
+      "Ruang terbuka hijau memiliki berbagai manfaat sehingga perlu dijaga",
+      "Suhu kota selalu meningkat",
+      "Air hujan harus dialirkan ke sungai"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kalimat-kalimat pendukung menjelaskan manfaat ruang terbuka hijau.",
+      "correct": "B benar karena merangkum manfaat dan ajakan menjaga ruang terbuka hijau."
+    }
+  },
+  {
+    "id": "pbm-001",
+    "subtest": "PBM",
+    "topic": "Kalimat efektif",
+    "difficulty": "mudah",
+    "question": "Pilih kalimat yang paling efektif.",
+    "options": [
+      "Para siswa-siswa mengikuti ujian.",
+      "Para siswa mengikuti ujian.",
+      "Para siswa semuanya mengikuti ujian bersama-sama.",
+      "Semua para siswa mengikuti ujian."
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kalimat efektif menghindari penanda jamak yang berlebihan.",
+      "correct": "B benar karena subjek jamak tidak diulang dengan bentuk lain."
+    }
+  },
+  {
+    "id": "pbm-002",
+    "subtest": "PBM",
+    "topic": "Konjungsi",
+    "difficulty": "mudah",
+    "question": "“Nina tetap berangkat, … hujan turun dengan deras.” Konjungsi yang tepat untuk menyatakan pertentangan adalah …",
+    "options": [
+      "karena",
+      "sehingga",
+      "meskipun",
+      "agar"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Hubungan antarklausa menunjukkan pertentangan antara hujan dan keputusan berangkat.",
+      "correct": "C benar karena meskipun menyatakan konsesi atau pertentangan."
+    }
+  },
+  {
+    "id": "pbm-003",
+    "subtest": "PBM",
+    "topic": "Ejaan",
+    "difficulty": "sedang",
+    "question": "Penulisan kata depan yang tepat terdapat pada kalimat …",
+    "options": [
+      "Buku itu disimpan diatas meja.",
+      "Mereka tinggal di Jakarta.",
+      "Ayah pergi kekantor.",
+      "Adik bermain diluar rumah."
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kata depan di yang menunjukkan tempat ditulis terpisah.",
+      "correct": "B benar karena di Jakarta menunjukkan tempat dan ditulis terpisah."
+    }
+  },
+  {
+    "id": "pbm-004",
+    "subtest": "PBM",
+    "topic": "Kepaduan paragraf",
+    "difficulty": "sedang",
+    "question": "Kalimat: (1) Akibatnya, tanah mudah terkikis saat hujan. (2) Hutan di lereng berfungsi menahan tanah. (3) Penebangan tanpa kendali mengurangi tutupan pohon. Urutan paling padu adalah …",
+    "options": [
+      "1–2–3",
+      "2–3–1",
+      "3–1–2",
+      "2–1–3"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Paragraf logis dimulai dari fungsi hutan, lalu penyebab kerusakan, kemudian akibat.",
+      "correct": "B benar karena urutannya membangun hubungan fungsi–penyebab–akibat."
+    }
+  },
+  {
+    "id": "pbm-005",
+    "subtest": "PBM",
+    "topic": "Perbaikan kalimat",
+    "difficulty": "sedang",
+    "question": "Perbaikan paling tepat untuk “Dalam rapat itu membahas rencana kegiatan tahunan” adalah …",
+    "options": [
+      "Rapat itu membahas rencana kegiatan tahunan.",
+      "Dalam rapat itu dibahas tentang rencana kegiatan tahunan.",
+      "Rapat itu adalah membahas rencana kegiatan tahunan.",
+      "Di dalam rapat itu membahas mengenai rencana kegiatan tahunan."
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Kalimat awal tidak memiliki subjek yang jelas.",
+      "correct": "A benar karena “rapat itu” menjadi subjek dan “membahas” menjadi predikat."
+    }
+  },
+  {
+    "id": "pk-001",
+    "subtest": "PK",
+    "topic": "Aritmetika",
+    "difficulty": "mudah",
+    "question": "Nilai 25% dari 240 adalah …",
+    "options": [
+      "40",
+      "50",
+      "60",
+      "80"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Persentase dihitung dengan mengalikan 0,25 dengan 240.",
+      "correct": "C benar karena 240 × 25/100 = 60."
+    }
+  },
+  {
+    "id": "pk-002",
+    "subtest": "PK",
+    "topic": "Aljabar",
+    "difficulty": "mudah",
+    "question": "Jika 3x + 5 = 20, nilai x adalah …",
+    "options": [
+      "3",
+      "5",
+      "7",
+      "8"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kurangi kedua ruas dengan 5, lalu bagi 3.",
+      "correct": "B benar karena 3x = 15 sehingga x = 5."
+    }
+  },
+  {
+    "id": "pk-003",
+    "subtest": "PK",
+    "topic": "Perbandingan",
+    "difficulty": "sedang",
+    "question": "Perbandingan jumlah buku Ani dan Budi adalah 2 : 3. Jika jumlah buku mereka 25, jumlah buku Budi adalah …",
+    "options": [
+      "10",
+      "12",
+      "15",
+      "18"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Total bagian perbandingan adalah lima bagian.",
+      "correct": "C benar karena satu bagian = 25/5 = 5, sehingga Budi memiliki 3 × 5 = 15."
+    }
+  },
+  {
+    "id": "pk-004",
+    "subtest": "PK",
+    "topic": "Geometri",
+    "difficulty": "sedang",
+    "question": "Sebuah persegi panjang memiliki panjang 12 cm dan lebar 5 cm. Kelilingnya adalah …",
+    "options": [
+      "17 cm",
+      "34 cm",
+      "60 cm",
+      "120 cm"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Keliling persegi panjang adalah dua kali jumlah panjang dan lebar.",
+      "correct": "B benar karena 2 × (12 + 5) = 34 cm."
+    }
+  },
+  {
+    "id": "pk-005",
+    "subtest": "PK",
+    "topic": "Statistika",
+    "difficulty": "sedang",
+    "question": "Data 4, 6, 6, 8, 11 memiliki median …",
+    "options": [
+      "4",
+      "6",
+      "7",
+      "8"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Median adalah nilai tengah setelah data diurutkan.",
+      "correct": "B benar karena nilai ketiga dari lima data adalah 6."
+    }
+  },
+  {
+    "id": "pm-001",
+    "subtest": "PenMat",
+    "topic": "Pemodelan",
+    "difficulty": "mudah",
+    "question": "Sebuah taksi mengenakan biaya awal Rp7.000 dan Rp3.000 per kilometer. Model biaya untuk x kilometer adalah …",
+    "options": [
+      "7.000x + 3.000",
+      "3.000x + 7.000",
+      "10.000x",
+      "7.000 + x"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Biaya total terdiri dari biaya awal dan biaya berdasarkan jarak.",
+      "correct": "B benar karena biaya = 7.000 + 3.000x."
+    }
+  },
+  {
+    "id": "pm-002",
+    "subtest": "PenMat",
+    "topic": "Data tabel",
+    "difficulty": "mudah",
+    "question": "Penjualan roti selama tiga hari adalah 12, 15, dan 18 buah. Kenaikan penjualan setiap hari adalah …",
+    "options": [
+      "2 buah",
+      "3 buah",
+      "4 buah",
+      "6 buah"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Selisih antarhari adalah 15−12 dan 18−15.",
+      "correct": "B benar karena kenaikan konsisten sebesar 3 buah."
+    }
+  },
+  {
+    "id": "pm-003",
+    "subtest": "PenMat",
+    "topic": "Persamaan linear",
+    "difficulty": "sedang",
+    "question": "Dua tiket dewasa dan satu tiket anak berharga Rp85.000. Jika tiket dewasa Rp35.000, harga tiket anak adalah …",
+    "options": [
+      "Rp10.000",
+      "Rp15.000",
+      "Rp20.000",
+      "Rp25.000"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Harga tiket anak diperoleh dari total dikurangi dua tiket dewasa.",
+      "correct": "B benar karena 85.000 − 2(35.000) = 15.000."
+    }
+  },
+  {
+    "id": "pm-004",
+    "subtest": "PenMat",
+    "topic": "Peluang",
+    "difficulty": "sedang",
+    "question": "Dalam kotak terdapat 3 bola merah dan 2 bola biru. Peluang mengambil satu bola biru secara acak adalah …",
+    "options": [
+      "1/5",
+      "2/5",
+      "3/5",
+      "1/2"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Peluang adalah banyak kejadian yang diinginkan dibagi seluruh kemungkinan.",
+      "correct": "B benar karena ada 2 bola biru dari total 5 bola."
+    }
+  },
+  {
+    "id": "pm-005",
+    "subtest": "PenMat",
+    "topic": "Luas",
+    "difficulty": "sedang",
+    "question": "Taman berbentuk persegi dengan sisi 8 m. Jika seluruh taman ditutup rumput, luas rumput yang dibutuhkan adalah …",
+    "options": [
+      "16 m²",
+      "32 m²",
+      "64 m²",
+      "80 m²"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Luas persegi adalah sisi dikalikan sisi.",
+      "correct": "C benar karena 8 × 8 = 64 m²."
+    }
+  },
+  {
+    "id": "li-001",
+    "subtest": "LI",
+    "topic": "Gagasan utama",
+    "difficulty": "mudah",
+    "question": "Bacalah: “Perpustakaan digital memungkinkan siswa mengakses bahan bacaan tanpa harus datang ke gedung perpustakaan. Koleksi dapat dibaca melalui gawai selama tersedia jaringan.” Gagasan utama teks adalah …",
+    "options": [
+      "Harga gawai semakin mahal",
+      "Akses bahan bacaan melalui perpustakaan digital lebih fleksibel",
+      "Semua buku harus dicetak",
+      "Jaringan internet tidak diperlukan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kalimat kedua menjelaskan kemudahan akses yang disebut pada kalimat pertama.",
+      "correct": "B benar karena merangkum fungsi fleksibel perpustakaan digital."
+    }
+  },
+  {
+    "id": "li-002",
+    "subtest": "LI",
+    "topic": "Inferensi",
+    "difficulty": "sedang",
+    "question": "“Sejak jalur sepeda dibangun, semakin banyak warga berangkat kerja dengan sepeda. Pemerintah juga menyediakan tempat parkir sepeda di beberapa kantor.” Simpulan paling masuk akal adalah …",
+    "options": [
+      "Fasilitas dapat mendorong penggunaan sepeda",
+      "Semua warga berhenti menggunakan mobil",
+      "Jalur sepeda selalu kosong",
+      "Kantor melarang kendaraan lain"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Teks menunjukkan peningkatan penggunaan sepeda bersamaan dengan dukungan fasilitas.",
+      "correct": "A benar karena simpulan ini didukung informasi, tanpa menggeneralisasi berlebihan."
+    }
+  },
+  {
+    "id": "li-003",
+    "subtest": "LI",
+    "topic": "Tujuan penulis",
+    "difficulty": "mudah",
+    "question": "Teks: “Simpan minyak jelantah dalam wadah tertutup. Jangan membuangnya ke saluran air karena dapat menyumbat pipa dan mencemari lingkungan.” Tujuan teks tersebut adalah …",
+    "options": [
+      "Menghibur pembaca",
+      "Memberi petunjuk pengelolaan minyak jelantah",
+      "Menceritakan pengalaman memasak",
+      "Membandingkan jenis minyak"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Teks berisi instruksi dan alasan untuk tindakan tertentu.",
+      "correct": "B benar karena penulis mengarahkan pembaca menyimpan dan tidak membuang minyak jelantah sembarangan."
+    }
+  },
+  {
+    "id": "li-004",
+    "subtest": "LI",
+    "topic": "Makna kontekstual",
+    "difficulty": "sedang",
+    "question": "“Program itu mendapat sambutan hangat dari warga.” Makna ungkapan “sambutan hangat” adalah …",
+    "options": [
+      "Penerimaan yang antusias",
+      "Penolakan keras",
+      "Cuaca yang panas",
+      "Kegiatan yang tertunda"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Ungkapan digunakan secara kiasan untuk menggambarkan respons positif.",
+      "correct": "A benar karena sambutan hangat berarti diterima dengan antusias."
+    }
+  },
+  {
+    "id": "li-005",
+    "subtest": "LI",
+    "topic": "Evaluasi argumen",
+    "difficulty": "sedang",
+    "question": "Seseorang menyatakan, “Semua siswa pasti lebih berprestasi jika belajar hingga larut malam,” tetapi hanya memberi contoh satu siswa. Kelemahan argumen tersebut adalah …",
+    "options": [
+      "Menggunakan data yang terlalu luas",
+      "Generalisasi berdasarkan bukti yang sangat terbatas",
+      "Tidak memiliki kesimpulan",
+      "Menyajikan dua pendapat yang sama"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Satu contoh tidak cukup untuk membuktikan klaim tentang semua siswa.",
+      "correct": "B benar karena kesimpulan umum tidak didukung sampel yang memadai."
+    }
+  },
+  {
+    "id": "le-001",
+    "subtest": "Literasi Inggris",
+    "topic": "Main idea",
+    "difficulty": "mudah",
+    "question": "Read the text: “Urban trees provide shade, absorb carbon dioxide, and create habitats for birds. Cities benefit when they protect and plant more trees.” What is the main idea?",
+    "options": [
+      "Trees are harmful to cities",
+      "Urban trees provide important environmental benefits",
+      "Birds cannot live in cities",
+      "Cities should remove old trees"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The sentences list several benefits and recommend protecting trees.",
+      "correct": "B is correct because it summarizes the central message."
+    }
+  },
+  {
+    "id": "le-002",
+    "subtest": "Literasi Inggris",
+    "topic": "Vocabulary in context",
+    "difficulty": "mudah",
+    "question": "In the sentence “The instructions are concise, so they are easy to follow,” the word “concise” is closest in meaning to …",
+    "options": [
+      "Brief",
+      "Confusing",
+      "Ancient",
+      "Expensive"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The context links concise instructions with ease of use.",
+      "correct": "A is correct because concise means brief and clear."
+    }
+  },
+  {
+    "id": "le-003",
+    "subtest": "Literasi Inggris",
+    "topic": "Inference",
+    "difficulty": "sedang",
+    "question": "“Maya left home early, carried an umbrella, and checked the weather forecast twice.” What can be reasonably inferred?",
+    "options": [
+      "She expected possible rain",
+      "She planned to swim",
+      "She forgot her bag",
+      "She disliked mornings"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The umbrella and repeated forecast checks suggest concern about the weather.",
+      "correct": "A is correct because the clues support the possibility of rain."
+    }
+  },
+  {
+    "id": "le-004",
+    "subtest": "Literasi Inggris",
+    "topic": "Reference",
+    "difficulty": "sedang",
+    "question": "“The library extended its opening hours. This change helped students study after school.” The phrase “This change” refers to …",
+    "options": [
+      "The library building",
+      "The extended opening hours",
+      "The students",
+      "The school schedule"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "A reference phrase points to information in the preceding sentence.",
+      "correct": "B is correct because the change is the extension of opening hours."
+    }
+  },
+  {
+    "id": "le-005",
+    "subtest": "Literasi Inggris",
+    "topic": "Purpose",
+    "difficulty": "sedang",
+    "question": "A passage explains how to separate paper, plastic, and glass before collection. The writer’s main purpose is to …",
+    "options": [
+      "Entertain readers with a story",
+      "Explain a recycling procedure",
+      "Advertise a shopping center",
+      "Describe a holiday"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The passage gives steps for sorting recyclable materials.",
+      "correct": "B is correct because it explains a practical recycling procedure."
+    }
+  },
+  {
+    "id": "pu-006",
+    "subtest": "PU",
+    "topic": "Pola huruf",
+    "difficulty": "sedang",
+    "question": "Urutan huruf B, E, H, K, ... dilanjutkan dengan huruf …",
+    "options": [
+      "M",
+      "N",
+      "O",
+      "P"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Setiap huruf maju tiga posisi dalam alfabet.",
+      "correct": "B benar karena setelah K, tiga posisi berikutnya adalah L, M, N, sehingga jawabannya N."
+    }
+  },
+  {
+    "id": "pu-007",
+    "subtest": "PU",
+    "topic": "Penalaran sebab-akibat",
+    "difficulty": "sedang",
+    "question": "Jika mesin menyala, lampu indikator hijau aktif. Lampu indikator hijau tidak aktif. Kesimpulan yang valid adalah …",
+    "options": [
+      "Mesin pasti menyala",
+      "Mesin tidak menyala",
+      "Baterai pasti penuh",
+      "Lampu indikator rusak"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Dengan implikasi tersebut, tidak aktifnya indikator meniadakan kondisi mesin menyala.",
+      "correct": "B benar berdasarkan modus tollens, dengan asumsi aturan pada premis berlaku."
+    }
+  },
+  {
+    "id": "pu-008",
+    "subtest": "PU",
+    "topic": "Analisis pola",
+    "difficulty": "mudah",
+    "question": "Tentukan angka berikutnya: 3, 6, 12, 24, …",
+    "options": [
+      "30",
+      "36",
+      "42",
+      "48"
+    ],
+    "answer": "D",
+    "explanation": {
+      "summary": "Setiap suku dikalikan dua.",
+      "correct": "D benar karena 24 × 2 = 48."
+    }
+  },
+  {
+    "id": "pu-009",
+    "subtest": "PU",
+    "topic": "Perbandingan kuantitatif",
+    "difficulty": "sedang",
+    "question": "Rina menyelesaikan 4 soal dalam 8 menit dengan kecepatan tetap. Waktu untuk menyelesaikan 10 soal adalah …",
+    "options": [
+      "16 menit",
+      "18 menit",
+      "20 menit",
+      "24 menit"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Waktu per soal adalah 8/4 = 2 menit.",
+      "correct": "C benar karena 10 × 2 = 20 menit."
+    }
+  },
+  {
+    "id": "pu-010",
+    "subtest": "PU",
+    "topic": "Kesimpulan logis",
+    "difficulty": "sedang",
+    "question": "Semua anggota klub membaca buku. Sebagian pembaca buku mengikuti lomba. Pernyataan yang pasti benar adalah …",
+    "options": [
+      "Semua anggota klub mengikuti lomba",
+      "Sebagian peserta lomba anggota klub",
+      "Semua anggota klub membaca buku",
+      "Tidak ada anggota klub membaca buku"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Premis pertama secara langsung menyatakan sifat semua anggota klub.",
+      "correct": "C benar karena informasi itu dinyatakan langsung pada premis pertama."
+    }
+  },
+  {
+    "id": "ppu-006",
+    "subtest": "PPU",
+    "topic": "Makna istilah",
+    "difficulty": "sedang",
+    "question": "Dalam kalimat “Kota itu menerapkan kebijakan mitigasi banjir”, mitigasi paling tepat berarti …",
+    "options": [
+      "Upaya mengurangi risiko",
+      "Peningkatan jumlah penduduk",
+      "Pemindahan pusat kota",
+      "Pencatatan kejadian"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Mitigasi adalah tindakan untuk mengurangi dampak atau risiko bencana.",
+      "correct": "A benar karena kebijakan mitigasi bertujuan menekan risiko banjir."
+    }
+  },
+  {
+    "id": "ppu-007",
+    "subtest": "PPU",
+    "topic": "Sinonim",
+    "difficulty": "mudah",
+    "question": "Sinonim kata “esensial” adalah …",
+    "options": [
+      "Tambahan",
+      "Pokok",
+      "Sementara",
+      "Berlebihan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Esensial berarti sangat penting atau mendasar.",
+      "correct": "B benar karena pokok berarti inti atau hal mendasar."
+    }
+  },
+  {
+    "id": "ppu-008",
+    "subtest": "PPU",
+    "topic": "Antonim",
+    "difficulty": "mudah",
+    "question": "Lawan kata “objektif” adalah …",
+    "options": [
+      "Netral",
+      "Faktual",
+      "Subjektif",
+      "Terukur"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Objektif didasarkan pada fakta, sedangkan subjektif dipengaruhi pandangan pribadi.",
+      "correct": "C benar karena subjektif merupakan lawan makna objektif."
+    }
+  },
+  {
+    "id": "ppu-009",
+    "subtest": "PPU",
+    "topic": "Relasi konsep",
+    "difficulty": "sedang",
+    "question": "Termometer : suhu memiliki hubungan alat dan besaran yang diukur. Hubungan serupa adalah …",
+    "options": [
+      "Kompas : arah",
+      "Kertas : tulisan",
+      "Pena : tinta",
+      "Jam : dinding"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Termometer digunakan untuk mengukur suhu.",
+      "correct": "A benar karena kompas digunakan untuk menunjukkan arah."
+    }
+  },
+  {
+    "id": "ppu-010",
+    "subtest": "PPU",
+    "topic": "Simpulan paragraf",
+    "difficulty": "sedang",
+    "question": "“Konsumsi air bersih meningkat saat musim kemarau. Di beberapa wilayah, warga harus mengantre untuk memperoleh air dari tangki bantuan.” Simpulan yang tepat adalah …",
+    "options": [
+      "Musim kemarau dapat meningkatkan kesulitan memperoleh air bersih",
+      "Semua wilayah mengalami kekeringan",
+      "Tangki bantuan tidak bermanfaat",
+      "Konsumsi air selalu menurun"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Dua kalimat menunjukkan peningkatan kebutuhan dan keterbatasan pasokan.",
+      "correct": "A benar karena merangkum informasi tanpa memperluas klaim."
+    }
+  },
+  {
+    "id": "pbm-006",
+    "subtest": "PBM",
+    "topic": "Kalimat baku",
+    "difficulty": "mudah",
+    "question": "Kalimat baku yang tepat adalah …",
+    "options": [
+      "Ia tidak masuk dikarenakan sakit.",
+      "Ia tidak masuk karena sakit.",
+      "Ia nggak masuk sebab sakit.",
+      "Dia tidak masuk oleh karena sakit."
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kalimat baku menggunakan bentuk kata dan struktur yang tepat.",
+      "correct": "B benar karena susunannya ringkas dan sesuai kaidah."
+    }
+  },
+  {
+    "id": "pbm-007",
+    "subtest": "PBM",
+    "topic": "Kata rujukan",
+    "difficulty": "sedang",
+    "question": "“Tim peneliti menerbitkan laporan. Dokumen tersebut memuat hasil pengamatan selama enam bulan.” Frasa “dokumen tersebut” merujuk pada …",
+    "options": [
+      "Tim peneliti",
+      "Laporan",
+      "Pengamatan",
+      "Enam bulan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kata rujukan mengacu pada nomina yang telah disebut sebelumnya.",
+      "correct": "B benar karena dokumen yang dimaksud adalah laporan."
+    }
+  },
+  {
+    "id": "pbm-008",
+    "subtest": "PBM",
+    "topic": "Konjungsi sebab",
+    "difficulty": "mudah",
+    "question": "“Jalan ditutup sementara … terjadi longsor.” Konjungsi yang tepat adalah …",
+    "options": [
+      "meskipun",
+      "karena",
+      "tetapi",
+      "bahkan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Klausa kedua menjelaskan penyebab penutupan jalan.",
+      "correct": "B benar karena karena menyatakan hubungan sebab."
+    }
+  },
+  {
+    "id": "pbm-009",
+    "subtest": "PBM",
+    "topic": "Kepaduan kalimat",
+    "difficulty": "sedang",
+    "question": "Kalimat yang paling tepat untuk melanjutkan paragraf tentang manfaat sarapan bagi konsentrasi belajar adalah …",
+    "options": [
+      "Oleh sebab itu, sarapan bergizi dapat membantu siswa lebih siap mengikuti pelajaran.",
+      "Namun, warna tas siswa berbeda-beda.",
+      "Di sisi lain, harga kendaraan meningkat.",
+      "Akhirnya, pertandingan berlangsung sore hari."
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Kalimat lanjutan harus berkaitan dengan manfaat sarapan dan konsentrasi.",
+      "correct": "A benar karena menjaga kesinambungan topik."
+    }
+  },
+  {
+    "id": "pbm-010",
+    "subtest": "PBM",
+    "topic": "Tanda baca",
+    "difficulty": "sedang",
+    "question": "Penulisan kalimat langsung yang tepat adalah …",
+    "options": [
+      "Ibu berkata “Belajarlah dengan tekun”.",
+      "Ibu berkata, “Belajarlah dengan tekun.”",
+      "Ibu berkata: “Belajarlah dengan tekun”.",
+      "Ibu berkata; “Belajarlah dengan tekun.”"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Petikan langsung didahului koma dan tanda titik berada di dalam tanda petik.",
+      "correct": "B benar karena mengikuti kaidah penulisan petikan langsung."
+    }
+  },
+  {
+    "id": "pk-006",
+    "subtest": "PK",
+    "topic": "Pecahan",
+    "difficulty": "mudah",
+    "question": "Hasil dari 3/4 + 1/8 adalah …",
+    "options": [
+      "4/12",
+      "5/8",
+      "7/8",
+      "1"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Samakan penyebut menjadi delapan.",
+      "correct": "C benar karena 3/4 = 6/8 dan 6/8 + 1/8 = 7/8."
+    }
+  },
+  {
+    "id": "pk-007",
+    "subtest": "PK",
+    "topic": "Persentase",
+    "difficulty": "sedang",
+    "question": "Harga sebuah tas Rp200.000 mendapat diskon 15%. Harga setelah diskon adalah …",
+    "options": [
+      "Rp150.000",
+      "Rp160.000",
+      "Rp170.000",
+      "Rp185.000"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Diskon 15% dari Rp200.000 adalah Rp30.000.",
+      "correct": "C benar karena Rp200.000 − Rp30.000 = Rp170.000."
+    }
+  },
+  {
+    "id": "pk-008",
+    "subtest": "PK",
+    "topic": "Pangkat",
+    "difficulty": "mudah",
+    "question": "Nilai 2³ × 2² adalah …",
+    "options": [
+      "16",
+      "24",
+      "32",
+      "64"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Untuk basis sama, pangkat dijumlahkan.",
+      "correct": "C benar karena 2^(3+2) = 2⁵ = 32."
+    }
+  },
+  {
+    "id": "pk-009",
+    "subtest": "PK",
+    "topic": "Rata-rata",
+    "difficulty": "sedang",
+    "question": "Rata-rata dari 6, 8, 10, dan 12 adalah …",
+    "options": [
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Rata-rata adalah jumlah seluruh nilai dibagi banyak data.",
+      "correct": "B benar karena (6 + 8 + 10 + 12) ÷ 4 = 9."
+    }
+  },
+  {
+    "id": "pk-010",
+    "subtest": "PK",
+    "topic": "Persamaan",
+    "difficulty": "sedang",
+    "question": "Jika 2(x − 3) = 14, nilai x adalah …",
+    "options": [
+      "7",
+      "8",
+      "10",
+      "11"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Bagi kedua ruas dengan dua, kemudian tambahkan tiga.",
+      "correct": "C benar karena x − 3 = 7 sehingga x = 10."
+    }
+  },
+  {
+    "id": "pm-006",
+    "subtest": "PenMat",
+    "topic": "Laju perubahan",
+    "difficulty": "sedang",
+    "question": "Sebuah kendaraan menempuh 150 km dalam 3 jam dengan kecepatan rata-rata tetap. Kecepatannya adalah …",
+    "options": [
+      "40 km/jam",
+      "45 km/jam",
+      "50 km/jam",
+      "60 km/jam"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Kecepatan rata-rata adalah jarak dibagi waktu.",
+      "correct": "C benar karena 150 ÷ 3 = 50 km/jam."
+    }
+  },
+  {
+    "id": "pm-007",
+    "subtest": "PenMat",
+    "topic": "Interpretasi data",
+    "difficulty": "mudah",
+    "question": "Jumlah pengunjung naik dari 80 menjadi 100 orang. Persentase kenaikannya adalah …",
+    "options": [
+      "20%",
+      "25%",
+      "30%",
+      "40%"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kenaikan 20 dibandingkan nilai awal 80.",
+      "correct": "B benar karena (20/80) × 100% = 25%."
+    }
+  },
+  {
+    "id": "pm-008",
+    "subtest": "PenMat",
+    "topic": "Perbandingan skala",
+    "difficulty": "sedang",
+    "question": "Pada peta berskala 1 : 100.000, jarak dua tempat adalah 4 cm. Jarak sebenarnya adalah …",
+    "options": [
+      "400 m",
+      "2 km",
+      "4 km",
+      "40 km"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Satu sentimeter pada peta mewakili 100.000 cm di lapangan.",
+      "correct": "C benar karena 4 × 100.000 cm = 400.000 cm = 4 km."
+    }
+  },
+  {
+    "id": "pm-009",
+    "subtest": "PenMat",
+    "topic": "Optimasi sederhana",
+    "difficulty": "sedang",
+    "question": "Sebuah kelas memiliki anggaran Rp120.000 untuk membeli buku seharga Rp15.000 per buah. Jumlah buku terbanyak yang dapat dibeli adalah …",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Jumlah buku adalah anggaran dibagi harga satu buku.",
+      "correct": "C benar karena 120.000 ÷ 15.000 = 8."
+    }
+  },
+  {
+    "id": "pm-010",
+    "subtest": "PenMat",
+    "topic": "Pola pertumbuhan",
+    "difficulty": "sedang",
+    "question": "Bakteri berjumlah 50 dan menjadi dua kali lipat setiap jam. Jumlah setelah 3 jam adalah …",
+    "options": [
+      "150",
+      "200",
+      "300",
+      "400"
+    ],
+    "answer": "D",
+    "explanation": {
+      "summary": "Pertumbuhan dua kali lipat terjadi tiga kali: 50 × 2³.",
+      "correct": "D benar karena 50 × 8 = 400."
+    }
+  },
+  {
+    "id": "li-006",
+    "subtest": "LI",
+    "topic": "Informasi tersurat",
+    "difficulty": "mudah",
+    "question": "“Pendaftaran dibuka pada 1–10 Juni melalui laman resmi sekolah.” Kapan pendaftaran dibuka?",
+    "options": [
+      "1–10 Mei",
+      "1–10 Juni",
+      "10–20 Juni",
+      "Sepanjang Juli"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Jawaban tersurat dinyatakan langsung pada teks.",
+      "correct": "B benar karena rentang tanggal disebutkan secara eksplisit."
+    }
+  },
+  {
+    "id": "li-007",
+    "subtest": "LI",
+    "topic": "Sikap penulis",
+    "difficulty": "sedang",
+    "question": "“Meski kendaraan listrik mengurangi emisi knalpot, penyediaan sumber listrik bersih tetap penting.” Sikap penulis adalah …",
+    "options": [
+      "Mendukung secara mutlak tanpa syarat",
+      "Menolak semua kendaraan listrik",
+      "Mendukung dengan mempertimbangkan sumber energi",
+      "Tidak membahas emisi"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Kata meski menunjukkan pandangan yang mendukung tetapi tetap kritis.",
+      "correct": "C benar karena penulis mengakui manfaat sekaligus syarat pendukungnya."
+    }
+  },
+  {
+    "id": "li-008",
+    "subtest": "LI",
+    "topic": "Makna kata",
+    "difficulty": "mudah",
+    "question": "Dalam kalimat “Data itu menjadi landasan penyusunan kebijakan”, kata landasan berarti …",
+    "options": [
+      "Hambatan",
+      "Dasar",
+      "Hasil akhir",
+      "Perkiraan"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Landasan digunakan dalam arti sesuatu yang menjadi dasar.",
+      "correct": "B benar karena data menjadi dasar penyusunan kebijakan."
+    }
+  },
+  {
+    "id": "li-009",
+    "subtest": "LI",
+    "topic": "Struktur argumen",
+    "difficulty": "sedang",
+    "question": "Pernyataan: “Sekolah perlu menyediakan tempat minum isi ulang karena dapat mengurangi sampah botol sekali pakai.” Bagian setelah kata karena merupakan …",
+    "options": [
+      "Tesis",
+      "Alasan pendukung",
+      "Sanggahan",
+      "Penutup"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Klausa tersebut menjelaskan alasan yang mendukung usulan.",
+      "correct": "B benar karena pengurangan sampah menjadi dasar argumen."
+    }
+  },
+  {
+    "id": "li-010",
+    "subtest": "LI",
+    "topic": "Evaluasi bukti",
+    "difficulty": "sedang",
+    "question": "Untuk menilai klaim bahwa taman kota menurunkan suhu lingkungan, bukti paling relevan adalah …",
+    "options": [
+      "Warna bangku taman",
+      "Pengukuran suhu di area bertaman dan area pembanding",
+      "Jumlah unggahan foto taman",
+      "Pendapat satu pengunjung"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Klaim sebab-akibat membutuhkan data terukur dan pembanding yang sesuai.",
+      "correct": "B benar karena pengukuran komparatif paling langsung menguji klaim."
+    }
+  },
+  {
+    "id": "le-006",
+    "subtest": "Literasi Inggris",
+    "topic": "Detail",
+    "difficulty": "mudah",
+    "question": "Read: “The museum is closed on Mondays but opens from 9 a.m. to 5 p.m. on other weekdays.” When is the museum closed?",
+    "options": [
+      "Tuesday",
+      "Monday",
+      "Friday",
+      "Saturday"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The schedule explicitly states the closing day.",
+      "correct": "B is correct because the museum is closed on Mondays."
+    }
+  },
+  {
+    "id": "le-007",
+    "subtest": "Literasi Inggris",
+    "topic": "Vocabulary",
+    "difficulty": "mudah",
+    "question": "Choose the closest meaning of “preserve” in: “We must preserve historical buildings.”",
+    "options": [
+      "Protect",
+      "Replace",
+      "Ignore",
+      "Destroy"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The context concerns keeping historical buildings safe.",
+      "correct": "A is correct because preserve means protect or maintain."
+    }
+  },
+  {
+    "id": "le-008",
+    "subtest": "Literasi Inggris",
+    "topic": "Inference",
+    "difficulty": "sedang",
+    "question": "“Although the train was delayed, most passengers remained calm because staff provided regular updates.” What helped passengers remain calm?",
+    "options": [
+      "Free tickets",
+      "Regular updates from staff",
+      "The train arrived early",
+      "The station was empty"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The sentence directly connects calm behavior with staff updates.",
+      "correct": "B is correct because regular information reduced uncertainty."
+    }
+  },
+  {
+    "id": "le-009",
+    "subtest": "Literasi Inggris",
+    "topic": "Text organization",
+    "difficulty": "sedang",
+    "question": "A text first describes a problem with plastic waste and then lists ways households can reduce it. The second part mainly provides …",
+    "options": [
+      "A solution",
+      "A character",
+      "A historical timeline",
+      "A contradiction"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The second part offers practical actions to address the problem.",
+      "correct": "A is correct because it presents solutions."
+    }
+  },
+  {
+    "id": "le-010",
+    "subtest": "Literasi Inggris",
+    "topic": "Author's attitude",
+    "difficulty": "sedang",
+    "question": "“Community gardens can improve neighborhoods, provided that residents share responsibility for maintenance.” The writer's attitude is …",
+    "options": [
+      "Entirely negative",
+      "Cautiously positive",
+      "Indifferent",
+      "Sarcastic"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The writer recognizes benefits while noting a condition for success.",
+      "correct": "B is correct because the support is positive but qualified."
+    }
+  },
+  {
+    "id": "pu-011",
+    "subtest": "PU",
+    "topic": "Implikasi bertingkat",
+    "difficulty": "sulit",
+    "question": "Jika laporan selesai, editor memeriksanya. Jika editor menyetujui laporan, laporan diterbitkan. Laporan belum diterbitkan. Kesimpulan yang paling tepat berdasarkan rangkaian aturan tersebut adalah …",
+    "options": [
+      "Editor pasti belum memeriksa laporan",
+      "Laporan pasti belum selesai",
+      "Editor tidak menyetujui laporan",
+      "Laporan telah diterbitkan secara terbatas"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Penerbitan mensyaratkan persetujuan editor. Karena laporan belum diterbitkan, persetujuan editor belum terjadi; namun pemeriksaan masih mungkin sudah dilakukan.",
+      "correct": "C benar karena negasi pada akibat aturan kedua meniadakan syarat persetujuan, bukan otomatis meniadakan tahap pemeriksaan."
+    }
+  },
+  {
+    "id": "pu-012",
+    "subtest": "PU",
+    "topic": "Kuantor logika",
+    "difficulty": "sulit",
+    "question": "Pernyataan: “Semua peserta kelompok A mengikuti simulasi. Sebagian peserta simulasi memperoleh nilai di atas 700.” Simpulan yang pasti benar adalah …",
+    "options": [
+      "Semua peserta kelompok A memperoleh nilai di atas 700",
+      "Sebagian peserta kelompok A memperoleh nilai di atas 700",
+      "Semua peserta kelompok A mengikuti simulasi",
+      "Tidak ada peserta kelompok A yang memperoleh nilai di atas 700"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Premis pertama secara langsung menyatakan bahwa setiap anggota kelompok A mengikuti simulasi. Premis kedua tidak memastikan bahwa peserta bernilai tinggi berasal dari kelompok A.",
+      "correct": "C benar karena merupakan pengulangan tepat dari premis pertama; hubungan kelompok A dengan peserta bernilai tinggi tidak dapat dipastikan."
+    }
+  },
+  {
+    "id": "pu-013",
+    "subtest": "PU",
+    "topic": "Analisis susunan",
+    "difficulty": "sedang",
+    "question": "Lima buku P, Q, R, S, dan T disusun berjajar. P harus berada sebelum R, S tepat di sebelah kanan Q, dan T berada paling kiri. Susunan yang mungkin adalah …",
+    "options": [
+      "T–Q–S–P–R",
+      "T–P–R–Q–S",
+      "Q–S–T–P–R",
+      "T–R–P–Q–S"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "T harus di posisi pertama dan pasangan Q–S harus berurutan. Susunan T–P–R–Q–S memenuhi P sebelum R serta Q tepat di kiri S.",
+      "correct": "B benar karena semua syarat terpenuhi secara bersamaan."
+    }
+  },
+  {
+    "id": "pu-014",
+    "subtest": "PU",
+    "topic": "Evaluasi argumen",
+    "difficulty": "sulit",
+    "question": "Sebuah sekolah menyimpulkan bahwa program membaca meningkatkan nilai ujian karena rata-rata nilai peserta program lebih tinggi daripada siswa lain. Informasi tambahan yang paling penting untuk menilai kesimpulan sebab-akibat itu adalah …",
+    "options": [
+      "Warna sampul buku yang digunakan",
+      "Apakah kemampuan awal dan karakteristik kedua kelompok sebanding",
+      "Jumlah rak buku di perpustakaan",
+      "Nama guru yang mengumumkan program"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Perbedaan kemampuan awal atau karakteristik kelompok dapat menjadi faktor lain yang menjelaskan perbedaan nilai.",
+      "correct": "B benar karena kesetaraan kondisi awal membantu menilai apakah program, bukan faktor pembaur, berkaitan dengan kenaikan nilai."
+    }
+  },
+  {
+    "id": "pu-015",
+    "subtest": "PU",
+    "topic": "Pola bilangan",
+    "difficulty": "sedang",
+    "question": "Perhatikan pola 2, 5, 11, 23, 47, … Aturan yang konsisten adalah mengalikan dua lalu menambah satu. Dua suku berikutnya adalah …",
+    "options": [
+      "94 dan 188",
+      "95 dan 191",
+      "96 dan 193",
+      "97 dan 195"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Setelah 47, diperoleh 47 × 2 + 1 = 95; berikutnya 95 × 2 + 1 = 191.",
+      "correct": "B benar karena aturan yang sama diterapkan pada dua suku berikutnya."
+    }
+  },
+  {
+    "id": "ppu-011",
+    "subtest": "PPU",
+    "topic": "Makna kontekstual",
+    "difficulty": "sedang",
+    "question": "Dalam kalimat “Peneliti mengemukakan temuan yang tentatif karena jumlah sampel masih terbatas”, kata tentatif bermakna …",
+    "options": [
+      "Sudah pasti",
+      "Bersifat sementara dan belum final",
+      "Tidak dapat diuji",
+      "Berlaku universal"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Keterbatasan sampel membuat temuan belum dapat dipastikan sebagai kesimpulan akhir.",
+      "correct": "B benar karena tentatif berarti sementara atau masih dapat berubah setelah bukti tambahan tersedia."
+    }
+  },
+  {
+    "id": "ppu-012",
+    "subtest": "PPU",
+    "topic": "Relasi analogi",
+    "difficulty": "sedang",
+    "question": "Arsip : dokumen memiliki hubungan tempat penyimpanan dan benda yang disimpan. Hubungan sepadan adalah …",
+    "options": [
+      "Akuarium : ikan",
+      "Nelayan : laut",
+      "Kertas : tulisan",
+      "Pintu : rumah"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Arsip merupakan tempat menyimpan dokumen; akuarium merupakan tempat memelihara ikan.",
+      "correct": "A benar karena pola hubungan tempat dan isinya sama."
+    }
+  },
+  {
+    "id": "ppu-013",
+    "subtest": "PPU",
+    "topic": "Kohesi makna",
+    "difficulty": "sulit",
+    "question": "“Produksi pangan meningkat tahun ini. ____ , distribusi ke wilayah terpencil masih terkendala infrastruktur.” Penghubung yang paling tepat adalah …",
+    "options": [
+      "Dengan demikian",
+      "Namun",
+      "Sebab",
+      "Bahkan jika"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kalimat kedua menyatakan keadaan yang berlawanan dengan kabar peningkatan produksi: distribusi masih bermasalah.",
+      "correct": "B benar karena namun menandai pertentangan antargagasan."
+    }
+  },
+  {
+    "id": "ppu-014",
+    "subtest": "PPU",
+    "topic": "Ketepatan istilah",
+    "difficulty": "sedang",
+    "question": "Istilah “akuntabel” dalam konteks pengelolaan anggaran paling dekat maknanya dengan …",
+    "options": [
+      "Dapat dipertanggungjawabkan",
+      "Sulit dipahami",
+      "Bebas dari aturan",
+      "Bersifat rahasia"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Pengelolaan yang akuntabel harus dapat dijelaskan dan dipertanggungjawabkan.",
+      "correct": "A benar karena akuntabel berkaitan dengan pertanggungjawaban."
+    }
+  },
+  {
+    "id": "ppu-015",
+    "subtest": "PPU",
+    "topic": "Simpulan informasi",
+    "difficulty": "sulit",
+    "question": "Sebuah laporan menyebutkan bahwa penggunaan transportasi umum naik setelah tarif terintegrasi diterapkan, tetapi laporan itu tidak membandingkan kondisi dengan kota yang tidak menerapkan kebijakan serupa. Simpulan paling hati-hati adalah …",
+    "options": [
+      "Tarif terintegrasi pasti menjadi satu-satunya penyebab kenaikan",
+      "Kenaikan terjadi bersamaan dengan penerapan tarif terintegrasi, tetapi sebab-akibat belum terbukti",
+      "Tarif terintegrasi tidak memiliki pengaruh apa pun",
+      "Semua kota akan mengalami kenaikan yang sama"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Data menunjukkan hubungan waktu, tetapi tanpa pembanding dan pengendalian faktor lain, penyebab tunggal belum dapat dipastikan.",
+      "correct": "B benar karena membedakan korelasi atau keterkaitan dari bukti kausal."
+    }
+  },
+  {
+    "id": "pbm-011",
+    "subtest": "PBM",
+    "topic": "Kalimat efektif",
+    "difficulty": "sulit",
+    "question": "Pilih perbaikan paling efektif untuk kalimat: “Berdasarkan hasil penelitian menunjukkan bahwa kualitas udara membaik.”",
+    "options": [
+      "Berdasarkan hasil penelitian menunjukkan kualitas udara membaik.",
+      "Hasil penelitian menunjukkan bahwa kualitas udara membaik.",
+      "Berdasarkan penelitian adalah menunjukkan kualitas udara membaik.",
+      "Hasil daripada penelitian menunjukkan bahwa kualitas udara menjadi membaik."
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Frasa berdasarkan pada awal kalimat tidak memiliki induk yang jelas. Menggunakan subjek hasil penelitian membuat struktur kalimat lengkap.",
+      "correct": "B benar karena subjek dan predikat tersusun jelas tanpa pemborosan."
+    }
+  },
+  {
+    "id": "pbm-012",
+    "subtest": "PBM",
+    "topic": "Tanda baca",
+    "difficulty": "sedang",
+    "question": "Penulisan pemerincian yang tepat adalah …",
+    "options": [
+      "Perlengkapan yang dibawa meliputi: pensil, penghapus, dan penggaris.",
+      "Perlengkapan yang dibawa meliputi pensil, penghapus, dan penggaris.",
+      "Perlengkapan yang dibawa, meliputi pensil penghapus dan penggaris.",
+      "Perlengkapan yang dibawa meliputi; pensil, penghapus dan penggaris."
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Tanda titik dua tidak diperlukan jika pemerincian langsung menjadi pelengkap predikat meliputi.",
+      "correct": "B benar karena kalimat memiliki predikat meliputi yang langsung diikuti objek perincian."
+    }
+  },
+  {
+    "id": "pbm-013",
+    "subtest": "PBM",
+    "topic": "Urutan kalimat",
+    "difficulty": "sulit",
+    "question": "Susun kalimat berikut agar menjadi paragraf padu: (1) Setelah itu, bibit dipindahkan ke lahan. (2) Persemaian dimulai dengan memilih benih berkualitas. (3) Benih kemudian ditanam pada media semai dan dirawat hingga tumbuh. Urutan yang tepat adalah …",
+    "options": [
+      "1–2–3",
+      "2–3–1",
+      "3–1–2",
+      "2–1–3"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Proses dimulai dari pemilihan benih, penanaman dan perawatan di media semai, lalu pemindahan bibit.",
+      "correct": "B benar karena urutannya mengikuti tahapan waktu yang logis."
+    }
+  },
+  {
+    "id": "pbm-014",
+    "subtest": "PBM",
+    "topic": "Kata rujukan",
+    "difficulty": "sedang",
+    "question": "“Panitia mengubah jadwal kegiatan karena prakiraan cuaca memburuk. Keputusan itu diumumkan melalui situs resmi.” Frasa “keputusan itu” merujuk pada …",
+    "options": [
+      "Prakiraan cuaca",
+      "Pengumuman situs",
+      "Perubahan jadwal kegiatan",
+      "Kegiatan yang telah selesai"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Rujukan mengambil informasi utama pada kalimat sebelumnya, yaitu tindakan panitia mengubah jadwal.",
+      "correct": "C benar karena keputusan yang diumumkan adalah perubahan jadwal."
+    }
+  },
+  {
+    "id": "pbm-015",
+    "subtest": "PBM",
+    "topic": "Konjungsi korelatif",
+    "difficulty": "sedang",
+    "question": "Pasangan konjungsi yang tepat untuk kalimat “____ kualitas bahan, ____ ketepatan proses menentukan hasil akhir” adalah …",
+    "options": [
+      "Baik … maupun",
+      "Bukan … tetapi",
+      "Entah … karena",
+      "Jika … maka"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Kalimat menyatakan dua unsur yang sama-sama menentukan hasil.",
+      "correct": "A benar karena baik … maupun menghubungkan dua unsur setara."
+    }
+  },
+  {
+    "id": "pk-011",
+    "subtest": "PK",
+    "topic": "Sistem persamaan",
+    "difficulty": "sulit",
+    "question": "Diketahui 2x + y = 13 dan x − y = 2. Nilai x + y adalah …",
+    "options": [
+      "5",
+      "7",
+      "8",
+      "9"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Jumlahkan persamaan: 3x = 15 sehingga x = 5. Substitusi memberi y = 3, maka x + y = 8.",
+      "correct": "C benar karena pasangan penyelesaian adalah x = 5 dan y = 3."
+    }
+  },
+  {
+    "id": "pk-012",
+    "subtest": "PK",
+    "topic": "Peluang",
+    "difficulty": "sedang",
+    "question": "Sebuah dadu bersisi enam dilempar sekali. Peluang muncul bilangan prima adalah …",
+    "options": [
+      "1/6",
+      "1/3",
+      "1/2",
+      "2/3"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Bilangan prima pada dadu adalah 2, 3, dan 5, yaitu tiga dari enam kemungkinan.",
+      "correct": "C benar karena peluangnya 3/6 = 1/2."
+    }
+  },
+  {
+    "id": "pk-013",
+    "subtest": "PK",
+    "topic": "Rata-rata gabungan",
+    "difficulty": "sulit",
+    "question": "Rata-rata nilai 4 siswa adalah 75. Setelah satu siswa bergabung, rata-rata 5 siswa menjadi 78. Nilai siswa yang baru bergabung adalah …",
+    "options": [
+      "78",
+      "80",
+      "90",
+      "93"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Jumlah nilai awal 4 × 75 = 300. Jumlah baru 5 × 78 = 390, sehingga nilai siswa baru 90.",
+      "correct": "C benar karena 390 − 300 = 90."
+    }
+  },
+  {
+    "id": "pk-014",
+    "subtest": "PK",
+    "topic": "Geometri",
+    "difficulty": "sedang",
+    "question": "Sebuah lingkaran berjari-jari 7 cm. Dengan π = 22/7, luasnya adalah …",
+    "options": [
+      "44 cm²",
+      "88 cm²",
+      "154 cm²",
+      "308 cm²"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Luas lingkaran adalah πr² = 22/7 × 7 × 7.",
+      "correct": "C benar karena hasilnya 154 cm²."
+    }
+  },
+  {
+    "id": "pk-015",
+    "subtest": "PK",
+    "topic": "Perbandingan bertingkat",
+    "difficulty": "sulit",
+    "question": "Perbandingan A : B = 3 : 4 dan B : C = 2 : 5. Jika A = 18, nilai C adalah …",
+    "options": [
+      "40",
+      "50",
+      "60",
+      "70"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "A : B = 3 : 4. Jika A = 18, B = 24. Dari B : C = 2 : 5, C = 60.",
+      "correct": "C benar karena 24 : C = 2 : 5 sehingga C = 60."
+    }
+  },
+  {
+    "id": "pm-011",
+    "subtest": "PenMat",
+    "topic": "Model linear",
+    "difficulty": "sedang",
+    "question": "Sebuah tempat penyewaan sepeda mengenakan biaya tetap Rp10.000 dan Rp5.000 per jam. Jika biaya total Rp35.000, lama penyewaan adalah …",
+    "options": [
+      "3 jam",
+      "4 jam",
+      "5 jam",
+      "6 jam"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Model biaya 10.000 + 5.000t = 35.000 sehingga t = 5.",
+      "correct": "C benar karena (35.000 − 10.000) ÷ 5.000 = 5 jam."
+    }
+  },
+  {
+    "id": "pm-012",
+    "subtest": "PenMat",
+    "topic": "Interpretasi persentase",
+    "difficulty": "sedang",
+    "question": "Jumlah peserta kegiatan naik dari 120 menjadi 150 orang. Persentase kenaikan terhadap jumlah awal adalah …",
+    "options": [
+      "20%",
+      "25%",
+      "30%",
+      "35%"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Kenaikan 30 orang dibandingkan jumlah awal 120.",
+      "correct": "B benar karena 30/120 × 100% = 25%."
+    }
+  },
+  {
+    "id": "pm-013",
+    "subtest": "PenMat",
+    "topic": "Kecepatan rata-rata",
+    "difficulty": "sulit",
+    "question": "Seseorang menempuh 60 km pertama dengan kecepatan 30 km/jam dan 60 km berikutnya dengan kecepatan 60 km/jam. Kecepatan rata-rata seluruh perjalanan adalah …",
+    "options": [
+      "35 km/jam",
+      "40 km/jam",
+      "45 km/jam",
+      "50 km/jam"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Waktu tempuh masing-masing bagian adalah 2 jam dan 1 jam. Total jarak 120 km ditempuh 3 jam.",
+      "correct": "B benar karena kecepatan rata-rata = 120/3 = 40 km/jam."
+    }
+  },
+  {
+    "id": "pm-014",
+    "subtest": "PenMat",
+    "topic": "Analisis tabel",
+    "difficulty": "sulit",
+    "question": "Produksi tiga hari berturut-turut adalah 40, 50, dan 65 unit. Kenaikan produksi dari hari pertama ke hari ketiga adalah …",
+    "options": [
+      "25%",
+      "50%",
+      "62,5%",
+      "65%"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Kenaikan 25 unit dibandingkan produksi awal 40 unit.",
+      "correct": "C benar karena 25/40 × 100% = 62,5%."
+    }
+  },
+  {
+    "id": "pm-015",
+    "subtest": "PenMat",
+    "topic": "Optimasi kapasitas",
+    "difficulty": "sedang",
+    "question": "Sebuah bus memiliki 48 kursi. Sebanyak 5 bus disiapkan untuk 226 peserta. Jumlah kursi kosong jika semua bus terisi sesuai kapasitas adalah …",
+    "options": [
+      "10",
+      "12",
+      "14",
+      "16"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "Total kapasitas adalah 5 × 48 = 240 kursi. Sisa kursi 240 − 226.",
+      "correct": "C benar karena terdapat 14 kursi kosong."
+    }
+  },
+  {
+    "id": "li-011",
+    "subtest": "LI",
+    "topic": "Inferensi kompleks",
+    "difficulty": "sulit",
+    "question": "“Pemerintah kota memperluas trotoar di pusat kota. Enam bulan kemudian, jumlah pejalan kaki meningkat, tetapi survei juga menunjukkan kenaikan jumlah pekerja yang berkantor di kawasan itu.” Simpulan paling cermat adalah …",
+    "options": [
+      "Perluasan trotoar pasti satu-satunya penyebab kenaikan pejalan kaki",
+      "Kenaikan pejalan kaki terjadi setelah perluasan trotoar, tetapi perubahan jumlah pekerja juga mungkin berpengaruh",
+      "Trotoar tidak berkaitan dengan pejalan kaki",
+      "Jumlah pekerja pasti menurun"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Terdapat dua perubahan yang dapat berkaitan dengan kenaikan pejalan kaki sehingga penyebab tunggal belum dapat ditentukan.",
+      "correct": "B benar karena mempertimbangkan faktor alternatif yang disebutkan teks."
+    }
+  },
+  {
+    "id": "li-012",
+    "subtest": "LI",
+    "topic": "Evaluasi bukti",
+    "difficulty": "sulit",
+    "question": "Artikel menyatakan bahwa membaca sebelum tidur meningkatkan kualitas tidur, tetapi hanya mengutip pengalaman dua orang. Bukti tambahan paling kuat adalah …",
+    "options": [
+      "Komentar pembaca di media sosial",
+      "Studi terkontrol dengan jumlah peserta memadai dan pengukuran kualitas tidur",
+      "Pendapat penulis artikel",
+      "Jumlah buku yang dijual toko"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Klaim umum membutuhkan bukti sistematis, sampel memadai, dan pengukuran yang relevan.",
+      "correct": "B benar karena rancangan terkontrol lebih mampu menguji hubungan yang diklaim."
+    }
+  },
+  {
+    "id": "li-013",
+    "subtest": "LI",
+    "topic": "Simpulan teks",
+    "difficulty": "sedang",
+    "question": "“Banyak sekolah mulai mengumpulkan sampah organik untuk diolah menjadi kompos. Hasil kompos digunakan kembali pada taman sekolah.” Simpulan yang tepat adalah …",
+    "options": [
+      "Sekolah menerapkan pemanfaatan kembali sampah organik",
+      "Semua sampah sekolah dibakar",
+      "Kompos hanya digunakan untuk dijual",
+      "Taman sekolah tidak membutuhkan perawatan"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Informasi menunjukkan sampah organik diolah dan hasilnya dimanfaatkan kembali.",
+      "correct": "A benar karena merangkum praktik pengolahan dan penggunaan ulang."
+    }
+  },
+  {
+    "id": "li-014",
+    "subtest": "LI",
+    "topic": "Sikap penulis",
+    "difficulty": "sedang",
+    "question": "“Teknologi pembelajaran daring memperluas akses, meskipun kesenjangan perangkat dan internet masih perlu diatasi.” Sikap penulis adalah …",
+    "options": [
+      "Optimistis tanpa kritik",
+      "Kritis dan seimbang",
+      "Menolak teknologi sepenuhnya",
+      "Tidak peduli pada akses"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Penulis mengakui manfaat sekaligus tantangan yang menyertainya.",
+      "correct": "B benar karena pandangannya mempertimbangkan dua sisi."
+    }
+  },
+  {
+    "id": "li-015",
+    "subtest": "LI",
+    "topic": "Makna ungkapan",
+    "difficulty": "sedang",
+    "question": "Dalam konteks kebijakan, ungkapan “kebijakan itu menuai pro dan kontra” berarti …",
+    "options": [
+      "Kebijakan diterima semua pihak",
+      "Kebijakan memunculkan dukungan dan penolakan",
+      "Kebijakan belum diumumkan",
+      "Kebijakan tidak memiliki dampak"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "Pro dan kontra merujuk pada pendapat yang mendukung dan menentang.",
+      "correct": "B benar karena ungkapan itu menunjukkan respons yang beragam."
+    }
+  },
+  {
+    "id": "le-011",
+    "subtest": "Literasi Inggris",
+    "topic": "Main idea",
+    "difficulty": "sedang",
+    "question": "Read: “Many cities are redesigning streets to make walking and cycling safer. Wider sidewalks, protected bike lanes, and lower speed limits are common measures.” What is the main idea?",
+    "options": [
+      "Cities are improving street design for safer active travel",
+      "Cars are no longer allowed in cities",
+      "Sidewalks are becoming narrower",
+      "Cycling is more dangerous than walking"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The examples all support the idea of redesigning streets to improve safety for pedestrians and cyclists.",
+      "correct": "A is correct because it captures the central point."
+    }
+  },
+  {
+    "id": "le-012",
+    "subtest": "Literasi Inggris",
+    "topic": "Inference",
+    "difficulty": "sulit",
+    "question": "“The research team repeated the experiment three times and obtained similar results each time.” What does this suggest?",
+    "options": [
+      "The findings may be more reliable",
+      "The experiment was never completed",
+      "The results were intentionally changed",
+      "The team ignored its data"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "Consistent results across repeated trials support reliability, though they do not prove absolute certainty.",
+      "correct": "A is correct because repetition with similar outcomes increases confidence in the findings."
+    }
+  },
+  {
+    "id": "le-013",
+    "subtest": "Literasi Inggris",
+    "topic": "Vocabulary in context",
+    "difficulty": "sedang",
+    "question": "In “The new policy aims to mitigate traffic congestion,” the word “mitigate” is closest in meaning to …",
+    "options": [
+      "Worsen",
+      "Reduce",
+      "Measure",
+      "Ignore"
+    ],
+    "answer": "B",
+    "explanation": {
+      "summary": "The policy aims to make congestion less severe.",
+      "correct": "B is correct because mitigate means reduce or lessen."
+    }
+  },
+  {
+    "id": "le-014",
+    "subtest": "Literasi Inggris",
+    "topic": "Reference",
+    "difficulty": "sedang",
+    "question": "“Researchers collected water samples from three rivers. They analyzed them for traces of heavy metals.” The word “them” refers to …",
+    "options": [
+      "Researchers",
+      "Three rivers",
+      "Water samples",
+      "Heavy metals"
+    ],
+    "answer": "C",
+    "explanation": {
+      "summary": "The object analyzed is the water samples collected from the rivers.",
+      "correct": "C is correct because them refers to water samples."
+    }
+  },
+  {
+    "id": "le-015",
+    "subtest": "Literasi Inggris",
+    "topic": "Author's purpose",
+    "difficulty": "sulit",
+    "question": "A passage compares the energy use of two household appliances and concludes by recommending the more efficient model. The writer's main purpose is to …",
+    "options": [
+      "Compare options to inform a purchasing decision",
+      "Tell a fictional story",
+      "Describe the history of electricity",
+      "Argue that all appliances are identical"
+    ],
+    "answer": "A",
+    "explanation": {
+      "summary": "The comparison and recommendation are intended to help readers evaluate alternatives.",
+      "correct": "A is correct because the passage provides comparative information for a decision."
+    }
+  }
+]
