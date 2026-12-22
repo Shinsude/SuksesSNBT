@@ -1,0 +1,97 @@
+name: SNBT Parallel Team Orchestrator
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snbt-team-orchestrator-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website-user:
+    name: Team 1 — Student Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify site structure and PWA
+        run: python scripts/verify_site.py
+      - name: Verify learning content
+        run: node scripts/verify_content.js
+      - name: Verify student interactions and practice
+        run: |
+          node scripts/verify_interactions.js
+          node scripts/verify_student_practice.js
+
+  website-admin:
+    name: Team 2 — Admin Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify admin UI, authorization and regression contracts
+        run: |
+          node scripts/verify_admin.js
+          node scripts/verify_admin_regression.js
+
+  backend-security:
+    name: Team 3 — Backend, Auth and Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify auth and session contracts
+        run: node scripts/verify_auth.js
+      - name: Verify account progress isolation and sync
+        run: node scripts/verify_progress_sync.js
+      - name: Verify practice rate limiting and RLS contracts
+        run: |
+          node scripts/verify_practice_rate_limit.js
+          node scripts/verify_rls_policy_consolidation.js
+
+  seo:
+    name: Team 4 — SEO and Indexability
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify metadata and canonical contracts
+        run: node scripts/verify_seo_metadata.js
+      - name: Verify core landing-page title contracts
+        run: node scripts/verify_core_page_titles.js
+
+  android:
+    name: Team 5 — Android App
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Android TWA identity and manifest configuration
+        run: python scripts/verify_android_config.py
