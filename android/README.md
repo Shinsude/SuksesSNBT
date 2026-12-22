@@ -34,7 +34,7 @@ Workflow: `.github/workflows/build-apk.yml`
 Belum ada release keystore atau secret signing di repository. Karena signing configuration milik owner belum tersedia, release APK/AAB bertanda tangan belum dapat diterbitkan.
 
 ## Branding dan permission
-Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon tersebut dengan latar `#F3F8FC`; warna tema/status bar `#4B9BC9`; font native sans-serif. Manifest Android hanya meminta permission INTERNET. Notifikasi dinonaktifkan dan tidak ada runtime permission notifikasi.
+Launcher menggunakan ikon PWA 512px di resource mipmap; splash memakai ikon tersebut dengan latar `#F3F8FC`; warna tema/status bar mengikuti PWA `#2563eb`; font native sans-serif. Manifest Android hanya meminta permission INTERNET. Notifikasi dinonaktifkan dan tidak ada runtime permission notifikasi.
 
 ## Batasan yang belum ditutup
 1. **Digital Asset Links belum tersedia/terverifikasi** di `/.well-known/assetlinks.json`. Jangan menganggap TWA fullscreen/domain verification aktif; Android Browser Helper dapat jatuh kembali ke Custom Tab.
