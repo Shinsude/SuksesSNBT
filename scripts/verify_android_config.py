@@ -26,6 +26,11 @@ if "com.google.androidbrowserhelper" in build or "androidbrowserhelper" in build
     errors.append("Android Browser Helper/TWA dependency must not be present")
 if "LauncherActivity" in manifest or "android.webkit.WebView" in manifest:
     errors.append("Manifest must not declare TWA or WebView launcher")
+if "android.permission.MANAGE_EXTERNAL_STORAGE" not in manifest:
+    errors.append("Manifest must declare MANAGE_EXTERNAL_STORAGE")
+main_source = source.read_text(encoding="utf-8")
+if "Environment.isExternalStorageManager()" not in main_source or "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" not in main_source:
+    errors.append("Native app must check all-files access and provide the Android settings flow")
 if not (APP / "src" / "main" / "res" / "mipmap-hdpi" / "ic_launcher.png").is_file():
     errors.append("Native launcher icon is missing")
 
