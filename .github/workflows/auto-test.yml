@@ -1,4 +1,5 @@
 name: Auto Test
+# Includes the RLS policy contract regression check.
 
 on:
   push:
@@ -28,6 +29,11 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, PWA assets, and metadata
         run: python scripts/verify_site.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate consolidated content RLS policies
+        run: node scripts/verify_rls_policy_consolidation.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)
