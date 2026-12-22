@@ -30,6 +30,8 @@ jobs:
         run: python scripts/verify_site.py
       - name: Validate practice page SEO semantics
         run: node scripts/verify_practice_seo.js
+      - name: Validate all sitemap SEO contracts
+        run: python scripts/verify_sitemap_seo.py
 
   e2e:
     name: Playwright E2E (mobile Chromium)
