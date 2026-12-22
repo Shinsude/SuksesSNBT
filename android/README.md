@@ -30,7 +30,7 @@ Google OAuth native belum diaktifkan: Supabase perlu mengizinkan callback URI ap
 - Simulasi mini lintas tujuh subtes.
 - Penyimpanan hasil ke tabel progres Supabase untuk akun yang masuk.
 
-Bank soal native pada baseline awal berisi satu soal per subtes. Ini belum setara dengan seluruh bank soal website atau tryout 28 soal/105 menit. Sinkronisasi progres memakai kebijakan RLS yang sudah ada; aplikasi tidak mengubah skema, RLS, Auth, atau database.
+Bank soal native memuat 105 soal orisinal yang disalin dari bank latihan repository (termasuk tingkat mudah, sedang, dan sulit). Mode latihan memilih 14 soal seimbang lintas tujuh subtes; mode tryout memilih 28 soal seimbang dengan timer 105 menit dan menyimpan hasil ke progres akun. Ini tetap perlu diuji terhadap seluruh variasi data dan hasil website sebelum dinyatakan setara penuh. Sinkronisasi progres memakai kebijakan RLS yang sudah ada; aplikasi tidak mengubah skema, RLS, Auth, atau database.
 
 ## Build dan pengujian
 Jalankan dari direktori android:

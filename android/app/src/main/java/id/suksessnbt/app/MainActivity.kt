@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private val Blue = Color(0xFF2563EB)
 private val Ink = Color(0xFF14213D)
@@ -255,13 +256,20 @@ private fun MaterialDetail(subtest: Subtest, materials: List<PublishedMaterial>)
 
 @Composable
 private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: () -> Unit) {
-    val questions = remember(isTryout) { QuestionBank.questions.shuffled() }
+    val questions = remember(isTryout) { QuestionBank.select(repository.loadQuestionBank(), if (isTryout) 4 else 2).shuffled() }
     var index by remember(isTryout) { mutableIntStateOf(0) }
     var answers by remember(isTryout) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var finished by remember(isTryout) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var remainingSeconds by remember(isTryout) { mutableIntStateOf(if (isTryout) 105 * 60 else 0) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(isTryout, finished) {
+        if (isTryout && !finished) {
+            while (remainingSeconds > 0) { delay(1000); if (remainingSeconds > 0) remainingSeconds-- }
+            finished = true
+        }
+    }
     val correct = questions.count { answers[it.id] == it.answer }
     val blank = questions.count { !answers.containsKey(it.id) }
     val wrong = questions.size - correct - blank
@@ -286,20 +294,21 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
                 scope.launch {
                     runCatching {
                         repository.saveProgress(ProgressEntry("", if (isTryout) "tryout" else "latihan",
-                            if (isTryout) "Simulasi Mini 7 Subtes" else "Latihan 7 Subtes",
+                            if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes",
                             score, correct, wrong, blank, questions.size, System.currentTimeMillis()))
                     }.onSuccess { message = "Hasil tersimpan ke akun."; onSaved() }
                         .onFailure { message = "Hasil belum tersinkron: " + (it.message ?: "kesalahan jaringan") }
                     saving = false
                 }
             }) { Text(if (saving) "Menyimpan…" else "Simpan hasil") }
-            OutlinedButton(onClick = { index = 0; answers = emptyMap(); finished = false; message = "" }) { Text("Ulangi") }
+            OutlinedButton(onClick = { index = 0; answers = emptyMap(); remainingSeconds = if (isTryout) 105 * 60 else 0; finished = false; message = "" }) { Text("Ulangi") }
         }
     } else {
         val question = questions[index]
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (isTryout) "SIMULASI MINI · 7 SOAL" else "LATIHAN SOAL · 7 SUBTES",
+            Text(if (isTryout) "SIMULASI SNBT · 28 SOAL" else "LATIHAN SOAL · 14 SOAL",
                 color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            if (isTryout) Text("Sisa waktu " + String.format("%02d:%02d", remainingSeconds / 60, remainingSeconds % 60), color = if (remainingSeconds < 300) Color(0xFFB91C1C) else Blue, fontWeight = FontWeight.Bold)
             Text("Soal " + (index + 1) + " dari " + questions.size, color = Muted)
             LinearProgressIndicator(progress = { (index + 1f) / questions.size }, modifier = Modifier.fillMaxWidth())
             Text(question.subtest + " · " + question.topic, color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)

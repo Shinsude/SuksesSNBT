@@ -30,6 +30,9 @@ data class ProgressEntry(
 )
 
 class SnbtRepository(context: Context) {
+    private val appContext = context.applicationContext
+
+    fun loadQuestionBank(): List<Question> = QuestionBank.load(appContext)
     private val preferences = EncryptedSharedPreferences.create(
         context,
         "snbt_native_session",

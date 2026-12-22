@@ -1,5 +1,9 @@
 package id.suksessnbt.app
 
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
 data class Subtest(val code: String, val name: String, val icon: String, val description: String, val topics: List<String>) {
     companion object {
         val all = listOf(
@@ -15,20 +19,38 @@ data class Subtest(val code: String, val name: String, val icon: String, val des
 }
 
 data class Question(
-    val id: String, val subtest: String, val topic: String, val question: String,
-    val options: List<String>, val answer: String, val explanation: String
+    val id: String, val subtest: String, val topic: String, val difficulty: String,
+    val question: String, val options: List<String>, val answer: String, val explanation: String
 )
 
 object QuestionBank {
-    val questions = listOf(
-        Question("pu-01", "Penalaran Umum", "Kesimpulan logis", "Semua peserta klub membaca buku. Sebagian pembaca buku mengikuti lomba. Pernyataan yang pasti benar adalah …", listOf("Semua anggota klub mengikuti lomba", "Sebagian peserta lomba anggota klub", "Semua anggota klub membaca buku", "Tidak ada anggota klub membaca buku"), "C", "Premis pertama menyatakan secara langsung bahwa semua peserta klub membaca buku."),
-        Question("ppu-01", "PPU", "Makna kata", "Dalam kalimat “Kebijakan itu mendapat respons positif”, makna kata respons adalah …", listOf("Tanggapan", "Peraturan", "Penolakan", "Keputusan"), "A", "Respons berarti reaksi atau tanggapan terhadap sesuatu."),
-        Question("pbm-01", "PBM", "Kalimat efektif", "Pilih kalimat yang paling efektif.", listOf("Para siswa-siswa mengikuti ujian.", "Para siswa mengikuti ujian.", "Para siswa semuanya mengikuti ujian bersama-sama.", "Semua para siswa mengikuti ujian."), "B", "Kalimat efektif menghindari penanda jamak yang berlebihan."),
-        Question("pk-01", "PK", "Persentase", "Nilai 25% dari 240 adalah …", listOf("40", "50", "60", "80"), "C", "25/100 × 240 = 60."),
-        Question("pm-01", "Penalaran Matematika", "Pemodelan", "Sebuah taksi mengenakan biaya awal Rp7.000 dan Rp3.000 per kilometer. Model biaya untuk x kilometer adalah …", listOf("7.000x + 3.000", "3.000x + 7.000", "10.000x", "7.000 + x"), "B", "Biaya total adalah biaya awal ditambah biaya berdasarkan jarak."),
-        Question("li-01", "Literasi Bahasa Indonesia", "Gagasan utama", "Perpustakaan digital memungkinkan siswa mengakses bacaan tanpa datang ke gedung perpustakaan. Gagasan utama teks adalah …", listOf("Harga gawai semakin mahal", "Akses bahan bacaan melalui perpustakaan digital lebih fleksibel", "Semua buku harus dicetak", "Jaringan internet tidak diperlukan"), "B", "Kalimat tersebut menekankan kemudahan akses bahan bacaan digital."),
-        Question("le-01", "Literasi Bahasa Inggris", "Main idea", "Urban trees provide shade, absorb carbon dioxide, and create habitats for birds. What is the main idea?", listOf("Trees are harmful to cities", "Urban trees provide important environmental benefits", "Birds cannot live in cities", "Cities should remove old trees"), "B", "The sentences list several benefits of urban trees.")
-    )
+    fun load(context: Context): List<Question> {
+        val raw = context.assets.open("snbt_questions.json").bufferedReader().use { it.readText() }
+        val array = JSONArray(raw)
+        return (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            val options = item.getJSONArray("options")
+            val explanation = item.optJSONObject("explanation") ?: JSONObject()
+            Question(
+                id = item.optString("id"),
+                subtest = item.optString("subtest"),
+                topic = item.optString("topic"),
+                difficulty = item.optString("difficulty"),
+                question = item.optString("question"),
+                options = (0 until options.length()).map { options.getString(it) },
+                answer = item.optString("answer"),
+                explanation = explanation.optString("correct").ifBlank { explanation.optString("summary") }
+            )
+        }
+    }
+
+    fun select(all: List<Question>, perSubtest: Int): List<Question> {
+        val balanced = Subtest.all.flatMap { subtest ->
+            all.filter { it.subtest.equals(subtest.code, ignoreCase = true) || it.subtest.equals(subtest.name, ignoreCase = true) }
+                .shuffled().take(perSubtest)
+        }
+        return balanced
+    }
 }
 
 object QuizScoring {
