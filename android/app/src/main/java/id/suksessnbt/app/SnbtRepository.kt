@@ -85,7 +85,7 @@ class SnbtRepository(context: Context) {
                     val error = JSONObject(text)
                     error.optString("msg").ifBlank { error.optString("message").ifBlank { error.optString("error_description") } }
                 }.getOrNull()
-                throw IOException(message?.takeIf { it.isNotBlank() } ?: "Layanan mengembalikan HTTP \${response.code}.")
+                throw IOException(message?.takeIf { it.isNotBlank() } ?: "Layanan mengembalikan HTTP " + response.code + ".")
             }
             text
         }
