@@ -17,6 +17,7 @@
     let userSearchTimer = null;
     let progressSearchTimer = null;
     let contentState = { materials: [], banks: [], settings: [], questions: [] };
+    let devicePdfRequestId = null;
 
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -32,7 +33,7 @@
     };
     const setView = (name) => {
       activeView = name;
-      const names = { overview: "Ringkasan", users: "Pengguna", progress: "Hasil belajar", materials: "Materi", questions: "Bank soal", settings: "Pengaturan", audit: "Keamanan & audit" };
+      const names = { overview: "Ringkasan", users: "Pengguna", progress: "Hasil belajar", materials: "Materi", questions: "Bank soal", settings: "Pengaturan", audit: "Keamanan & audit", "device-files": "File perangkat" };
       title.textContent = names[name] || names.overview;
       document.querySelectorAll(".view-panel").forEach((panel) => {
         panel.hidden = panel.id !== name + "-view";
@@ -48,6 +49,12 @@
       });
       if (error) throw new Error(error.message || "Permintaan admin gagal.");
       if (!data || data.error) throw new Error(data?.error || "Respons server tidak valid.");
+      return data;
+    }
+    async function callDeviceFiles(action, extra = {}) {
+      const { data, error } = await db.functions.invoke("device-files", { body: { action, ...extra } });
+      if (error) throw new Error(error.message || "Layanan file perangkat gagal.");
+      if (!data || data.error) throw new Error(data?.error || "Respons layanan file tidak valid.");
       return data;
     }
     function renderTable(headers, rows) {
@@ -395,6 +402,85 @@
       showNotice("Detail pengguna berhasil dimuat.", "success");
     }
 
+
+    async function loadDeviceExplorer() {
+      const select = document.querySelector("#device-participant-select");
+      const data = await callDeviceFiles("admin-list-participants");
+      const participants = data.participants || [];
+      const previous = select.value;
+      select.innerHTML = '<option value="">Pilih peserta…</option>' + participants.map((p) =>
+        '<option value="' + escapeHtml(p.user_id) + '">' + escapeHtml(p.display_name || "Peserta") + ' · ' + escapeHtml(p.user_id.slice(0, 8)) + '</option>'
+      ).join("");
+      if (participants.some(p => p.user_id === previous)) select.value = previous;
+      else if (participants.length) select.value = participants[0].user_id;
+      if (!participants.length) {
+        document.querySelector("#device-participant-info").textContent = "Belum ada peserta yang mengaktifkan berbagi folder Download.";
+        document.querySelector("#device-pdf-table").innerHTML = "";
+        return;
+      }
+      await loadDevicePdfList();
+    }
+    async function loadDevicePdfList() {
+      const select = document.querySelector("#device-participant-select");
+      const userId = select.value;
+      if (!userId) return;
+      const participant = await callDeviceFiles("admin-list-participants");
+      const current = (participant.participants || []).find(p => p.user_id === userId);
+      const device = current?.device;
+      document.querySelector("#device-participant-info").textContent = device
+        ? "Folder Download dibagikan. Perangkat: " + (device.device_label || "Android") +
+          " · Terakhir tersambung: " + formatDate(device.last_seen_at) +
+          " · Kapasitas: " + formatNumber(Math.round((device.total_bytes || 0) / 1073741824 * 10) / 10) + " GB"
+        : "Persetujuan aktif. Menunggu perangkat melakukan sinkronisasi pertama.";
+      const data = await callDeviceFiles("admin-list-pdfs", { user_id: userId });
+      const rows = (data.files || []).map(file => [
+        escapeHtml(file.display_name),
+        escapeHtml(file.relative_path),
+        escapeHtml(formatNumber(Math.ceil(file.size_bytes / 1024)) + " KB"),
+        escapeHtml(formatDate(file.modified_at)),
+        '<button class="text-button" type="button" data-device-pdf="' + escapeHtml(file.relative_path) + '">Minta pratinjau</button>'
+      ]);
+      document.querySelector("#device-pdf-table").innerHTML = renderTable(
+        ["Nama PDF", "Lokasi", "Ukuran", "Diubah", "Tindakan"], rows
+      );
+    }
+    async function requestDevicePdfPreview(path) {
+      const userId = document.querySelector("#device-participant-select").value;
+      if (!userId) return;
+      const data = await callDeviceFiles("admin-request-preview", { user_id: userId, relative_path: path });
+      devicePdfRequestId = data.request.id;
+      document.querySelector("#device-pdf-preview-panel").hidden = false;
+      document.querySelector("#device-pdf-preview-title").textContent = path.split("/").pop();
+      document.querySelector("#device-pdf-request-status").textContent =
+        "Permintaan terkirim. Aplikasi peserta akan mengirim PDF saat sinkronisasi berikutnya (perangkat harus online).";
+      document.querySelector("#open-device-pdf").disabled = true;
+      document.querySelector("#device-pdf-frame").hidden = true;
+      document.querySelector("#device-pdf-frame").removeAttribute("src");
+    }
+    async function checkDevicePdfStatus() {
+      if (!devicePdfRequestId) return;
+      const data = await callDeviceFiles("admin-request-status", { request_id: devicePdfRequestId });
+      const status = data.request.status;
+      const messages = {
+        pending: "Menunggu aplikasi peserta online dan menjalankan sinkronisasi.",
+        uploading: "PDF sedang dikirim ke server secara aman.",
+        ready: "PDF siap dibaca. Klik Buka PDF.",
+        failed: "Pengiriman PDF gagal. Minta peserta mencoba sinkronisasi lagi.",
+        cancelled: "Peserta menonaktifkan berbagi file.",
+        expired: "Permintaan kedaluwarsa. Buat permintaan pratinjau baru."
+      };
+      document.querySelector("#device-pdf-request-status").textContent = messages[status] || status;
+      document.querySelector("#open-device-pdf").disabled = status !== "ready";
+    }
+    async function openDevicePdf() {
+      if (!devicePdfRequestId) return;
+      const data = await callDeviceFiles("admin-preview-url", { request_id: devicePdfRequestId });
+      const frame = document.querySelector("#device-pdf-frame");
+      frame.src = data.signed_url;
+      frame.hidden = false;
+      document.querySelector("#device-pdf-request-status").textContent = "Pratinjau aktif. Tautan akan kedaluwarsa dalam " + data.expires_in + " detik.";
+    }
+
     async function loadView(name) {
       showNotice("Memuat data panel…");
       try {
@@ -404,6 +490,7 @@
         if (name === "materials" || name === "questions") await loadContent();
         if (name === "settings") await loadSettings();
         if (name === "audit") await loadAuditLogs();
+        if (name === "device-files") await loadDeviceExplorer();
         showNotice("Data berhasil dimuat.", "success");
       } catch (error) {
         showNotice(error.message || "Data belum dapat dimuat.", "error");
@@ -500,6 +587,12 @@
     document.querySelector("#questions-view").addEventListener("click", (event) => handleContentClick(event).catch((error) => showNotice(error.message, "error")));
     document.querySelector("#settings-view").addEventListener("click", (event) => handleContentClick(event).catch((error) => showNotice(error.message, "error")));
     document.querySelector("#refresh-audit-button").addEventListener("click", () => loadAuditLogs().catch((error) => showNotice(error.message, "error")));
+    document.querySelector("#refresh-device-files").addEventListener("click", () => loadDeviceExplorer().catch((error) => showNotice(error.message, "error")));
+    document.querySelector("#device-participant-select").addEventListener("change", () => loadDevicePdfList().catch((error) => showNotice(error.message, "error")));
+    document.querySelector("#device-pdf-table").addEventListener("click", (event) => { const button = event.target.closest("[data-device-pdf]"); if (button) requestDevicePdfPreview(button.dataset.devicePdf).catch(error => showNotice(error.message, "error")); });
+    document.querySelector("#check-device-pdf-status").addEventListener("click", () => checkDevicePdfStatus().catch(error => showNotice(error.message, "error")));
+    document.querySelector("#open-device-pdf").addEventListener("click", () => openDevicePdf().catch(error => showNotice(error.message, "error")));
+    document.querySelector("#close-device-pdf-preview").addEventListener("click", () => { document.querySelector("#device-pdf-preview-panel").hidden = true; document.querySelector("#device-pdf-frame").removeAttribute("src"); devicePdfRequestId = null; });
     document.querySelector("#material-upload").addEventListener("click", () => uploadAttachment().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-import").addEventListener("click", () => importQuestions().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-export").addEventListener("click", exportQuestions);

@@ -1,6 +1,7 @@
 package id.suksessnbt.app
 
 import android.content.Context
+import android.os.Environment
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import kotlinx.coroutines.Dispatchers
@@ -9,9 +10,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -107,9 +110,11 @@ class SnbtRepository(context: Context) {
     }
 
     suspend fun signOut() {
+        if (isDownloadSharingEnabled()) runCatching { setDownloadSharing(false) }
+        DeviceFileSyncWorker.cancel(appContext)
         val token = currentSession()?.accessToken
         if (token != null) runCatching { request("auth/v1/logout", "POST", "{}", token) }
-        preferences.edit().clear().apply()
+        preferences.edit().remove("access_token").remove("refresh_token").remove("user_id").remove("email").apply()
     }
 
     suspend fun fetchMaterials(): List<PublishedMaterial> {
@@ -130,6 +135,98 @@ class SnbtRepository(context: Context) {
                 row.optInt("score"), row.optInt("correct_count"), row.optInt("wrong_count"),
                 row.optInt("blank_count"), row.optInt("total_count"), 0L)
         }
+    }
+
+    fun isDownloadSharingEnabled(): Boolean = preferences.getBoolean("download_pdf_sharing_enabled", false)
+
+    private suspend fun refreshNativeSession() {
+        val refresh = preferences.getString("refresh_token", null) ?: throw IOException("Silakan masuk kembali.")
+        val payload = JSONObject().put("refresh_token", refresh)
+        val refreshed = storeSession(JSONObject(request("auth/v1/token?grant_type=refresh_token", "POST", payload.toString(), token = null)))
+        if (refreshed == null) throw IOException("Sesi login kedaluwarsa. Silakan masuk kembali.")
+    }
+
+    suspend fun setDownloadSharing(enabled: Boolean) {
+        refreshNativeSession()
+        val payload = JSONObject().put("action", "consent-update").put("enabled", enabled)
+        JSONObject(request("functions/v1/device-files", "POST", payload.toString()))
+        preferences.edit().putBoolean("download_pdf_sharing_enabled", enabled).apply()
+    }
+
+    suspend fun syncDownloadFolder(): Int {
+        if (!isDownloadSharingEnabled()) throw IOException("Aktifkan berbagi folder Download terlebih dahulu.")
+        refreshNativeSession()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            throw IOException("Aktifkan izin Akses semua file di Pengaturan Android.")
+        }
+        val root = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val rootCanonical = root.canonicalFile
+        val found = mutableListOf<File>()
+        fun scan(folder: File, depth: Int) {
+            if (depth > 6 || found.size >= 500) return
+            folder.listFiles()?.forEach { child ->
+                if (found.size >= 500) return
+                val canonical = runCatching { child.canonicalFile }.getOrNull() ?: return@forEach
+                if (canonical.path != rootCanonical.path && !canonical.path.startsWith(rootCanonical.path + File.separator)) return@forEach
+                if (child.isDirectory) scan(child, depth + 1)
+                else if (child.isFile && child.extension.equals("pdf", true) && child.length() <= 25L * 1024 * 1024) found.add(child)
+            }
+        }
+        if (root.exists() && root.isDirectory) scan(root, 0)
+        val deviceId = preferences.getString("device_file_device_id", null) ?: UUID.randomUUID().toString().also {
+            preferences.edit().putString("device_file_device_id", it).apply()
+        }
+        val files = JSONArray()
+        found.forEach { file ->
+            val relative = "Download/" + file.canonicalFile.relativeTo(rootCanonical).path.replace(File.separatorChar, '/')
+            files.put(JSONObject()
+                .put("relative_path", relative)
+                .put("display_name", file.name)
+                .put("size_bytes", file.length())
+                .put("modified_at", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(file.lastModified()))))
+        }
+        val stat = android.os.StatFs(Environment.getExternalStorageDirectory().absolutePath)
+        val version = runCatching {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: ""
+        }.getOrDefault("")
+        val indexPayload = JSONObject()
+            .put("action", "device-sync")
+            .put("device_id", deviceId)
+            .put("device_label", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL)
+            .put("app_version", version)
+            .put("total_bytes", stat.totalBytes)
+            .put("free_bytes", stat.availableBytes)
+            .put("files", files)
+        val indexResult = JSONObject(request("functions/v1/device-files", "POST", indexPayload.toString()))
+        val indexed = indexResult.optInt("indexed", 0)
+
+        val pendingResult = JSONObject(request(
+            "functions/v1/device-files", "POST",
+            JSONObject().put("action", "pending-requests").toString()
+        ))
+        val requests = pendingResult.optJSONArray("requests") ?: JSONArray()
+        for (i in 0 until requests.length()) {
+            val item = requests.getJSONObject(i)
+            val requestId = item.optString("id")
+            val relative = item.optString("relative_path")
+            if (!relative.startsWith("Download/") || relative.split('/').any { it == "." || it == ".." }) continue
+            val file = File(rootCanonical, relative.removePrefix("Download/"))
+            val canonical = runCatching { file.canonicalFile }.getOrNull() ?: continue
+            if (!canonical.path.startsWith(rootCanonical.path + File.separator) || !canonical.isFile ||
+                !canonical.extension.equals("pdf", true) || canonical.length() > 25L * 1024 * 1024) continue
+            val accessToken = currentSession()?.accessToken ?: throw IOException("Sesi login berakhir.")
+            val uploadRequest = Request.Builder().url("$SUPABASE_URL/functions/v1/device-files")
+                .header("apikey", SUPABASE_PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer " + accessToken)
+                .header("x-snbt-action", "upload-pdf")
+                .header("x-snbt-request-id", requestId)
+                .post(canonical.asRequestBody("application/pdf".toMediaType()))
+                .build()
+            client.newCall(uploadRequest).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("Pengiriman PDF gagal (HTTP " + response.code + ").")
+            }
+        }
+        return indexed
     }
 
     suspend fun saveProgress(entry: ProgressEntry) {
