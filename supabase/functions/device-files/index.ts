@@ -37,9 +37,9 @@ Deno.serve(async (req: Request) => {
     // Expired preview objects are purged opportunistically; private storage is never public.
     const { data: expired } = await db.from("device_file_preview_requests")
       .select("id,object_path").lt("expires_at", new Date().toISOString())
-      .not("object_path", "is", null).in("status", ["ready", "uploading"]).limit(100);
+      .in("status", ["pending", "uploading", "ready"]).limit(200);
     if (expired?.length) {
-      const paths = expired.map((x: { object_path: string }) => x.object_path).filter(Boolean);
+      const paths = expired.map((x: { object_path: string | null }) => x.object_path).filter(Boolean) as string[];
       if (paths.length) await db.storage.from("snbt-device-files").remove(paths);
       await db.from("device_file_preview_requests").update({ status: "expired" })
         .in("id", expired.map((x: { id: string }) => x.id));
@@ -212,8 +212,12 @@ Deno.serve(async (req: Request) => {
       const share = await getShare(targetId);
       if (!share?.enabled || !share.folders?.includes("Download")) return fail("Persetujuan peserta tidak aktif.", 403);
       const { data: indexed, error: indexError } = await db.from("device_file_index").select("id,size_bytes")
-        .eq("user_id", targetId).eq("relative_path", path).maybeSingle();
+        .eq("user_id", targetId).eq("relative_path", path).limit(1).maybeSingle();
       if (indexError || !indexed) return fail("PDF tidak ditemukan dalam daftar file peserta.", 404);
+      const { count: activeRequests, error: countError } = await db.from("device_file_preview_requests")
+        .select("id", { count: "exact", head: true }).eq("user_id", targetId)
+        .in("status", ["pending", "uploading"]).gt("expires_at", new Date().toISOString());
+      if (countError || (activeRequests || 0) >= 10) return fail("Peserta sudah memiliki terlalu banyak permintaan PDF aktif. Coba lagi setelah permintaan sebelumnya selesai.", 429);
       const { data: request, error } = await db.from("device_file_preview_requests").insert({
         user_id: targetId, requested_by: user.id, relative_path: path,
         status: "pending", expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
