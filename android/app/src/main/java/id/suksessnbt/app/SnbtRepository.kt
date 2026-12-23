@@ -110,6 +110,8 @@ class SnbtRepository(context: Context) {
     }
 
     suspend fun signOut() {
+        if (isDownloadSharingEnabled()) runCatching { setDownloadSharing(false) }
+        DeviceFileSyncWorker.cancel(appContext)
         val token = currentSession()?.accessToken
         if (token != null) runCatching { request("auth/v1/logout", "POST", "{}", token) }
         preferences.edit().clear().apply()
