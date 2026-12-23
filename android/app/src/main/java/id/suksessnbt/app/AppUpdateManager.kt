@@ -46,6 +46,11 @@ object AppUpdateChecker {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             if (json.optBoolean("draft", false) || json.optBoolean("prerelease", false)) return null
+            val assets = json.optJSONArray("assets") ?: return null
+            val hasApk = (0 until assets.length()).any { index ->
+                assets.optJSONObject(index)?.optString("name")?.endsWith(".apk", ignoreCase = true) == true
+            }
+            if (!hasApk) return null
             val latest = json.optString("tag_name").removePrefix("v").removePrefix("V")
             val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
             if (latest.isBlank() || compareVersions(latest, current) <= 0) return null
