@@ -480,7 +480,8 @@
       frame.hidden = false;
       document.querySelector("#device-pdf-request-status").textContent = "Pratinjau aktif. Tautan akan kedaluwarsa dalam " + data.expires_in + " detik.";
     }
-\n    async function loadView(name) {
+
+    async function loadView(name) {
       showNotice("Memuat data panel…");
       try {
         if (name === "overview") await loadOverview();
