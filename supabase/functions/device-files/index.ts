@@ -187,6 +187,8 @@ Deno.serve(async (req: Request) => {
       if (profiles.error || devices.error) return fail("Informasi peserta gagal dimuat.", 500);
       const names = new Map((profiles.data || []).map(x => [x.id, x.display_name]));
       const deviceMap = new Map((devices.data || []).map(x => [x.user_id, x]));
+      try { await audit("device_file_participants_listed", "all", { count: (shares || []).length }); }
+      catch { return fail("Daftar peserta tidak dapat ditampilkan karena audit gagal disimpan.", 500); }
       return json({ participants: (shares || []).map(x => ({
         user_id: x.user_id, display_name: names.get(x.user_id) || "Peserta",
         folders: x.folders, consent_at: x.consent_at,
@@ -202,6 +204,8 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await db.from("device_file_index").select("id,relative_path,display_name,size_bytes,modified_at,indexed_at")
         .eq("user_id", targetId).order("relative_path", { ascending: true }).limit(500);
       if (error) return fail("Daftar PDF gagal dimuat.", 500);
+      try { await audit("device_file_pdf_listed", targetId, { count: (data || []).length }); }
+      catch { return fail("Daftar PDF tidak dapat ditampilkan karena audit gagal disimpan.", 500); }
       return json({ files: data || [] });
     }
 
