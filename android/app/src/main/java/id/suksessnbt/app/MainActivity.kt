@@ -91,6 +91,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
     }
 
     LaunchedEffect(session, refreshKey) {
+        if (session != null && repository.isDownloadSharingEnabled()) DeviceFileSyncWorker.schedule(context)
         runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
         if (session != null) runCatching { repository.fetchProgress() }.onSuccess { progress = it }
     }
