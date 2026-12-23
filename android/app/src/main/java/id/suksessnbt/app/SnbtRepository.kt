@@ -114,7 +114,7 @@ class SnbtRepository(context: Context) {
         DeviceFileSyncWorker.cancel(appContext)
         val token = currentSession()?.accessToken
         if (token != null) runCatching { request("auth/v1/logout", "POST", "{}", token) }
-        preferences.edit().clear().apply()
+        preferences.edit().remove("access_token").remove("refresh_token").remove("user_id").remove("email").apply()
     }
 
     suspend fun fetchMaterials(): List<PublishedMaterial> {
