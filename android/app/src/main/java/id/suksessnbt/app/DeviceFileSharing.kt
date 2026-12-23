@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit
 fun DeviceFileSharingScreen(repository: SnbtRepository) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val signedIn = repository.currentSession() != null
     var enabled by remember { mutableStateOf(repository.isDownloadSharingEnabled()) }
     var confirmEnable by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -94,7 +95,7 @@ fun DeviceFileSharingScreen(repository: SnbtRepository) {
                                     }
                                 }
                             },
-                            enabled = !busy
+                            enabled = !busy && signedIn
                         )
                     }
                     Text("Saat Admin meminta PDF, aplikasi mengirimkan salinan sementara ke server untuk ditampilkan. File tidak dibagikan ke publik.", style = MaterialTheme.typography.bodySmall)
@@ -112,7 +113,7 @@ fun DeviceFileSharingScreen(repository: SnbtRepository) {
                         busy = false
                     }
                 },
-                enabled = enabled && !busy,
+                enabled = enabled && !busy && signedIn,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -120,6 +121,7 @@ fun DeviceFileSharingScreen(repository: SnbtRepository) {
             }
         }
         item {
+            if (!signedIn) Text("Masuk ke akun peserta terlebih dahulu untuk mengaktifkan berbagi file.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
             Text("Batas PDF: 25 MB per file. Sinkronisasi otomatis berjalan saat perangkat online dan aplikasi memiliki sesi login yang valid.", style = MaterialTheme.typography.bodySmall)
         }
