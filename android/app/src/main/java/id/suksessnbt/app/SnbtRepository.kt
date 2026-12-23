@@ -214,22 +214,17 @@ class SnbtRepository(context: Context) {
             val canonical = runCatching { file.canonicalFile }.getOrNull() ?: continue
             if (!canonical.path.startsWith(rootCanonical.path + File.separator) || !canonical.isFile ||
                 !canonical.extension.equals("pdf", true) || canonical.length() > 25L * 1024 * 1024) continue
-            val upload = JSONObject(request(
-                "functions/v1/device-files", "POST",
-                JSONObject().put("action", "create-upload-url").put("request_id", requestId).toString()
-            ))
-            val signedUrl = upload.optString("signed_url")
-            if (signedUrl.isBlank()) continue
-            val uploadRequest = Request.Builder().url(signedUrl)
-                .put(canonical.asRequestBody("application/pdf".toMediaType()))
-                .header("Content-Type", "application/pdf").build()
+            val accessToken = currentSession()?.accessToken ?: throw IOException("Sesi login berakhir.")
+            val uploadRequest = Request.Builder().url("$SUPABASE_URL/functions/v1/device-files")
+                .header("apikey", SUPABASE_PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer " + accessToken)
+                .header("x-snbt-action", "upload-pdf")
+                .header("x-snbt-request-id", requestId)
+                .post(canonical.asRequestBody("application/pdf".toMediaType()))
+                .build()
             client.newCall(uploadRequest).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("Pengiriman PDF gagal (HTTP " + response.code + ").")
             }
-            request(
-                "functions/v1/device-files", "POST",
-                JSONObject().put("action", "complete-upload").put("request_id", requestId).toString()
-            )
         }
         return indexed
     }
