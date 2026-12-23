@@ -68,7 +68,7 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q "package: name='id.suksessnbt.app.debug'" /tmp/apk-badging.txt
-          grep -q "versionName='1.1.0-debug'" /tmp/apk-badging.txt
+          grep -q "versionName='1.2.0-debug'" /tmp/apk-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
       - name: Upload native debug APK
