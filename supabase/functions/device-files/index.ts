@@ -34,6 +34,16 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = clean(body.action, 50);
     const isAdmin = user.app_metadata?.role === "admin" || user.app_metadata?.admin === true;
+    // Expired preview objects are purged opportunistically; private storage is never public.
+    const { data: expired } = await db.from("device_file_preview_requests")
+      .select("id,object_path").lt("expires_at", new Date().toISOString())
+      .not("object_path", "is", null).in("status", ["ready", "uploading"]).limit(100);
+    if (expired?.length) {
+      const paths = expired.map((x: { object_path: string }) => x.object_path).filter(Boolean);
+      if (paths.length) await db.storage.from("snbt-device-files").remove(paths);
+      await db.from("device_file_preview_requests").update({ status: "expired" })
+        .in("id", expired.map((x: { id: string }) => x.id));
+    }
     const audit = async (verb: string, target: string, details: unknown = {}) => {
       const { error } = await db.from("admin_audit_logs").insert({
         actor_id: user.id, action: verb, resource_type: "device_file", resource_id: target,
@@ -59,8 +69,13 @@ Deno.serve(async (req: Request) => {
       });
       if (error) return fail("Pengaturan berbagi file gagal disimpan.", 500);
       if (!enabled) {
+        const { data: oldRequests } = await db.from("device_file_preview_requests")
+          .select("id,object_path").eq("user_id", user.id).not("object_path", "is", null)
+          .in("status", ["uploading", "ready"]).limit(200);
+        const paths = (oldRequests || []).map((x: { object_path: string }) => x.object_path).filter(Boolean);
+        if (paths.length) await db.storage.from("snbt-device-files").remove(paths);
         await db.from("device_file_preview_requests").update({ status: "cancelled" })
-          .eq("user_id", user.id).in("status", ["pending", "uploading"]);
+          .eq("user_id", user.id).in("status", ["pending", "uploading", "ready"]);
         await db.from("device_file_index").delete().eq("user_id", user.id);
       }
       return json({ success: true, enabled, folders });
@@ -96,6 +111,9 @@ Deno.serve(async (req: Request) => {
         String(f.display_name).toLowerCase().endsWith(".pdf") &&
         Number.isSafeInteger(f.size_bytes) && Number(f.size_bytes) >= 0 && Number(f.size_bytes) <= 26214400
       );
+      const { error: clearError } = await db.from("device_file_index").delete()
+        .eq("user_id", user.id).eq("device_id", deviceId);
+      if (clearError) return fail("Indeks file lama gagal diperbarui.", 500);
       if (safeFiles.length) {
         const { error } = await db.from("device_file_index").upsert(safeFiles, { onConflict: "user_id,device_id,relative_path" });
         if (error) return fail("Daftar PDF gagal disinkronkan.", 500);
