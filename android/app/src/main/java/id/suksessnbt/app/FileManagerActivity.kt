@@ -103,12 +103,18 @@ private fun StorageBrowser(access: Boolean, requestAccess: () -> Unit, back: () 
                 item { Text(visible.size.toString() + " item", Modifier.padding(12.dp), style = MaterialTheme.typography.labelMedium) }
                 items(visible, key = { it.absolutePath }) { file ->
                     Row(Modifier.fillMaxWidth().clickable {
-                        if (file.isDirectory && inside(file)) folder = file.canonicalFile
-                        else if (file.extension.lowercase() in setOf("txt", "md", "json", "csv", "xml", "log")) {
+                        if (file.isDirectory && inside(file)) {
+                            folder = file.canonicalFile
+                        } else if (file.isFile && inside(file) &&
+                            file.extension.lowercase() in setOf("txt", "md", "json", "csv", "xml", "log")
+                        ) {
                             previewName = file.name
-                            preview = runCatching { file.inputStream().bufferedReader().use { it.readText().take(100000) } }
-                                .getOrElse { "Gagal membaca file: " + it.message }
-                        } else Toast.makeText(context, file.absolutePath, Toast.LENGTH_LONG).show()
+                            preview = runCatching {
+                                file.inputStream().bufferedReader().use { it.readText().take(100000) }
+                            }.getOrElse { "Gagal membaca file: " + it.message }
+                        } else {
+                            Toast.makeText(context, "Akses file di luar penyimpanan utama dibatasi.", Toast.LENGTH_LONG).show()
+                        }
                     }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (file.isDirectory) "📁" else "📄")
                         Spacer(Modifier.width(10.dp))
