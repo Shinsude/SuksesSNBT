@@ -108,6 +108,9 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                             Text("Learning Center", color = Muted, fontSize = 11.sp)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { context.startActivity(Intent(context, FileManagerActivity::class.java)) }) {
+                                Text("File Manager", color = Blue, fontSize = 11.sp)
+                            }
                             TextButton(onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !hasAllFilesAccess) {
                                     val appSettings = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
