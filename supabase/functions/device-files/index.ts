@@ -147,8 +147,14 @@ Deno.serve(async (req: Request) => {
       const { data: indexed, error: indexError } = await db.from("device_file_index").select("size_bytes")
         .eq("user_id", user.id).eq("relative_path", request.relative_path).limit(1).maybeSingle();
       if (indexError || !indexed || Number(indexed.size_bytes) > 26214400) return fail("File tidak tersedia atau melewati batas 25 MB.", 404);
+      const declaredLength = Number(req.headers.get("content-length") || 0);
+      const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (contentType !== "application/pdf" || !Number.isSafeInteger(declaredLength) ||
+          declaredLength < 5 || declaredLength > 26214400) return fail("Tipe atau ukuran PDF tidak diizinkan.", 413);
       const bytes = new Uint8Array(await req.arrayBuffer());
-      if (bytes.byteLength !== Number(indexed.size_bytes) || bytes.byteLength > 26214400) return fail("Ukuran PDF berubah atau melewati batas yang diizinkan.", 413);
+      if (bytes.byteLength !== declaredLength || bytes.byteLength !== Number(indexed.size_bytes)) {
+        return fail("Ukuran PDF berubah atau melewati batas yang diizinkan.", 413);
+      }
       const signature = new TextDecoder().decode(bytes.slice(0, 5));
       if (signature !== "%PDF-") return fail("Berkas bukan PDF yang valid.", 415);
       const objectPath = user.id + "/" + requestId + ".pdf";
