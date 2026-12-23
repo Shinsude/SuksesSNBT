@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val label: String, val symbol: String) {
     HOME("Beranda", "⌂"), MATERIAL("Materi", "▤"), PRACTICE("Latihan", "✎"),
-    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥")
+    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥"), FILES("Berbagi file", "⇧")
 }
 
 @Composable
@@ -159,6 +159,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                         selectedTab == Tab.MATERIAL -> MaterialScreen(materials) { selectedMaterial = it }
                         selectedTab == Tab.PRACTICE -> QuizScreen(repository, false) { refreshKey++ }
                         selectedTab == Tab.TRYOUT -> QuizScreen(repository, true) { refreshKey++ }
+                        selectedTab == Tab.FILES -> DeviceFileSharingScreen(repository)
                         else -> ProgressScreen(progress) {
                             scope.launch { runCatching { repository.fetchProgress() }.onSuccess { progress = it } }
                         }
