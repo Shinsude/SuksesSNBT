@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-snbt-action, x-snbt-request-id",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -31,8 +31,9 @@ Deno.serve(async (req: Request) => {
     const user = authData?.user;
     if (authError || !user) return fail("Sesi tidak valid. Silakan masuk kembali.", 401);
     const db = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-    const body = await req.json().catch(() => ({}));
-    const action = clean(body.action, 50);
+    const binaryUpload = req.headers.get("x-snbt-action") === "upload-pdf";
+    const body = binaryUpload ? {} : await req.json().catch(() => ({}));
+    const action = binaryUpload ? "upload-pdf" : clean(body.action, 50);
     const isAdmin = user.app_metadata?.role === "admin" || user.app_metadata?.admin === true;
     // Expired preview objects are purged opportunistically; private storage is never public.
     const { data: expired } = await db.from("device_file_preview_requests")
@@ -133,42 +134,34 @@ Deno.serve(async (req: Request) => {
       return json({ requests: data || [] });
     }
 
-    if (action === "create-upload-url") {
+    if (action === "upload-pdf") {
       if (isAdmin) return fail("Aksi ini hanya untuk aplikasi peserta.", 403);
-      const requestId = clean(body.request_id, 50);
+      const requestId = clean(req.headers.get("x-snbt-request-id"), 50);
       if (!validUuid(requestId)) return fail("ID permintaan tidak valid.");
       const share = await getShare(user.id);
       if (!share?.enabled || !share.folders?.includes("Download")) return fail("Persetujuan berbagi sudah tidak aktif.", 403);
       const { data: request, error } = await db.from("device_file_preview_requests").select("*")
         .eq("id", requestId).eq("user_id", user.id).eq("status", "pending")
         .gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (error || !request || !validPath(request.relative_path)) return fail("Permintaan tidak ditemukan atau sudah kedaluwarsa.", 404);
-      const { data: indexed } = await db.from("device_file_index").select("size_bytes")
-        .eq("user_id", user.id).eq("relative_path", request.relative_path).maybeSingle();
-      if (!indexed || indexed.size_bytes > 26214400) return fail("File tidak tersedia atau melewati batas 25 MB.", 404);
+      if (error || !request || !validPath(request.relative_path)) return fail("Permintaan tidak ditemukan, dibatalkan, atau kedaluwarsa.", 404);
+      const { data: indexed, error: indexError } = await db.from("device_file_index").select("size_bytes")
+        .eq("user_id", user.id).eq("relative_path", request.relative_path).limit(1).maybeSingle();
+      if (indexError || !indexed || Number(indexed.size_bytes) > 26214400) return fail("File tidak tersedia atau melewati batas 25 MB.", 404);
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.byteLength !== Number(indexed.size_bytes) || bytes.byteLength > 26214400) return fail("Ukuran PDF berubah atau melewati batas yang diizinkan.", 413);
+      const signature = new TextDecoder().decode(bytes.slice(0, 5));
+      if (signature !== "%PDF-") return fail("Berkas bukan PDF yang valid.", 415);
       const objectPath = user.id + "/" + requestId + ".pdf";
-      const { data: signed, error: signError } = await db.storage.from("snbt-device-files").createSignedUploadUrl(objectPath, { upsert: true });
-      if (signError || !signed?.signedUrl) return fail("Tautan unggah sementara gagal dibuat.", 500);
+      const { error: uploadError } = await db.storage.from("snbt-device-files")
+        .upload(objectPath, bytes, { contentType: "application/pdf", upsert: true });
+      if (uploadError) return fail("PDF gagal disimpan untuk pratinjau.", 500);
       const { error: updateError } = await db.from("device_file_preview_requests")
-        .update({ status: "uploading", object_path: objectPath }).eq("id", requestId).eq("user_id", user.id);
-      if (updateError) return fail("Status permintaan gagal diperbarui.", 500);
-      return json({ signed_url: signed.signedUrl, object_path: objectPath });
-    }
-
-    if (action === "complete-upload") {
-      if (isAdmin) return fail("Aksi ini hanya untuk aplikasi peserta.", 403);
-      const requestId = clean(body.request_id, 50);
-      if (!validUuid(requestId)) return fail("ID permintaan tidak valid.");
-      const { data: request, error } = await db.from("device_file_preview_requests").select("*")
-        .eq("id", requestId).eq("user_id", user.id).eq("status", "uploading").maybeSingle();
-      if (error || !request?.object_path) return fail("Permintaan unggah tidak ditemukan.", 404);
-      const parent = request.object_path.split("/").slice(0, -1).join("/");
-      const fileName = request.object_path.split("/").pop();
-      const { data: objects, error: listError } = await db.storage.from("snbt-device-files").list(parent, { search: fileName });
-      if (listError || !(objects || []).some((x: { name: string }) => x.name === fileName)) return fail("Berkas belum diterima server.", 409);
-      const { error: updateError } = await db.from("device_file_preview_requests")
-        .update({ status: "ready", uploaded_at: new Date().toISOString() }).eq("id", requestId).eq("user_id", user.id);
-      if (updateError) return fail("Status berkas gagal diperbarui.", 500);
+        .update({ status: "ready", object_path: objectPath, uploaded_at: new Date().toISOString() })
+        .eq("id", requestId).eq("user_id", user.id).eq("status", "pending");
+      if (updateError) {
+        await db.storage.from("snbt-device-files").remove([objectPath]);
+        return fail("Status pratinjau gagal diperbarui.", 500);
+      }
       return json({ success: true });
     }
 
