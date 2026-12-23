@@ -1,6 +1,7 @@
 package id.suksessnbt.app
 
 import android.content.Context
+import android.os.Environment
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import kotlinx.coroutines.Dispatchers
@@ -9,6 +10,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -178,7 +180,7 @@ class SnbtRepository(context: Context) {
                 .put("relative_path", relative)
                 .put("display_name", file.name)
                 .put("size_bytes", file.length())
-                .put("modified_at", java.time.Instant.ofEpochMilli(file.lastModified()).toString()))
+                .put("modified_at", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(file.lastModified()))))
         }
         val stat = android.os.StatFs(Environment.getExternalStorageDirectory().absolutePath)
         val version = runCatching {
