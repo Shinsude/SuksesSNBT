@@ -155,12 +155,13 @@ Deno.serve(async (req: Request) => {
       const { error: uploadError } = await db.storage.from("snbt-device-files")
         .upload(objectPath, bytes, { contentType: "application/pdf", upsert: true });
       if (uploadError) return fail("PDF gagal disimpan untuk pratinjau.", 500);
-      const { error: updateError } = await db.from("device_file_preview_requests")
+      const { data: completed, error: updateError } = await db.from("device_file_preview_requests")
         .update({ status: "ready", object_path: objectPath, uploaded_at: new Date().toISOString() })
-        .eq("id", requestId).eq("user_id", user.id).eq("status", "pending");
-      if (updateError) {
+        .eq("id", requestId).eq("user_id", user.id).eq("status", "pending")
+        .select("id").maybeSingle();
+      if (updateError || !completed) {
         await db.storage.from("snbt-device-files").remove([objectPath]);
-        return fail("Status pratinjau gagal diperbarui.", 500);
+        return fail("Permintaan dibatalkan atau persetujuan sudah dicabut.", 409);
       }
       return json({ success: true });
     }
@@ -238,6 +239,8 @@ Deno.serve(async (req: Request) => {
         .eq("id", requestId).eq("requested_by", user.id).eq("status", "ready")
         .gt("expires_at", new Date().toISOString()).maybeSingle();
       if (error || !request?.object_path) return fail("PDF belum siap atau tautan sudah kedaluwarsa.", 409);
+      const share = await getShare(request.user_id);
+      if (!share?.enabled || !share.folders?.includes("Download")) return fail("Peserta telah mencabut persetujuan berbagi.", 403);
       const { data: signed, error: signError } = await db.storage.from("snbt-device-files").createSignedUrl(request.object_path, 90, { download: false });
       if (signError || !signed?.signedUrl) return fail("Pratinjau PDF gagal disiapkan.", 500);
       try { await audit("pdf_preview_opened", request.user_id, { request_id: request.id, relative_path: request.relative_path }); }
