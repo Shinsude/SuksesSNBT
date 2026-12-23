@@ -1,9 +1,11 @@
 package id.suksessnbt.app
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.content.pm.PackageManager
 import android.os.Environment
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -29,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 
 private val Blue = Color(0xFF2563EB)
@@ -69,6 +73,22 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
     var materials by remember { mutableStateOf<List<PublishedMaterial>>(emptyList()) }
     var progress by remember { mutableStateOf<List<ProgressEntry>>(emptyList()) }
     var refreshKey by remember { mutableIntStateOf(0) }
+    var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) availableUpdate?.let { UpdateNotifier.show(context, it) }
+    }
+
+    LaunchedEffect(Unit) {
+        UpdateNotifier.schedule(context)
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        availableUpdate = withContext(Dispatchers.IO) { AppUpdateChecker.check(context) }
+    }
+
+    LaunchedEffect(availableUpdate) {
+        availableUpdate?.let { UpdateNotifier.show(context, it) }
+    }
 
     LaunchedEffect(session, refreshKey) {
         runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
@@ -108,6 +128,9 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                             Text("Learning Center", color = Muted, fontSize = 11.sp)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { context.startActivity(Intent(context, FileManagerActivity::class.java)) }) {
+                                Text("File Manager", color = Blue, fontSize = 11.sp)
+                            }
                             TextButton(onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !hasAllFilesAccess) {
                                     val appSettings = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
@@ -142,6 +165,28 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                     }
                 }
             }
+        }
+        availableUpdate?.let { update ->
+            AlertDialog(
+                onDismissRequest = { availableUpdate = null },
+                title = { Text("Pembaruan aplikasi tersedia") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("SNBT Learning Center versi ${update.version} sudah tersedia.")
+                        if (update.notes.isNotBlank()) Text(update.notes, maxLines = 8)
+                        Text("Unduh APK dari halaman rilis resmi GitHub. Pemasangan tetap memerlukan persetujuan Android.")
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
+                        availableUpdate = null
+                    }) { Text("Lihat pembaruan") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { availableUpdate = null }) { Text("Nanti") }
+                }
+            )
         }
     }
 }
