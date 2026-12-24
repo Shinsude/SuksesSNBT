@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 
 private data class RdPermissionGroup(
     val title: String,
@@ -47,12 +46,12 @@ private data class RdPermissionGroup(
 
 private val rdPermissionGroups = listOf(
     RdPermissionGroup("Notifikasi", "Izin notifikasi aplikasi.", listOf(Manifest.permission.POST_NOTIFICATIONS)),
-    RdPermissionGroup("Penyimpanan dan media", "Akses semua file serta izin media sesuai versi Android.", listOfNotNullCompat(
-        Manifest.permission.READ_EXTERNAL_STORAGE,
-        Manifest.permission.WRITE_EXTERNAL_STORAGE,
-        Manifest.permission.READ_MEDIA_IMAGES,
-        Manifest.permission.READ_MEDIA_VIDEO,
-        Manifest.permission.READ_MEDIA_AUDIO,
+    RdPermissionGroup("Penyimpanan dan media", "Akses media sesuai versi Android. Akses semua file tersedia pada bagian akses khusus.", listOfNotNullCompat(
+        if (Build.VERSION.SDK_INT <= 32) Manifest.permission.READ_EXTERNAL_STORAGE else null,
+        if (Build.VERSION.SDK_INT <= 28) Manifest.permission.WRITE_EXTERNAL_STORAGE else null,
+        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else null,
+        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else null,
+        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else null,
         if (Build.VERSION.SDK_INT >= 34) Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED else null
     )),
     RdPermissionGroup("Kamera dan mikrofon", "Izin penggunaan kamera dan perekaman audio.", listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)),
@@ -116,6 +115,7 @@ fun RdPermissionsScreen() {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("Pengelolaan izin R&D", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Pemeriksaan status: #$refresh")
             Text("Pilih kelompok izin untuk memunculkan dialog Android. Akses khusus dibuka melalui halaman pengaturan perangkat. Status diperbarui saat kembali ke aplikasi.",
                 color = Color(0xFF64748B), modifier = Modifier.padding(top = 6.dp))
         }
@@ -146,7 +146,7 @@ fun RdPermissionsScreen() {
                         color = if (backgroundGranted) Color(0xFF15803D) else Color(0xFFB45309))
                     OutlinedButton(onClick = {
                         if (Build.VERSION.SDK_INT >= 29 && !backgroundGranted) singleLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    }, enabled = Build.VERSION.SDK_INT >= 29 && !backgroundGranted) { Text("Minta izin lokasi latar belakang") }
+                    }, enabled = Build.VERSION.SDK_INT >= 29 && !backgroundGranted && (Build.VERSION.SDK_INT < 29 || granted(Manifest.permission.ACCESS_COARSE_LOCATION) || granted(Manifest.permission.ACCESS_FINE_LOCATION)) { Text("Minta izin lokasi latar belakang") }
                 }
             }
         }
