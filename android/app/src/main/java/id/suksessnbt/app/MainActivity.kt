@@ -115,7 +115,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
         } else {
             Scaffold(containerColor = Page, bottomBar = {
                 NavigationBar(containerColor = Color.White) {
-                    Tab.entries.filter { it != Tab.RDPERMISSIONS || BuildConfig.FLAVOR == "rd" }.forEach { tab ->
+                    Tab.entries.forEach { tab ->
                         NavigationBarItem(selectedTab == tab, onClick = { selectedTab = tab; selectedMaterial = null },
                             icon = { Text(tab.symbol, fontSize = 19.sp) }, label = { Text(tab.label, fontSize = 10.sp) })
                     }
