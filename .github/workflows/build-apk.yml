@@ -57,6 +57,9 @@ jobs:
           grep -q 'android.permission.READ_SMS' android/app/src/rd/AndroidManifest.xml
           grep -q 'android.permission.SYSTEM_ALERT_WINDOW' android/app/src/rd/AndroidManifest.xml
           grep -q 'android.permission.ACCESS_BACKGROUND_LOCATION' android/app/src/rd/AndroidManifest.xml
+          test -s android/app/src/rd/java/id/suksessnbt/app/RdPermissionsScreen.kt
+          grep -q 'RdPermissionsScreen()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'lifecycle-runtime-compose' android/app/build.gradle
           grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
