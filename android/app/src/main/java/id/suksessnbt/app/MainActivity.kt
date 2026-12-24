@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val label: String, val symbol: String) {
     HOME("Beranda", "⌂"), MATERIAL("Materi", "▤"), PRACTICE("Latihan", "✎"),
-    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥"), FILES("Berbagi file", "⇧"), RDPERMISSIONS("Izin R&D", "⚙")
+    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥"), FILES("Berbagi file", "⇧"), RDPERMISSIONS("Izin aplikasi", "⚙")
 }
 
 @Composable
