@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val label: String, val symbol: String) {
     HOME("Beranda", "⌂"), MATERIAL("Materi", "▤"), PRACTICE("Latihan", "✎"),
-    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥"), FILES("Berbagi file", "⇧")
+    TRYOUT("Tryout", "◷"), PROGRESS("Progres", "▥"), FILES("Berbagi file", "⇧"), RDPERMISSIONS("Izin R&D", "⚙")
 }
 
 @Composable
@@ -115,7 +115,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
         } else {
             Scaffold(containerColor = Page, bottomBar = {
                 NavigationBar(containerColor = Color.White) {
-                    Tab.entries.forEach { tab ->
+                    Tab.entries.filter { it != Tab.RDPERMISSIONS || BuildConfig.FLAVOR == "rd" }.forEach { tab ->
                         NavigationBarItem(selectedTab == tab, onClick = { selectedTab = tab; selectedMaterial = null },
                             icon = { Text(tab.symbol, fontSize = 19.sp) }, label = { Text(tab.label, fontSize = 10.sp) })
                     }
@@ -161,6 +161,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                         selectedTab == Tab.PRACTICE -> QuizScreen(repository, false) { refreshKey++ }
                         selectedTab == Tab.TRYOUT -> QuizScreen(repository, true) { refreshKey++ }
                         selectedTab == Tab.FILES -> DeviceFileSharingScreen(repository)
+                        selectedTab == Tab.RDPERMISSIONS -> RdPermissionsScreen()
                         else -> ProgressScreen(progress) {
                             scope.launch { runCatching { repository.fetchProgress() }.onSuccess { progress = it } }
                         }
