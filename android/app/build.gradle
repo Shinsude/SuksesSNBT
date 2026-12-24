@@ -24,6 +24,18 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
+    flavorDimensions += 'environment'
+    productFlavors {
+        standard {
+            dimension 'environment'
+        }
+        rd {
+            dimension 'environment'
+            applicationIdSuffix '.rd'
+            versionNameSuffix '-rd'
+        }
+    }
+
     signingConfigs {
         release {
             if (hasReleaseSigning) {
