@@ -18,6 +18,7 @@
     let progressSearchTimer = null;
     let contentState = { materials: [], banks: [], settings: [], questions: [] };
     let devicePdfRequestId = null;
+    let devicePdfPollTimer = null;
 
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -444,7 +445,14 @@
         ["Nama PDF", "Lokasi", "Ukuran", "Diubah", "Tindakan"], rows
       );
     }
+    function stopDevicePdfPolling() {
+      if (devicePdfPollTimer !== null) {
+        window.clearInterval(devicePdfPollTimer);
+        devicePdfPollTimer = null;
+      }
+    }
     async function requestDevicePdfPreview(path) {
+      stopDevicePdfPolling();
       const userId = document.querySelector("#device-participant-select").value;
       if (!userId) return;
       const data = await callDeviceFiles("admin-request-preview", { user_id: userId, relative_path: path });
@@ -456,6 +464,11 @@
       document.querySelector("#open-device-pdf").disabled = true;
       document.querySelector("#device-pdf-frame").hidden = true;
       document.querySelector("#device-pdf-frame").removeAttribute("src");
+      devicePdfPollTimer = window.setInterval(() => {
+        checkDevicePdfStatus().catch((error) => {
+          document.querySelector("#device-pdf-request-status").textContent = error.message;
+        });
+      }, 5000);
     }
     async function checkDevicePdfStatus() {
       if (!devicePdfRequestId) return;
@@ -471,6 +484,7 @@
       };
       document.querySelector("#device-pdf-request-status").textContent = messages[status] || status;
       document.querySelector("#open-device-pdf").disabled = status !== "ready";
+      if (["ready", "failed", "cancelled", "expired"].includes(status)) stopDevicePdfPolling();
     }
     async function openDevicePdf() {
       if (!devicePdfRequestId) return;
@@ -592,7 +606,7 @@
     document.querySelector("#device-pdf-table").addEventListener("click", (event) => { const button = event.target.closest("[data-device-pdf]"); if (button) requestDevicePdfPreview(button.dataset.devicePdf).catch(error => showNotice(error.message, "error")); });
     document.querySelector("#check-device-pdf-status").addEventListener("click", () => checkDevicePdfStatus().catch(error => showNotice(error.message, "error")));
     document.querySelector("#open-device-pdf").addEventListener("click", () => openDevicePdf().catch(error => showNotice(error.message, "error")));
-    document.querySelector("#close-device-pdf-preview").addEventListener("click", () => { document.querySelector("#device-pdf-preview-panel").hidden = true; document.querySelector("#device-pdf-frame").removeAttribute("src"); devicePdfRequestId = null; });
+    document.querySelector("#close-device-pdf-preview").addEventListener("click", () => { stopDevicePdfPolling(); document.querySelector("#device-pdf-preview-panel").hidden = true; document.querySelector("#device-pdf-frame").removeAttribute("src"); devicePdfRequestId = null; });
     document.querySelector("#material-upload").addEventListener("click", () => uploadAttachment().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-import").addEventListener("click", () => importQuestions().catch((error) => showNotice(error.message, "error")));
     document.querySelector("#bulk-export").addEventListener("click", exportQuestions);
