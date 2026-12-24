@@ -114,7 +114,7 @@ fun RdPermissionsScreen() {
 
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Pengelolaan izin R&D", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Pengelolaan izin aplikasi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Pemeriksaan status: #$refresh")
             Text("Pilih kelompok izin untuk memunculkan dialog Android. Akses khusus dibuka melalui halaman pengaturan perangkat. Status diperbarui saat kembali ke aplikasi.",
                 color = Color(0xFF64748B), modifier = Modifier.padding(top = 6.dp))
