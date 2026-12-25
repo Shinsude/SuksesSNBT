@@ -27,6 +27,7 @@ private const val SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zhQSwrhr7a0giRluqob
 
 data class NativeSession(val accessToken: String, val refreshToken: String, val userId: String, val email: String)
 data class PublishedMaterial(val id: String, val title: String, val description: String, val category: String, val content: String)
+data class AttemptResult(val score: Int, val correct: Int, val wrong: Int, val blank: Int, val total: Int)
 data class ProgressEntry(
     val clientId: String, val type: String, val label: String, val score: Int,
     val correct: Int, val wrong: Int, val blank: Int, val total: Int, val completedAt: Long
@@ -227,6 +228,52 @@ class SnbtRepository(context: Context) {
             }
         }
         return indexed
+    }
+
+    suspend fun fetchPublishedQuestions(): List<Question> {
+        val array = JSONArray(request("rest/v1/rpc/get_published_questions", "POST", "{}"))
+        return (0 until array.length()).map { index ->
+            val row = array.getJSONObject(index)
+            val options = row.optJSONArray("options") ?: JSONArray()
+            Question(
+                id = row.optString("id"),
+                subtest = row.optString("subject"),
+                topic = row.optString("bank_title").ifBlank { row.optString("difficulty") },
+                difficulty = row.optString("difficulty"),
+                question = row.optString("prompt"),
+                options = (0 until options.length()).map { options.getString(it) },
+                answer = "",
+                explanation = ""
+            )
+        }
+    }
+
+    suspend fun submitAttempt(
+        clientId: String,
+        activityType: String,
+        questions: List<Question>,
+        answers: Map<String, String>,
+        label: String
+    ): AttemptResult {
+        refreshNativeSession()
+        val questionIds = JSONArray()
+        questions.forEach { questionIds.put(question.id) }
+        val answerPayload = JSONObject()
+        answers.forEach { (questionId, answer) -> answerPayload.put(questionId, answer) }
+        val payload = JSONObject()
+            .put("p_client_id", clientId)
+            .put("p_activity_type", activityType)
+            .put("p_question_ids", questionIds)
+            .put("p_answers", answerPayload)
+            .put("p_label", label)
+        val result = JSONObject(request("rest/v1/rpc/submit_attempt", "POST", payload.toString()))
+        return AttemptResult(
+            score = result.optInt("score"),
+            correct = result.optInt("correct"),
+            wrong = result.optInt("wrong"),
+            blank = result.optInt("blank"),
+            total = result.optInt("total")
+        )
     }
 
     suspend fun saveProgress(entry: ProgressEntry) {
