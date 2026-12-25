@@ -245,7 +245,7 @@
       await renderReview();
     } catch (error) {
       state.finished = false;
-      document.querySelector("#saved-note").textContent =
+      questionCounter.textContent =
         "Hasil belum terkirim: " + (error.message || "kesalahan jaringan") + ". Tekan Selesaikan Tryout untuk mencoba lagi.";
       return;
     }
@@ -256,6 +256,8 @@
   }
 
   async function initialize() {
+    const startButton = document.querySelector("#start-tryout");
+    if (startButton) startButton.disabled = true;
     try {
       await loadSecureQuestions();
     } catch (error) {
@@ -268,6 +270,7 @@
         "</p>");
       return;
     }
+    if (startButton) startButton.disabled = false;
 
     document.querySelector("#start-tryout").addEventListener("click", () => {
       shuffleQuestions();
