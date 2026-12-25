@@ -27,6 +27,7 @@
   const previous = document.querySelector("#previous-question");
   const next = document.querySelector("#next-question");
   const finish = document.querySelector("#finish-tryout");
+  const startButton = document.querySelector("#start-tryout");
   const subtestNames = {
     PU: "Penalaran Umum",
     PPU: "Pengetahuan dan Pemahaman Umum",
@@ -238,76 +239,79 @@
     }
   }
 
-  async function finishTryout(reason) {
+  function finishTryout(reason) {
     if (state.finished) return;
     state.finished = true;
     clearInterval(state.timerId);
-    try {
-      await renderReview();
-    } catch (error) {
+    const complete = () => {
+      shell.hidden = true;
+      result.hidden = false;
+      result.querySelector("#result-title").textContent = reason === "Waktu habis" ? "Waktu tryout habis" : "Hasil tryoutmu";
+      result.focus({ preventScroll: true });
+    };
+    if (!state.secureMode) {
+      renderReview();
+      complete();
+      return;
+    }
+    renderReview().then(complete).catch((error) => {
       state.finished = false;
       questionCounter.textContent =
         "Hasil belum terkirim: " + (error.message || "kesalahan jaringan") + ". Tekan Selesaikan Tryout untuk mencoba lagi.";
-      return;
-    }
-    shell.hidden = true;
-    result.hidden = false;
-    result.querySelector("#result-title").textContent = reason === "Waktu habis" ? "Waktu tryout habis" : "Hasil tryoutmu";
-    result.focus({ preventScroll: true });
+    });
   }
 
+  startButton.addEventListener("click", () => {
+    shuffleQuestions();
+    state.current = 0;
+    state.answers = Array(questions.length).fill(null);
+    state.remaining = durationSeconds;
+    state.clientId = window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : "tryout-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    state.finished = false;
+    intro.hidden = true;
+    shell.hidden = false;
+    renderQuestion();
+    startTimer();
+  });
+
+  answerList.addEventListener("change", (event) => {
+    if (event.target.matches("input")) {
+      state.answers[state.current] = event.target.value;
+      renderNavigation();
+    }
+  });
+
+  navList.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-question-index]");
+    if (!button || state.finished) return;
+    state.current = Number(button.dataset.questionIndex);
+    renderQuestion();
+  });
+
+  previous.addEventListener("click", () => {
+    if (state.current > 0) { state.current -= 1; renderQuestion(); }
+  });
+  next.addEventListener("click", () => {
+    if (state.current < questions.length - 1) { state.current += 1; renderQuestion(); }
+  });
+  finish.addEventListener("click", () => finishTryout("Selesai"));
+  document.querySelector("#restart-tryout").addEventListener("click", () => window.location.reload());
+
   async function initialize() {
-    const startButton = document.querySelector("#start-tryout");
-    if (startButton) startButton.disabled = true;
+    startButton.disabled = true;
     try {
       await loadSecureQuestions();
+      startButton.disabled = false;
     } catch (error) {
-      const startButton = document.querySelector("#start-tryout");
-      if (startButton) startButton.disabled = true;
+      startButton.disabled = true;
       intro.insertAdjacentHTML("beforeend",
         '<p class="notice" role="alert">Bank soal aman tidak dapat dimuat: ' +
         String(error.message || "kesalahan jaringan").replace(/[&<>"']/g, (char) =>
           ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])) +
         "</p>");
-      return;
     }
-    if (startButton) startButton.disabled = false;
-
-    document.querySelector("#start-tryout").addEventListener("click", () => {
-      shuffleQuestions();
-      state.current = 0;
-      state.answers = Array(questions.length).fill(null);
-      state.remaining = durationSeconds;
-      state.clientId = crypto.randomUUID();
-      state.finished = false;
-      intro.hidden = true;
-      shell.hidden = false;
-      renderQuestion();
-      startTimer();
-    });
-
-    answerList.addEventListener("change", (event) => {
-      if (event.target.matches("input")) {
-        state.answers[state.current] = event.target.value;
-        renderNavigation();
-      }
-    });
-
-    navList.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-question-index]");
-      if (!button || state.finished) return;
-      state.current = Number(button.dataset.questionIndex);
-      renderQuestion();
-    });
-
-    previous.addEventListener("click", () => {
-      if (state.current > 0) { state.current -= 1; renderQuestion(); }
-    });
-    next.addEventListener("click", () => {
-      if (state.current < questions.length - 1) { state.current += 1; renderQuestion(); }
-    });
-    finish.addEventListener("click", () => finishTryout("Selesai"));
-    document.querySelector("#restart-tryout").addEventListener("click", () => window.location.reload());
   }
 
   initialize();
