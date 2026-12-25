@@ -46,8 +46,16 @@ object QuestionBank {
 
     fun select(all: List<Question>, perSubtest: Int): List<Question> {
         val balanced = Subtest.all.flatMap { subtest ->
-            all.filter { it.subtest.equals(subtest.code, ignoreCase = true) || it.subtest.equals(subtest.name, ignoreCase = true) }
-                .shuffled().take(perSubtest)
+            val legacyAliases = when (subtest.code) {
+                "PM" -> listOf("PenMat")
+                "LE" -> listOf("Literasi Inggris")
+                else -> emptyList()
+            }
+            all.filter {
+                it.subtest.equals(subtest.code, ignoreCase = true) ||
+                    it.subtest.equals(subtest.name, ignoreCase = true) ||
+                    legacyAliases.any { alias -> it.subtest.equals(alias, ignoreCase = true) }
+            }.shuffled().take(perSubtest)
         }
         return balanced
     }
