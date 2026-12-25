@@ -14,6 +14,8 @@ const questionBank = read("android/app/src/main/java/id/suksessnbt/app/QuestionB
 const webPractice = read("js/latihan.js");
 const webTryout = read("js/tryout.js");
 const progressSync = read("js/progress-sync.js");
+const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatabase.kt");
+const androidGradle = read("android/app/build.gradle");
 
 assert.match(scoring, /auth\.uid\(\)/);
 assert.match(scoring, /p_activity_type not in \('latihan', 'tryout'\)/);
