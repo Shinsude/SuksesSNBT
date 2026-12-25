@@ -241,7 +241,7 @@ class SnbtRepository(context: Context) {
                 topic = row.optString("bank_title").ifBlank { row.optString("difficulty") },
                 difficulty = row.optString("difficulty"),
                 question = row.optString("prompt"),
-                options = (0 until options.length()).map { options.getString(it) },
+                options = (0 until options.length()).map { options.getString(it).replace(Regex("^[A-E]\\.\\s*"), "") },
                 answer = "",
                 explanation = ""
             )
