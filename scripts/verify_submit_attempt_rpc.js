@@ -18,6 +18,7 @@ const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatab
 const androidGradle = read("android/app/build.gradle");
 
 assert.match(scoring, /auth\.uid\(\)/);
+assert.match(read("supabase/migrations/20261225054800_reject_anonymous_submit_attempt.sql"), /is_anonymous/);
 assert.match(scoring, /p_activity_type not in \('latihan', 'tryout'\)/);
 assert.match(scoring, /revoke all on function public\.submit_attempt[\s\S]*from public, anon/i);
 assert.match(scoring, /grant execute on function public\.submit_attempt[\s\S]*to authenticated, service_role/i);
