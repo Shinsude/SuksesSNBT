@@ -1,5 +1,5 @@
 (() => {
-  let questions = Array.isArray(window.latihanQuestions) ? window.latihanQuestions : [];
+  const questions = Array.isArray(window.latihanQuestions) ? window.latihanQuestions : [];
   const intro = document.querySelector("#tryout-intro");
   const shell = document.querySelector("#tryout-shell");
   const result = document.querySelector("#tryout-result");
@@ -76,7 +76,7 @@
     });
     const missing = Object.keys(counts).filter((code) => counts[code] !== 4);
     if (missing.length) throw new Error("Bank soal online belum lengkap: " + missing.join(", "));
-    questions = selected;
+    questions.splice(0, questions.length, ...selected);
     state.secureMode = true;
   }
 
