@@ -87,6 +87,11 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  }
+
   function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
     const remainder = (seconds % 60).toString().padStart(2, "0");
@@ -113,7 +118,7 @@
       '<label class="answer-option" for="tryout-answer-' + option.id + '">' +
       '<input id="tryout-answer-' + option.id + '" name="tryout-answer" type="radio" value="' + option.id + '"' +
       (state.answers[state.current] === option.id ? " checked" : "") + ">" +
-      "<span><strong>" + option.id + ".</strong> " + option.text + "</span></label>"
+      "<span><strong>" + option.id + ".</strong> " + escapeHtml(option.text) + "</span></label>"
     ).join("");
     previous.disabled = state.current === 0;
     next.textContent = state.current === questions.length - 1 ? "Soal Terakhir" : "Soal Berikutnya";
