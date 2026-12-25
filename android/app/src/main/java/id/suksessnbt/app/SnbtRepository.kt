@@ -291,7 +291,7 @@ class SnbtRepository(context: Context) {
     ): AttemptResult {
         refreshNativeSession()
         val questionIds = JSONArray()
-        questions.forEach { questionIds.put(question.id) }
+        questions.forEach { question -> questionIds.put(question.id) }
         val answerPayload = JSONObject()
         answers.forEach { (questionId, answer) -> answerPayload.put(questionId, answer) }
         val payload = JSONObject()
