@@ -11,9 +11,9 @@ data class Subtest(val code: String, val name: String, val icon: String, val des
             Subtest("PPU", "Pengetahuan dan Pemahaman Umum", "📖", "Relasi antarpengetahuan, ide pokok, konsep umum, dan pengetahuan sosial.", listOf("Makna kata", "Relasi konsep", "Ide pokok", "Pengetahuan umum")),
             Subtest("PBM", "Pemahaman Bacaan dan Menulis", "✍️", "Memahami isi teks, makna kata, struktur, dan kebahasaan.", listOf("Ide pokok", "Kalimat efektif", "Ejaan", "Kepaduan paragraf")),
             Subtest("PK", "Pengetahuan Kuantitatif", "🔢", "Aljabar, aritmetika sosial, geometri, dan statistika dasar.", listOf("Aritmetika", "Aljabar", "Geometri", "Statistika")),
-            Subtest("PenMat", "Penalaran Matematika", "🧮", "Pemodelan matematika dari data, grafik, tabel, dan soal cerita.", listOf("Pemodelan", "Interpretasi data", "Peluang", "Laju perubahan")),
+            Subtest("PM", "Penalaran Matematika", "🧮", "Pemodelan matematika dari data, grafik, tabel, dan soal cerita.", listOf("Pemodelan", "Interpretasi data", "Peluang", "Laju perubahan")),
             Subtest("LI", "Literasi Bahasa Indonesia", "🇮🇩", "Menganalisis teks, gagasan utama, simpulan, dan argumen.", listOf("Gagasan utama", "Inferensi", "Evaluasi argumen", "Informasi tersurat")),
-            Subtest("Literasi Inggris", "Literasi Bahasa Inggris", "🇬🇧", "Vocabulary, main idea, inference, dan detail bacaan bahasa Inggris.", listOf("Main idea", "Vocabulary", "Inference", "Author's purpose"))
+            Subtest("LE", "Literasi Bahasa Inggris", "🇬🇧", "Vocabulary, main idea, inference, dan detail bacaan bahasa Inggris.", listOf("Main idea", "Vocabulary", "Inference", "Author's purpose"))
         )
     }
 }
