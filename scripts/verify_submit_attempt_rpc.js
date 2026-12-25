@@ -28,7 +28,7 @@ assert.doesNotMatch(scoringResponse, /review|correct_answer|explanation/i,
 
 assert.match(questions, /returns table/i);
 assert.match(questions, /b\.status = 'published'/);
-const safeQuestionSql = questions.replace(/^\\s*--.*$/gm, "");
+const safeQuestionSql = questions.replace(/^\s*--.*$/gm, "");
 assert.doesNotMatch(safeQuestionSql, /correct_answer|explanation/i,
   "public question RPC must omit answer keys and explanations");
 assert.match(questions, /set search_path = ''/);
