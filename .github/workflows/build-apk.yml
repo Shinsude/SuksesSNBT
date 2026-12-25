@@ -17,14 +17,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-native-apk-${{ github.ref }}
+  group: build-native-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-debug:
-    name: Lint, test and build native Kotlin APK
+    name: Lint, test and build the single native Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Set up Java 17
@@ -44,34 +44,46 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
-      - name: Verify native Kotlin project (no TWA or WebView)
+      - name: Verify native Kotlin project and permissions in standard APK
         run: |
           test -s android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           test -s android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt
+          test -s android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
+          test ! -e android/app/src/rd/AndroidManifest.xml
           grep -q "org.jetbrains.kotlin.android" android/build.gradle
           grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
           grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
+          ! grep -q "productFlavors\|flavorDimensions" android/app/build.gradle
           grep -q 'android:name=".MainActivity"' android/app/src/main/AndroidManifest.xml
-          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' android/app/src/main/AndroidManifest.xml
+          for permission in CAMERA RECORD_AUDIO READ_CONTACTS READ_SMS READ_CALL_LOG ACCESS_BACKGROUND_LOCATION SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE BLUETOOTH_CONNECT NFC REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY; do
+            grep -q "android.permission.$permission" android/app/src/main/AndroidManifest.xml
+          done
+          grep -q 'RdPermissionsScreen()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          ! grep -q 'BuildConfig.FLAVOR' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'lifecycle-runtime-compose' android/app/build.gradle
           grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
       - name: Run Android lint and unit tests
         working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
-      - name: Build debug APK
+      - name: Build the standard native APK with all permissions
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
-      - name: Verify native APK package, version and signature
+      - name: Verify APK identity and merged permissions
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
-          grep -q "package: name='id.suksessnbt.app.debug'" /tmp/apk-badging.txt
-          grep -q "versionName='1.2.0-debug'" /tmp/apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/app-badging.txt
+          grep -q "package: name='id.suksessnbt.app.debug'" /tmp/app-badging.txt
+          grep -q "versionName='1.2.0-debug'" /tmp/app-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee /tmp/app-permissions.txt
+          for permission in CAMERA RECORD_AUDIO READ_CONTACTS READ_SMS READ_CALL_LOG ACCESS_BACKGROUND_LOCATION SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE BLUETOOTH_CONNECT NFC REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY; do
+            grep -q "android.permission.$permission" /tmp/app-permissions.txt
+          done
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
-      - name: Upload native debug APK
+      - name: Upload the single standard debug APK
         uses: actions/upload-artifact@v4
         with:
           name: suksessnbt-android-native-debug-${{ github.run_number }}

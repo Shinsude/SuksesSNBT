@@ -34,6 +34,10 @@ jobs:
           node-version: 22
       - name: Validate consolidated content RLS policies
         run: node scripts/verify_rls_policy_consolidation.js
+      - name: Verify secure attempt scoring and client contracts
+        run: |
+          node scripts/verify_submit_attempt_rpc.js
+          node scripts/verify_progress_sync.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)

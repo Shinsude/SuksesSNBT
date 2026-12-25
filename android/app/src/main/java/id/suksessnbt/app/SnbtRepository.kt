@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -27,6 +28,7 @@ private const val SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zhQSwrhr7a0giRluqob
 
 data class NativeSession(val accessToken: String, val refreshToken: String, val userId: String, val email: String)
 data class PublishedMaterial(val id: String, val title: String, val description: String, val category: String, val content: String)
+data class AttemptResult(val score: Int, val correct: Int, val wrong: Int, val blank: Int, val total: Int)
 data class ProgressEntry(
     val clientId: String, val type: String, val label: String, val score: Int,
     val correct: Int, val wrong: Int, val blank: Int, val total: Int, val completedAt: Long
@@ -34,6 +36,7 @@ data class ProgressEntry(
 
 class SnbtRepository(context: Context) {
     private val appContext = context.applicationContext
+    private val database = SnbtDatabase.get(appContext)
 
     fun loadQuestionBank(): List<Question> = QuestionBank.load(appContext)
     private val preferences = EncryptedSharedPreferences.create(
@@ -127,14 +130,46 @@ class SnbtRepository(context: Context) {
     }
 
     suspend fun fetchProgress(): List<ProgressEntry> {
-        val path = "rest/v1/progress_entries?select=client_id,activity_type,label,score,correct_count,wrong_count,blank_count,total_count,completed_at&order=completed_at.desc&limit=50"
-        val array = JSONArray(request(path))
-        return (0 until array.length()).map { i ->
-            val row = array.getJSONObject(i)
-            ProgressEntry(row.optString("client_id"), row.optString("activity_type"), row.optString("label"),
-                row.optInt("score"), row.optInt("correct_count"), row.optInt("wrong_count"),
-                row.optInt("blank_count"), row.optInt("total_count"), 0L)
+        val ownerKey = currentSession()?.userId ?: "guest"
+        if (ownerKey == "guest") {
+            return database.progressRecords().latest(ownerKey).map { it.toProgressEntry() }
         }
+        return runCatching {
+            refreshNativeSession()
+            val path = "rest/v1/progress_entries?select=client_id,activity_type,label,score,correct_count,wrong_count,blank_count,total_count,completed_at&order=completed_at.desc&limit=50"
+            val array = JSONArray(request(path))
+            val entries = (0 until array.length()).map { i ->
+                val row = array.getJSONObject(i)
+                ProgressEntry(row.optString("client_id"), row.optString("activity_type"), row.optString("label"),
+                    row.optInt("score"), row.optInt("correct_count"), row.optInt("wrong_count"),
+                    row.optInt("blank_count"), row.optInt("total_count"), parseTimestamp(row.optString("completed_at")))
+            }
+            database.progressRecords().replaceOwner(
+                ownerKey,
+                entries.map { it.toEntity(ownerKey) }
+            )
+            entries
+        }.getOrElse {
+            database.progressRecords().latest(ownerKey).map { it.toProgressEntry() }
+        }
+    }
+
+    suspend fun cacheLocalProgress(entry: ProgressEntry) {
+        val ownerKey = currentSession()?.userId ?: "guest"
+        database.progressRecords().upsert(entry.toEntity(ownerKey))
+    }
+
+    private fun parseTimestamp(value: String): Long {
+        val patterns = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSX", "yyyy-MM-dd'T'HH:mm:ssX")
+        for (pattern in patterns) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(value)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return System.currentTimeMillis()
     }
 
     fun isDownloadSharingEnabled(): Boolean = preferences.getBoolean("download_pdf_sharing_enabled", false)
@@ -229,29 +264,50 @@ class SnbtRepository(context: Context) {
         return indexed
     }
 
-    suspend fun saveProgress(entry: ProgressEntry) {
-        val session = currentSession() ?: throw IOException("Masuk diperlukan untuk menyimpan progres.")
-        val timestamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }.format(Date())
+    suspend fun fetchPublishedQuestions(): List<Question> {
+        val array = JSONArray(request("rest/v1/rpc/get_published_questions", "POST", "{}"))
+        return (0 until array.length()).map { index ->
+            val row = array.getJSONObject(index)
+            val options = row.optJSONArray("options") ?: JSONArray()
+            Question(
+                id = row.optString("id"),
+                subtest = row.optString("subject"),
+                topic = row.optString("bank_title").ifBlank { row.optString("difficulty") },
+                difficulty = row.optString("difficulty"),
+                question = row.optString("prompt"),
+                options = (0 until options.length()).map { options.getString(it).replace(Regex("^[A-E]\\.\\s*"), "") },
+                answer = "",
+                explanation = ""
+            )
+        }
+    }
+
+    suspend fun submitAttempt(
+        clientId: String,
+        activityType: String,
+        questions: List<Question>,
+        answers: Map<String, String>,
+        label: String
+    ): AttemptResult {
+        refreshNativeSession()
+        val questionIds = JSONArray()
+        questions.forEach { question -> questionIds.put(question.id) }
+        val answerPayload = JSONObject()
+        answers.forEach { (questionId, answer) -> answerPayload.put(questionId, answer) }
         val payload = JSONObject()
-            .put("user_id", session.userId)
-            .put("client_id", UUID.randomUUID().toString())
-            .put("activity_type", entry.type)
-            .put("label", entry.label)
-            .put("score", entry.score)
-            .put("correct_count", entry.correct)
-            .put("wrong_count", entry.wrong)
-            .put("blank_count", entry.blank)
-            .put("total_count", entry.total)
-            .put("completed_at", timestamp)
-            .put("details", JSONObject())
-        val rows = JSONArray().put(payload)
-        request(
-            "rest/v1/progress_entries?on_conflict=user_id,client_id",
-            "POST",
-            rows.toString(),
-            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+            .put("p_client_id", clientId)
+            .put("p_activity_type", activityType)
+            .put("p_question_ids", questionIds)
+            .put("p_answers", answerPayload)
+            .put("p_label", label)
+        val result = JSONObject(request("rest/v1/rpc/submit_attempt", "POST", payload.toString()))
+        return AttemptResult(
+            score = result.optInt("score"),
+            correct = result.optInt("correct"),
+            wrong = result.optInt("wrong"),
+            blank = result.optInt("blank"),
+            total = result.optInt("total")
         )
     }
+
 }

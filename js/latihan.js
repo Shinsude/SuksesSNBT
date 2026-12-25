@@ -59,6 +59,8 @@ const $ = (selector) => document.querySelector(selector);
 let user = null;
 let activeKey = "penalaran-umum";
 let questions = questionSets[activeKey];
+let secureMode = false;
+let secureLoadError = "";
 let current = 0;
 let answers = Array(questions.length).fill(null);
 let startedAt = 0;
@@ -66,7 +68,45 @@ let finished = false;
 let saved = false;
 let elapsedSeconds = 0;
 let timerInterval = null;
-const clientId = crypto.randomUUID();
+let clientId = crypto.randomUUID();
+
+const subjectCodeByKey = {
+  "penalaran-umum": "PU",
+  "ppu": "PPU",
+  "pbm": "PBM",
+  "pk": "PK",
+  "penalaran-matematika": "PM",
+  "literasi-indonesia": "LI",
+  "literasi-inggris": "LE"
+};
+
+async function loadRemoteQuestionSets() {
+  const currentUser = await ensureUser();
+  if (!currentUser || currentUser.is_anonymous) return false;
+  const { data, error } = await supabase.rpc("get_published_questions", { p_subject: null });
+  if (error) throw error;
+  const grouped = new Map();
+  (data || []).forEach((row) => {
+    const key = Object.keys(subjectCodeByKey).find((candidate) => subjectCodeByKey[candidate] === row.subject);
+    if (!key) return;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push({
+      id: row.id,
+      topic: row.difficulty || "Latihan",
+      context: "",
+      question: row.prompt,
+      options: (row.options || []).map((option) => String(option).replace(/^[A-E]\\.\\s*/i, "")),
+      answer: null,
+      explanation: ""
+    });
+  });
+  const missing = Object.keys(subjectCodeByKey).filter((key) => !grouped.get(key)?.length);
+  if (missing.length) throw new Error("Bank soal online belum lengkap untuk: " + missing.map((key) => metaFor(key).name).join(", "));
+  grouped.forEach((items, key) => { questionSets[key] = items; });
+  secureMode = true;
+  questions = questionSets[activeKey];
+  return true;
+}
 
 function metaFor(key) {
   return subtests.find((item) => item.key === key) || subtests[0];
@@ -124,7 +164,8 @@ function renderIntro() {
         </button>`).join("")}
     </div>
     <p class="notice" id="pickerHint">Subtes dipilih: <strong>${escapeHtml(meta.name)}</strong> — ${questions.length} soal. <a href="${meta.link}" style="color:var(--accent);font-weight:700">Buka materinya →</a></p>
-    <button class="btn btn--primary" id="startButton" type="button" style="margin-top:8px">Mulai latihan ${escapeHtml(meta.name)} →</button>`;
+    ${secureLoadError ? `<p class="notice" role="alert">${escapeHtml(secureLoadError)}</p>` : ""}
+    <button class="btn btn--primary" id="startButton" type="button" style="margin-top:8px" ${secureLoadError ? "disabled" : ""}>Mulai latihan ${escapeHtml(meta.name)} →</button>`;
   document.querySelectorAll("[data-subtest]").forEach((button) => {
     button.addEventListener("click", () => {
       activeKey = button.dataset.subtest;
@@ -136,6 +177,7 @@ function renderIntro() {
   $("#startButton").addEventListener("click", startPractice);
 }
 function startPractice() {
+  clientId = crypto.randomUUID();
   current = 0;
   questions = questionSets[activeKey];
   answers = Array(questions.length).fill(null);
@@ -173,47 +215,57 @@ function renderQuestion() {
 }
 async function ensureUser() {
   if (user) return user;
-  const { data } = await supabase.auth.getUser();
-  user = data.user || null;
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  user = data.session?.user || null;
   return user;
-}
-async function saveResult(result) {
-  const currentUser = await ensureUser();
-  if (!currentUser) {
-    $("#saveStatus").textContent = "Hasil tidak disimpan. Masuk dengan akun jika ingin menyimpan riwayat di dashboard.";
-    return false;
-  }
-  const correct = result.correct;
-  const wrong = result.wrong;
-  const blank = result.blank;
-  const score = Math.round(correct / questions.length * 100);
-  const meta = metaFor(activeKey);
-  const payload = {
-    user_id: currentUser.id, client_id: clientId, activity_type: "latihan",
-    label: "Latihan " + meta.name + " — " + questions.length + " Soal",
-    score, correct_count: correct, wrong_count: wrong, blank_count: blank,
-    total_count: questions.length, completed_at: new Date().toISOString(),
-    details: {
-      subtest: meta.name, duration_seconds: elapsedSeconds,
-      answers: answers.map((answer,index)=>({question:index+1,selected:answer,correct:questions[index].answer,is_correct:answer===questions[index].answer})),
-      version: 2
-    }
-  };
-  const { error } = await supabase.from("progress_entries").insert(payload);
-  if (error && error.code !== "23505") throw error;
-  $("#saveStatus").textContent = "Hasil berhasil disimpan ke akunmu. Lihat riwayat di dashboard.";
-  return true;
 }
 async function finishPractice() {
   if (finished) return;
-  finished = true;
   stopTimer();
-  const correct = answers.filter((answer,index)=>answer===questions[index].answer).length;
-  const blank = answers.filter(answer=>answer===null).length;
-  const wrong = questions.length-correct-blank;
-  const result = {correct,wrong,blank};
-  const score = Math.round(correct/questions.length*100);
   const meta = metaFor(activeKey);
+  let result;
+
+  if (secureMode) {
+    const submittedAnswers = {};
+    answers.forEach((answer, index) => {
+      if (answer !== null) submittedAnswers[questions[index].id] = String.fromCharCode(65 + answer);
+    });
+    const { data, error } = await supabase.rpc("submit_attempt", {
+      p_client_id: clientId,
+      p_activity_type: "latihan",
+      p_question_ids: questions.map((question) => question.id),
+      p_answers: submittedAnswers,
+      p_label: "Latihan " + meta.name + " — " + questions.length + " Soal"
+    });
+    if (error) {
+      renderQuestion();
+      $("#saveStatus").textContent = "Skor belum terkirim: " + error.message + ". Tekan Selesaikan latihan untuk mencoba lagi.";
+      return;
+    }
+    result = {
+      correct: Number(data.correct) || 0,
+      wrong: Number(data.wrong) || 0,
+      blank: Number(data.blank) || 0,
+      score: Number(data.score) || 0
+    };
+  } else {
+    const correct = answers.filter((answer,index)=>answer===questions[index].answer).length;
+    const blank = answers.filter(answer=>answer===null).length;
+    result = {correct, wrong: questions.length-correct-blank, blank, score: Math.round(correct/questions.length*100)};
+  }
+
+  finished = true;
+  const {correct, wrong, blank, score} = result;
+  const review = secureMode
+    ? '<p>Jawaban dinilai oleh server. Kunci jawaban tidak dikirim ke browser.</p>'
+    : questions.map((q,index)=>`
+      <article class="review-item">
+        <strong>${index+1}. ${escapeHtml(q.question)}</strong>
+        <p>Jawaban benar: <strong>${String.fromCharCode(65+q.answer)}. ${escapeHtml(q.options[q.answer])}</strong></p>
+        <p>${escapeHtml(q.explanation)}</p>
+      </article>`).join("");
+
   $("#questionArea").innerHTML = `
     <p class="badge badge--soft">Latihan selesai</p>
     <h1 class="question-text">Hasil latihan ${escapeHtml(meta.name)}</h1>
@@ -224,13 +276,8 @@ async function finishPractice() {
       <div class="result-stat"><strong>${wrong}</strong><span>Salah</span></div>
       <div class="result-stat"><strong>${blank}</strong><span>Kosong</span></div>
     </div>
-    <h2 style="margin:26px 0 8px">Pembahasan</h2>
-    ${questions.map((q,index)=>`
-      <article class="review-item">
-        <strong>${index+1}. ${escapeHtml(q.question)}</strong>
-        <p>Jawaban benar: <strong>${String.fromCharCode(65+q.answer)}. ${escapeHtml(q.options[q.answer])}</strong></p>
-        <p>${escapeHtml(q.explanation)}</p>
-      </article>`).join("")}
+    <h2 style="margin:26px 0 8px">${secureMode ? "Hasil penilaian" : "Pembahasan"}</h2>
+    ${review}
     <div class="practice-actions">
       <button class="btn secondary" id="changeButton" type="button">Pilih subtes lain</button>
       <button class="btn btn--primary" id="retryButton" type="button">Ulangi subtes ini</button>
@@ -242,13 +289,21 @@ async function finishPractice() {
   $("#questionCounter").textContent = "Latihan selesai";
   $("#progressFill").style.width = "100%";
   $("#timer").textContent = formatTime(elapsedSeconds);
+  $("#saveStatus").textContent = secureMode
+    ? "Hasil dihitung dan tersimpan di akun melalui Supabase."
+    : "Hasil tamu hanya tersimpan selama sesi perangkat ini.";
   $("#changeButton").addEventListener("click", renderIntro);
   $("#retryButton").addEventListener("click", startPractice);
-  try {
-    await saveResult(result);
-    saved = true;
-  } catch (error) {
-    $("#saveStatus").textContent = "Latihan selesai, tetapi hasil belum tersimpan: "+error.message+". Kamu tetap dapat melihat pembahasan di halaman ini.";
-  }
 }
-renderIntro();
+
+async function initializePractice() {
+  try {
+    await loadRemoteQuestionSets();
+  } catch (error) {
+    secureLoadError = "Bank soal aman tidak dapat dimuat: " + (error.message || "kesalahan jaringan");
+    questions = [];
+  }
+  renderIntro();
+}
+
+initializePractice();
