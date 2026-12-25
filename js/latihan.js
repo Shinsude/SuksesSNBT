@@ -82,7 +82,7 @@ const subjectCodeByKey = {
 
 async function loadRemoteQuestionSets() {
   const currentUser = await ensureUser();
-  if (!currentUser) return false;
+  if (!currentUser || currentUser.is_anonymous) return false;
   const { data, error } = await supabase.rpc("get_published_questions", { p_subject: null });
   if (error) throw error;
   const grouped = new Map();
