@@ -54,5 +54,5 @@ object QuestionBank {
 }
 
 object QuizScoring {
-    fun score(correct: Int, total: Int): Int = if (total <= 0) 0 else (correct.coerceIn(0, total) * 100f / total).toInt()
+    fun score(correct: Int, total: Int): Int = if (total <= 0) 0 else Math.round(correct.coerceIn(0, total) * 100f / total)
 }
