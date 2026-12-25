@@ -21,6 +21,12 @@ class QuizScoringTest {
         assertEquals(setOf("pm-local", "le-local"), selected.map { it.id }.toSet())
     }
 
+    @Test fun roundTripsProgressThroughRoomEntity() {
+        val original = ProgressEntry("attempt-1", "latihan", "Latihan PU", 67, 2, 1, 0, 3, 123456L)
+        val restored = original.toEntity("guest").toProgressEntry()
+        assertEquals(original, restored)
+    }
+
     @Test fun handlesInvalidTotalsAndClampsCorrectAnswers() {
         assertEquals(0, QuizScoring.score(1, 0))
         assertEquals(100, QuizScoring.score(10, 4))
