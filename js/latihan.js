@@ -238,8 +238,8 @@ async function finishPractice() {
       p_label: "Latihan " + meta.name + " — " + questions.length + " Soal"
     });
     if (error) {
-      $("#saveStatus").textContent = "Skor belum terkirim: " + error.message + ". Tekan Selesaikan latihan untuk mencoba lagi.";
       renderQuestion();
+      $("#saveStatus").textContent = "Skor belum terkirim: " + error.message + ". Tekan Selesaikan latihan untuk mencoba lagi.";
       return;
     }
     result = {
