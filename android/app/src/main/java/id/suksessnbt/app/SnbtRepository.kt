@@ -276,29 +276,4 @@ class SnbtRepository(context: Context) {
         )
     }
 
-    suspend fun saveProgress(entry: ProgressEntry) {
-        val session = currentSession() ?: throw IOException("Masuk diperlukan untuk menyimpan progres.")
-        val timestamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }.format(Date())
-        val payload = JSONObject()
-            .put("user_id", session.userId)
-            .put("client_id", UUID.randomUUID().toString())
-            .put("activity_type", entry.type)
-            .put("label", entry.label)
-            .put("score", entry.score)
-            .put("correct_count", entry.correct)
-            .put("wrong_count", entry.wrong)
-            .put("blank_count", entry.blank)
-            .put("total_count", entry.total)
-            .put("completed_at", timestamp)
-            .put("details", JSONObject())
-        val rows = JSONArray().put(payload)
-        request(
-            "rest/v1/progress_entries?on_conflict=user_id,client_id",
-            "POST",
-            rows.toString(),
-            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
-        )
-    }
 }
