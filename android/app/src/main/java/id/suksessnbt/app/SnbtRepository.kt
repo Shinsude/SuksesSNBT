@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -35,6 +36,7 @@ data class ProgressEntry(
 
 class SnbtRepository(context: Context) {
     private val appContext = context.applicationContext
+    private val database = SnbtDatabase.get(appContext)
 
     fun loadQuestionBank(): List<Question> = QuestionBank.load(appContext)
     private val preferences = EncryptedSharedPreferences.create(
@@ -128,14 +130,46 @@ class SnbtRepository(context: Context) {
     }
 
     suspend fun fetchProgress(): List<ProgressEntry> {
-        val path = "rest/v1/progress_entries?select=client_id,activity_type,label,score,correct_count,wrong_count,blank_count,total_count,completed_at&order=completed_at.desc&limit=50"
-        val array = JSONArray(request(path))
-        return (0 until array.length()).map { i ->
-            val row = array.getJSONObject(i)
-            ProgressEntry(row.optString("client_id"), row.optString("activity_type"), row.optString("label"),
-                row.optInt("score"), row.optInt("correct_count"), row.optInt("wrong_count"),
-                row.optInt("blank_count"), row.optInt("total_count"), 0L)
+        val ownerKey = currentSession()?.userId ?: "guest"
+        if (ownerKey == "guest") {
+            return database.progressRecords().latest(ownerKey).map { it.toProgressEntry() }
         }
+        return runCatching {
+            refreshNativeSession()
+            val path = "rest/v1/progress_entries?select=client_id,activity_type,label,score,correct_count,wrong_count,blank_count,total_count,completed_at&order=completed_at.desc&limit=50"
+            val array = JSONArray(request(path))
+            val entries = (0 until array.length()).map { i ->
+                val row = array.getJSONObject(i)
+                ProgressEntry(row.optString("client_id"), row.optString("activity_type"), row.optString("label"),
+                    row.optInt("score"), row.optInt("correct_count"), row.optInt("wrong_count"),
+                    row.optInt("blank_count"), row.optInt("total_count"), parseTimestamp(row.optString("completed_at")))
+            }
+            database.progressRecords().replaceOwner(
+                ownerKey,
+                entries.map { it.toEntity(ownerKey) }
+            )
+            entries
+        }.getOrElse {
+            database.progressRecords().latest(ownerKey).map { it.toProgressEntry() }
+        }
+    }
+
+    suspend fun cacheLocalProgress(entry: ProgressEntry) {
+        val ownerKey = currentSession()?.userId ?: "guest"
+        database.progressRecords().upsert(entry.toEntity(ownerKey))
+    }
+
+    private fun parseTimestamp(value: String): Long {
+        val patterns = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSX", "yyyy-MM-dd'T'HH:mm:ssX")
+        for (pattern in patterns) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(value)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return System.currentTimeMillis()
     }
 
     fun isDownloadSharingEnabled(): Boolean = preferences.getBoolean("download_pdf_sharing_enabled", false)
