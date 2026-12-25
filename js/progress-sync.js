@@ -126,16 +126,7 @@
     prepareLocalForUser(user.id);
     const local = ensureIds(readLocal());
 
-    if (local.length) {
-      const saved = await client.from("progress_entries")
-        .upsert(local.map((item) => toRow(item, user.id)), { onConflict: "user_id,client_id" });
-      if (saved.error) {
-        window.dispatchEvent(new CustomEvent("snbt-sync-status", {
-          detail: { state: "error", message: saved.error.message }
-        }));
-        return { synced: false, reason: saved.error.message };
-      }
-    }
+    // Local/guest scores are never uploaded. Authenticated attempts are saved only by submit_attempt.
 
     const result = await client.from("progress_entries")
       .select("client_id,activity_type,label,score,correct_count,wrong_count,blank_count,total_count,completed_at,details")
