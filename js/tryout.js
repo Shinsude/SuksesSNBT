@@ -40,9 +40,10 @@
   async function loadSecureQuestions() {
     const client = window.snbtSupabase;
     if (!client) return;
-    const sessionResult = await client.auth.getUser();
-    const user = sessionResult.data && sessionResult.data.user;
-    if (sessionResult.error || !user || user.is_anonymous) return;
+    const sessionResult = await client.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    const user = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
+    if (!user || user.is_anonymous) return;
 
     const response = await client.rpc("get_published_questions", { p_subject: null });
     if (response.error) throw response.error;
