@@ -43,6 +43,7 @@ private val Page = Color(0xFFF5F8FC)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         setContent { SnbtNativeApp(SnbtRepository(applicationContext)) }
     }
 }
