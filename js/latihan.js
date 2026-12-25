@@ -215,8 +215,9 @@ function renderQuestion() {
 }
 async function ensureUser() {
   if (user) return user;
-  const { data } = await supabase.auth.getUser();
-  user = data.user || null;
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  user = data.session?.user || null;
   return user;
 }
 async function finishPractice() {
