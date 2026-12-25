@@ -418,15 +418,17 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
             val localCorrect = questions.count { answers[it.id] == it.answer }
             val localBlank = questions.count { !answers.containsKey(it.id) }
             val localWrong = questions.size - localCorrect - localBlank
-            repository.cacheLocalProgress(
-                ProgressEntry(
-                    attemptId,
-                    if (isTryout) "tryout" else "latihan",
-                    if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes",
-                    QuizScoring.score(localCorrect, questions.size),
-                    localCorrect, localWrong, localBlank, questions.size, System.currentTimeMillis()
+            runCatching {
+                repository.cacheLocalProgress(
+                    ProgressEntry(
+                        attemptId,
+                        if (isTryout) "tryout" else "latihan",
+                        if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes",
+                        QuizScoring.score(localCorrect, questions.size),
+                        localCorrect, localWrong, localBlank, questions.size, System.currentTimeMillis()
+                    )
                 )
-            )
+            }
             onSaved()
         }
     }
