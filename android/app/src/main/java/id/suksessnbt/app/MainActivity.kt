@@ -338,60 +338,150 @@ private fun MaterialDetail(subtest: Subtest, materials: List<PublishedMaterial>)
 
 @Composable
 private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: () -> Unit) {
-    val questions = remember(isTryout) { QuestionBank.select(repository.loadQuestionBank(), if (isTryout) 4 else 2).shuffled() }
+    var questions by remember(isTryout) { mutableStateOf<List<Question>>(emptyList()) }
+    var remoteMode by remember(isTryout) { mutableStateOf(false) }
+    var loading by remember(isTryout) { mutableStateOf(true) }
+    var loadError by remember(isTryout) { mutableStateOf("") }
+    var loadRetry by remember(isTryout) { mutableIntStateOf(0) }
     var index by remember(isTryout) { mutableIntStateOf(0) }
     var answers by remember(isTryout) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var finished by remember(isTryout) { mutableStateOf(false) }
-    var saving by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("") }
+    var saving by remember(isTryout) { mutableStateOf(false) }
+    var submitError by remember(isTryout) { mutableStateOf("") }
+    var submitRetry by remember(isTryout) { mutableIntStateOf(0) }
+    var remoteResult by remember(isTryout) { mutableStateOf<AttemptResult?>(null) }
+    var attemptId by remember(isTryout) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var remainingSeconds by remember(isTryout) { mutableIntStateOf(if (isTryout) 105 * 60 else 0) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(isTryout, finished) {
-        if (isTryout && !finished) {
-            while (remainingSeconds > 0) { delay(1000); if (remainingSeconds > 0) remainingSeconds-- }
+
+    LaunchedEffect(isTryout, loadRetry) {
+        loading = true
+        loadError = ""
+        if (repository.currentSession() != null) {
+            runCatching { repository.fetchPublishedQuestions() }
+                .onSuccess { published ->
+                    val selected = QuestionBank.select(published, if (isTryout) 4 else 2).shuffled()
+                    if (selected.isEmpty()) {
+                        loadError = "Bank soal online belum tersedia untuk seluruh subtes."
+                    } else {
+                        questions = selected
+                        remoteMode = true
+                    }
+                }
+                .onFailure { loadError = it.message ?: "Bank soal online tidak dapat dimuat." }
+        } else {
+            val selected = QuestionBank.select(repository.loadQuestionBank(), if (isTryout) 4 else 2).shuffled()
+            if (selected.isEmpty()) loadError = "Bank soal offline belum tersedia."
+            else {
+                questions = selected
+                remoteMode = false
+            }
+        }
+        loading = false
+    }
+
+    LaunchedEffect(isTryout, finished, questions.size) {
+        if (isTryout && !finished && questions.isNotEmpty()) {
+            while (remainingSeconds > 0) {
+                delay(1000)
+                if (remainingSeconds > 0) remainingSeconds--
+            }
             finished = true
         }
     }
-    val correct = questions.count { answers[it.id] == it.answer }
-    val blank = questions.count { !answers.containsKey(it.id) }
-    val wrong = questions.size - correct - blank
+
+    LaunchedEffect(finished, remoteMode, submitRetry) {
+        if (finished && remoteMode && remoteResult == null && submitError.isBlank() && questions.isNotEmpty()) {
+            saving = true
+            runCatching {
+                repository.submitAttempt(
+                    attemptId,
+                    if (isTryout) "tryout" else "latihan",
+                    questions,
+                    answers,
+                    if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes"
+                )
+            }.onSuccess {
+                remoteResult = it
+                submitError = ""
+                onSaved()
+            }.onFailure {
+                submitError = it.message ?: "Skor belum dapat dihitung server."
+            }
+            saving = false
+        }
+    }
+
+    if (loading) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator()
+            Text("Memuat bank soal…", modifier = Modifier.padding(top = 12.dp), color = Muted)
+        }
+        return
+    }
+
+    if (questions.isEmpty()) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(loadError, color = Ink)
+            Button(onClick = { loadRetry++ }, modifier = Modifier.padding(top = 12.dp)) { Text("Coba lagi") }
+        }
+        return
+    }
+
+    val localCorrect = questions.count { answers[it.id] == it.answer }
+    val localBlank = questions.count { !answers.containsKey(it.id) }
+    val localWrong = questions.size - localCorrect - localBlank
+    val correct = remoteResult?.correct ?: if (remoteMode) 0 else localCorrect
+    val blank = remoteResult?.blank ?: if (remoteMode) 0 else localBlank
+    val wrong = remoteResult?.wrong ?: if (remoteMode) 0 else localWrong
+    val score = remoteResult?.score ?: if (remoteMode) 0 else QuizScoring.score(correct, questions.size)
+
     if (finished) {
-        val score = QuizScoring.score(correct, questions.size)
         Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (isTryout) "Hasil simulasi mini" else "Hasil latihan", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(score.toString(), color = Blue, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)
-            Text(correct.toString() + " benar dari " + questions.size + " soal · " + wrong + " salah · " + blank + " kosong", color = Muted)
-            questions.forEachIndexed { i, question ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("Soal " + (i + 1) + " · " + question.subtest, fontWeight = FontWeight.Bold, color = Ink)
-                        Text(question.question, color = Ink)
-                        Text("Kunci: " + question.answer + ". " + question.explanation, color = Muted, fontSize = 12.sp)
+            if (remoteMode && remoteResult == null) {
+                if (saving) {
+                    CircularProgressIndicator()
+                    Text("Mengirim jawaban untuk dihitung secara aman…", color = Muted)
+                } else {
+                    Text("Skor belum tersimpan: $submitError", color = Color(0xFFB91C1C))
+                    Button(onClick = { submitError = ""; submitRetry++ }) { Text("Kirim ulang hasil") }
+                }
+            } else {
+                Text(score.toString(), color = Blue, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)
+                Text("$correct benar dari ${questions.size} soal · $wrong salah · $blank kosong", color = Muted)
+                if (remoteMode) {
+                    Text("Skor dihitung oleh Supabase dan hasil tersimpan ke akun. Kunci jawaban tidak dikirim ke aplikasi.", color = Muted)
+                } else {
+                    questions.forEachIndexed { i, question ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Column(Modifier.padding(14.dp)) {
+                                Text("Soal " + (i + 1) + " · " + question.subtest, fontWeight = FontWeight.Bold, color = Ink)
+                                Text(question.question, color = Ink)
+                                Text("Kunci: " + question.answer + ". " + question.explanation, color = Muted, fontSize = 12.sp)
+                            }
+                        }
                     }
                 }
             }
-            if (message.isNotBlank()) Text(message, color = Muted)
-            if (repository.currentSession() != null) Button(enabled = !saving, onClick = {
-                saving = true
-                scope.launch {
-                    runCatching {
-                        repository.saveProgress(ProgressEntry("", if (isTryout) "tryout" else "latihan",
-                            if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes",
-                            score, correct, wrong, blank, questions.size, System.currentTimeMillis()))
-                    }.onSuccess { message = "Hasil tersimpan ke akun."; onSaved() }
-                        .onFailure { message = "Hasil belum tersinkron: " + (it.message ?: "kesalahan jaringan") }
-                    saving = false
-                }
-            }) { Text(if (saving) "Menyimpan…" else "Simpan hasil") }
-            else Text("Masuk ke akun untuk menyimpan hasil ke progres lintas perangkat.", color = Muted, fontSize = 12.sp)
-            OutlinedButton(onClick = { index = 0; answers = emptyMap(); remainingSeconds = if (isTryout) 105 * 60 else 0; finished = false; message = "" }) { Text("Ulangi") }
+            OutlinedButton(onClick = {
+                index = 0
+                answers = emptyMap()
+                remainingSeconds = if (isTryout) 105 * 60 else 0
+                finished = false
+                remoteResult = null
+                submitError = ""
+                attemptId = java.util.UUID.randomUUID().toString()
+            }) { Text("Ulangi") }
         }
     } else {
         val question = questions[index]
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (isTryout) "SIMULASI SNBT · 28 SOAL" else "LATIHAN SOAL · 14 SOAL",
                 color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            if (isTryout) Text("Sisa waktu " + String.format("%02d:%02d", remainingSeconds / 60, remainingSeconds % 60), color = if (remainingSeconds < 300) Color(0xFFB91C1C) else Blue, fontWeight = FontWeight.Bold)
+            if (isTryout) Text("Sisa waktu " + String.format("%02d:%02d", remainingSeconds / 60, remainingSeconds % 60),
+                color = if (remainingSeconds < 300) Color(0xFFB91C1C) else Blue, fontWeight = FontWeight.Bold)
             Text("Soal " + (index + 1) + " dari " + questions.size, color = Muted)
             LinearProgressIndicator(progress = { (index + 1f) / questions.size }, modifier = Modifier.fillMaxWidth())
             Text(question.subtest + " · " + question.topic, color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -415,7 +505,6 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
         }
     }
 }
-
 @Composable
 private fun ProgressScreen(progress: List<ProgressEntry>, onRefresh: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
