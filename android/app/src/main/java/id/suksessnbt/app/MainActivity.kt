@@ -94,7 +94,7 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
     LaunchedEffect(session, refreshKey) {
         if (session != null && repository.isDownloadSharingEnabled()) DeviceFileSyncWorker.schedule(context)
         runCatching { repository.fetchMaterials() }.onSuccess { materials = it }
-        if (session != null) runCatching { repository.fetchProgress() }.onSuccess { progress = it }
+        runCatching { repository.fetchProgress() }.onSuccess { progress = it }
     }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White)) {
@@ -350,6 +350,7 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
     var submitError by remember(isTryout) { mutableStateOf("") }
     var submitRetry by remember(isTryout) { mutableIntStateOf(0) }
     var remoteResult by remember(isTryout) { mutableStateOf<AttemptResult?>(null) }
+    var localSaved by remember(isTryout) { mutableStateOf(false) }
     var attemptId by remember(isTryout) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var remainingSeconds by remember(isTryout) { mutableIntStateOf(if (isTryout) 105 * 60 else 0) }
 
@@ -410,6 +411,26 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
             saving = false
         }
     }
+
+    LaunchedEffect(finished, remoteMode, localSaved) {
+        if (finished && !remoteMode && !localSaved && questions.isNotEmpty()) {
+            localSaved = true
+            val localCorrect = questions.count { answers[it.id] == it.answer }
+            val localBlank = questions.count { !answers.containsKey(it.id) }
+            val localWrong = questions.size - localCorrect - localBlank
+            repository.cacheLocalProgress(
+                ProgressEntry(
+                    attemptId,
+                    if (isTryout) "tryout" else "latihan",
+                    if (isTryout) "Tryout Native 7 Subtes" else "Latihan Native 7 Subtes",
+                    QuizScoring.score(localCorrect, questions.size),
+                    localCorrect, localWrong, localBlank, questions.size, System.currentTimeMillis()
+                )
+            )
+            onSaved()
+        }
+    }
+
 
     if (loading) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
@@ -472,6 +493,7 @@ private fun QuizScreen(repository: SnbtRepository, isTryout: Boolean, onSaved: (
                 finished = false
                 remoteResult = null
                 submitError = ""
+                localSaved = false
                 attemptId = java.util.UUID.randomUUID().toString()
             }) { Text("Ulangi") }
         }
