@@ -12,6 +12,15 @@ class QuizScoringTest {
         assertEquals(0, QuizScoring.score(0, 7))
     }
 
+    @Test fun keepsLegacyOfflineSubjectAliases() {
+        val localQuestions = listOf(
+            Question("pm-local", "PenMat", "Aljabar", "medium", "Soal matematika", listOf("1", "2"), "A", ""),
+            Question("le-local", "Literasi Inggris", "Reading", "medium", "English question", listOf("A", "B"), "B", "")
+        )
+        val selected = QuestionBank.select(localQuestions, 1)
+        assertEquals(setOf("pm-local", "le-local"), selected.map { it.id }.toSet())
+    }
+
     @Test fun handlesInvalidTotalsAndClampsCorrectAnswers() {
         assertEquals(0, QuizScoring.score(1, 0))
         assertEquals(100, QuizScoring.score(10, 4))
