@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Admin authentication gate
+        run: node scripts/verify_admin_gate.js
       - name: Validate consolidated content RLS policies
         run: node scripts/verify_rls_policy_consolidation.js
       - name: Verify secure attempt scoring and client contracts
