@@ -46,7 +46,8 @@ private enum class AdminTab(val title: String, val action: String) {
 @Composable
 private fun AdminApp(repository: AdminRepository) {
     val scope = rememberCoroutineScope()
-    var session by remember { mutableStateOf(repository.currentSession()) }
+    var session by remember { mutableStateOf<AdminSession?>(null) }
+    var sessionChecked by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -71,6 +72,7 @@ private fun AdminApp(repository: AdminRepository) {
                 }
             busy = false
         }
+        sessionChecked = true
     }
 
     LaunchedEffect(session, tab, page, reload) {
@@ -97,7 +99,11 @@ private fun AdminApp(repository: AdminRepository) {
         onBackground = AdminInk,
         onSurface = AdminInk
     )) {
-        if (session == null) {
+        if (session == null && !sessionChecked) {
+            Box(Modifier.fillMaxSize().background(AdminPage), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else if (session == null) {
             AdminLoginScreen(
                 email = email, onEmail = { email = it },
                 password = password, onPassword = { password = it },
