@@ -31,6 +31,7 @@ for (const file of applied) {
 }
 const pending = "20261226000000_lock_progress_writes_to_rpc.sql";
 assert.ok(fs.existsSync(path.join(root, pending)), "Pending progress-write lock migration must remain in source control.");
+assert.ok(pending.slice(0, 14) > "20261225055709", "pending migration must sort after the latest applied production migration.");
 const obsolete = [
   "202611140001_snbt_user_progress.sql",
   "20261116000000_harden_snbt_table_permissions.sql",
