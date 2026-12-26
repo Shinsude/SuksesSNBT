@@ -14,6 +14,8 @@ const repository = read("android/app/src/main/java/id/suksessnbt/app/SnbtReposit
 const questionBank = read("android/app/src/main/java/id/suksessnbt/app/QuestionBank.kt");
 const webPractice = read("js/latihan.js");
 const legacyPractice = read("supabase/functions/student-practice-preview/index.ts");
+const publishedBankRunner = read("js/latihan-paket.js");
+const publishedBankHtml = read("latihan-paket.html");
 const webTryout = read("js/tryout.js");
 const progressSync = read("js/progress-sync.js");
 const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatabase.kt");
@@ -56,4 +58,13 @@ assert.doesNotMatch(progressSync, /\.upsert\(/,
 assert.match(legacyPractice, /if \(action === "check-answer"\)\s*\{\s*return fail\("Pemeriksaan jawaban langsung telah dinonaktifkan\.[^"]*", 410\);/);
 assert.doesNotMatch(legacyPractice, /correct_answer|explanation|enforceLimit/,
   "legacy public function must never expose or check answer keys");
+
+assert.match(publishedBankRunner, /import \{ supabase \} from "\.\/supabase-module\.js"/);
+assert.match(publishedBankRunner, /supabase\.auth\.getSession\(\)/);
+assert.match(publishedBankRunner, /user\.is_anonymous/);
+assert.match(publishedBankRunner, /supabase\.rpc\("submit_attempt"/);
+assert.match(publishedBankRunner, /Lewati Soal/);
+assert.doesNotMatch(publishedBankRunner, /correct_answer|\.answer\b/,
+  "published bank runner must not contain or inspect answer keys");
+assert.match(publishedBankHtml, /<script type="module" src="js\/latihan-paket\.js"><\/script>/);
 console.log("OK: published question payloads omit answer keys; authenticated RPC scoring; no direct progress writes; Android screenshot protection and score rounding.");
