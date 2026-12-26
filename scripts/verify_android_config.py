@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = ROOT / "android"
 APP = ANDROID / "app"
+ADMIN = ANDROID / "admin-app"
 errors = []
 
 build = (APP / "build.gradle").read_text(encoding="utf-8")
@@ -37,6 +38,28 @@ if "Pengaturan akses semua file tidak tersedia di perangkat ini." not in main_so
     errors.append("Native app must handle unavailable settings activities without crashing")
 if not (APP / "src" / "main" / "res" / "mipmap-hdpi" / "ic_launcher.png").is_file():
     errors.append("Native launcher icon is missing")
+
+admin_build = (ADMIN / "build.gradle").read_text(encoding="utf-8") if (ADMIN / "build.gradle").is_file() else ""
+admin_manifest_path = ADMIN / "src" / "main" / "AndroidManifest.xml"
+admin_source_path = ADMIN / "src" / "main" / "java" / "id" / "suksessnbt" / "admin" / "AdminActivity.kt"
+admin_repo_path = ADMIN / "src" / "main" / "java" / "id" / "suksessnbt" / "admin" / "AdminRepository.kt"
+if not re.search(r"applicationId\s+['\"]id\.suksessnbt\.admin['\"]", admin_build):
+    errors.append("Separate native Admin APK must use id.suksessnbt.admin")
+if not admin_source_path.is_file() or not admin_repo_path.is_file() or not admin_manifest_path.is_file():
+    errors.append("Separate native Admin Activity, repository and manifest are required")
+else:
+    admin_manifest = admin_manifest_path.read_text(encoding="utf-8")
+    admin_source = admin_source_path.read_text(encoding="utf-8")
+    if 'android:name=".AdminActivity"' not in admin_manifest:
+        errors.append("Admin APK launcher must be native AdminActivity")
+    if "FLAG_SECURE" not in admin_source:
+        errors.append("Admin APK must prevent screenshots of participant/admin data")
+    if "admin-api" not in admin_repo_path.read_text(encoding="utf-8"):
+        errors.append("Admin APK must use the canonical Supabase admin-api")
+    if "android.webkit.WebView" in admin_source or "androidbrowserhelper" in admin_build.lower():
+        errors.append("Admin APK must be native Kotlin, not WebView/TWA")
+if ':admin-app' not in (ANDROID / "settings.gradle").read_text(encoding="utf-8"):
+    errors.append("Android Gradle must include the separate admin-app module")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
