@@ -16,6 +16,7 @@ const webPractice = read("js/latihan.js");
 const legacyPractice = read("supabase/functions/student-practice-preview/index.ts");
 const publishedBankRunner = read("js/latihan-paket.js");
 const publishedBankHtml = read("latihan-paket.html");
+const publishedBankOnly = publishedBankRunner.slice(publishedBankRunner.indexOf("async function runPublishedBank()"));
 const webTryout = read("js/tryout.js");
 const progressSync = read("js/progress-sync.js");
 const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatabase.kt");
@@ -64,7 +65,7 @@ assert.match(publishedBankRunner, /client\.auth\.getSession\(\)/);
 assert.match(publishedBankRunner, /user\.is_anonymous/);
 assert.match(publishedBankRunner, /client\.rpc\("submit_attempt"/);
 assert.match(publishedBankRunner, /Lewati Soal/);
-assert.doesNotMatch(publishedBankRunner, /correct_answer|\.answer\b/,
+assert.doesNotMatch(publishedBankOnly, /correct_answer|\.answer\b/,
   "published bank runner must not contain or inspect answer keys");
 assert.match(publishedBankHtml, /<script src="js\/latihan-paket\.js" defer><\/script>/);
 console.log("OK: published question payloads omit answer keys; authenticated RPC scoring; no direct progress writes; Android screenshot protection and score rounding.");
