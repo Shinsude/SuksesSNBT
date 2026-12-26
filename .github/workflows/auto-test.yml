@@ -33,6 +33,8 @@ jobs:
         run: node scripts/verify_practice_seo.js
       - name: Validate homepage offer claims
         run: node scripts/verify_homepage_claims.js
+      - name: Validate full tryout question contract
+        run: node scripts/verify_tryout_contract.js
       - name: Validate PPU page SEO content
         run: node scripts/verify_ppu_seo.js
       - name: Validate all sitemap SEO contracts
