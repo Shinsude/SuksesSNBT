@@ -42,6 +42,12 @@ jobs:
           node-version: 22
       - name: Validate Admin authentication gate
         run: node scripts/verify_admin_gate.js
+      - name: Verify Admin, auth and student practice contracts
+        run: |
+          node scripts/verify_admin.js
+          node scripts/verify_admin_regression.js
+          node scripts/verify_auth.js
+          node scripts/verify_student_practice.js
       - name: Validate consolidated content RLS policies
         run: node scripts/verify_rls_policy_consolidation.js
       - name: Verify secure attempt scoring and client contracts
