@@ -59,12 +59,12 @@ assert.match(legacyPractice, /if \(action === "check-answer"\)\s*\{\s*return fai
 assert.doesNotMatch(legacyPractice, /correct_answer|explanation|enforceLimit/,
   "legacy public function must never expose or check answer keys");
 
-assert.match(publishedBankRunner, /import \{ supabase \} from "\.\/supabase-module\.js"/);
-assert.match(publishedBankRunner, /supabase\.auth\.getSession\(\)/);
+assert.match(publishedBankRunner, /const client = window\.snbtSupabase/);
+assert.match(publishedBankRunner, /client\.auth\.getSession\(\)/);
 assert.match(publishedBankRunner, /user\.is_anonymous/);
-assert.match(publishedBankRunner, /supabase\.rpc\("submit_attempt"/);
+assert.match(publishedBankRunner, /client\.rpc\("submit_attempt"/);
 assert.match(publishedBankRunner, /Lewati Soal/);
 assert.doesNotMatch(publishedBankRunner, /correct_answer|\.answer\b/,
   "published bank runner must not contain or inspect answer keys");
-assert.match(publishedBankHtml, /<script type="module" src="js\/latihan-paket\.js"><\/script>/);
+assert.match(publishedBankHtml, /<script src="js\/latihan-paket\.js" defer><\/script>/);
 console.log("OK: published question payloads omit answer keys; authenticated RPC scoring; no direct progress writes; Android screenshot protection and score rounding.");
