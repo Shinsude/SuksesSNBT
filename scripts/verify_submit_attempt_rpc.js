@@ -5,9 +5,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
 const read = (path) => fs.readFileSync(path, "utf8");
-const scoring = read("supabase/migrations/20261225054200_harden_submit_attempt_rpc.sql");
-const questions = read("supabase/migrations/20261225054300_publish_safe_questions_rpc.sql");
-const lockWrites = read("supabase/migrations/20261225054400_lock_progress_writes_to_rpc.sql");
+const bootstrap = read("supabase/migrations/20261225053904_add_submit_attempt_rpc.sql");
+const scoring = read("supabase/migrations/20261225054445_harden_submit_attempt_rpc.sql");
+const questions = read("supabase/migrations/20261225054642_publish_safe_questions_rpc.sql");
+const lockWrites = read("supabase/migrations/20261226000000_lock_progress_writes_to_rpc.sql");
 const android = read("android/app/src/main/java/id/suksessnbt/app/MainActivity.kt");
 const repository = read("android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt");
 const questionBank = read("android/app/src/main/java/id/suksessnbt/app/QuestionBank.kt");
@@ -19,7 +20,7 @@ const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatab
 const androidGradle = read("android/app/build.gradle");
 
 assert.match(scoring, /auth\.uid\(\)/);
-assert.match(read("supabase/migrations/20261225054800_reject_anonymous_submit_attempt.sql"), /is_anonymous/);
+assert.match(read("supabase/migrations/20261225055709_reject_anonymous_submit_attempt.sql"), /is_anonymous/);
 assert.match(scoring, /p_activity_type not in \('latihan', 'tryout'\)/);
 assert.match(scoring, /revoke all on function public\.submit_attempt[\s\S]*from public, anon/i);
 assert.match(scoring, /grant execute on function public\.submit_attempt[\s\S]*to authenticated, service_role/i);
