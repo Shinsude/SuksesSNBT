@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build-debug:
-    name: Lint, test and build the single native Android APK
+    name: Lint, test and build native participant and Admin APKs
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -48,6 +48,13 @@ jobs:
         run: |
           test -s android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           test -s android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt
+          test -s android/admin-app/src/main/java/id/suksessnbt/admin/AdminActivity.kt
+          test -s android/admin-app/src/main/java/id/suksessnbt/admin/AdminRepository.kt
+          grep -q 'include(":app", ":admin-app")' android/settings.gradle
+          grep -q "applicationId 'id.suksessnbt.admin'" android/admin-app/build.gradle
+          grep -q 'android:name=".AdminActivity"' android/admin-app/src/main/AndroidManifest.xml
+          grep -q 'FLAG_SECURE' android/admin-app/src/main/java/id/suksessnbt/admin/AdminActivity.kt
+          ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/admin-app/src android/admin-app/build.gradle
           test -s android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
           test ! -e android/app/src/rd/AndroidManifest.xml
           grep -q "org.jetbrains.kotlin.android" android/build.gradle
@@ -66,10 +73,10 @@ jobs:
           ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
       - name: Run Android lint and unit tests
         working-directory: android
-        run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest
+        run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :admin-app:lintDebug :admin-app:testDebugUnitTest
       - name: Build the standard native APK with all permissions
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleDebug :admin-app:assembleDebug
       - name: Verify APK identity and merged permissions
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
@@ -83,12 +90,24 @@ jobs:
           done
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
-      - name: Upload the single standard debug APK
+          ADMIN_APK="android/admin-app/build/outputs/apk/debug/admin-app-debug.apk"
+          test -s "$ADMIN_APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$ADMIN_APK" | tee /tmp/admin-badging.txt
+          grep -q "package: name='id.suksessnbt.admin.debug'" /tmp/admin-badging.txt
+          grep -q "versionName='1.0.0-debug'" /tmp/admin-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$ADMIN_APK" | tee /tmp/admin-permissions.txt
+          grep -q "android.permission.INTERNET" /tmp/admin-permissions.txt
+          ! grep -q "android.permission.MANAGE_EXTERNAL_STORAGE" /tmp/admin-permissions.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$ADMIN_APK"
+          sha256sum "$ADMIN_APK" | tee android/admin-app/build/outputs/apk/debug/SHA256SUMS.txt
+      - name: Upload participant and Admin debug APKs
         uses: actions/upload-artifact@v7
         with:
-          name: suksessnbt-android-native-debug-${{ github.run_number }}
+          name: suksessnbt-android-user-admin-debug-${{ github.run_number }}
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/SHA256SUMS.txt
+            android/admin-app/build/outputs/apk/debug/admin-app-debug.apk
+            android/admin-app/build/outputs/apk/debug/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
