@@ -74,7 +74,7 @@ jobs:
       - name: Run Android lint and unit tests
         working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :admin-app:lintDebug :admin-app:testDebugUnitTest
-      - name: Build the standard native APK with all permissions
+      - name: Build participant and native Admin APKs
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :admin-app:assembleDebug
       - name: Verify APK identity and merged permissions
@@ -94,7 +94,7 @@ jobs:
           test -s "$ADMIN_APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$ADMIN_APK" | tee /tmp/admin-badging.txt
           grep -q "package: name='id.suksessnbt.admin.debug'" /tmp/admin-badging.txt
-          grep -q "versionName='1.0.0-debug'" /tmp/admin-badging.txt
+          grep -q "versionName='1.2.0-debug'" /tmp/admin-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$ADMIN_APK" | tee /tmp/admin-permissions.txt
           grep -q "android.permission.INTERNET" /tmp/admin-permissions.txt
           ! grep -q "android.permission.MANAGE_EXTERNAL_STORAGE" /tmp/admin-permissions.txt
