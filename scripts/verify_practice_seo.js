@@ -22,6 +22,9 @@ assert.equal(count(js, "<h1"), 0, "dynamic question and result headings must not
 assert.equal(count(js, '<h2 class="question-text">'), 3, "question, intro and result headings must use H2");
 assert.ok(head.includes('name="twitter:title"'));
 assert.ok(head.includes('name="twitter:description"'));
+assert.ok(head.includes('name="description"'));
+assert.ok(head.includes('property="og:description"'));
+assert.ok(head.includes("Latihan soal SNBT gratis dari tujuh subtes UTBK-SNBT"));
 assert.ok(js.includes("function renderQuestion"));
 assert.ok(js.includes("function finishPractice"));
 console.log("PASS: practice page has one crawlable H1, descriptive intro, canonical/title/social metadata, and semantic H2 dynamic states.");
