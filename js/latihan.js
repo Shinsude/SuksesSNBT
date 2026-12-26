@@ -154,7 +154,7 @@ function renderIntro() {
   const meta = metaFor(activeKey);
   $("#introArea").innerHTML = `
     <p class="badge badge--soft">Pilih subtes</p>
-    <h1 class="question-text">Latihan Soal SNBT Interaktif</h1>
+    <h2 class="question-text">Latihan Soal SNBT Interaktif</h2>
     <p style="color:var(--muted);line-height:1.7">Pilih salah satu subtes UTBK-SNBT, lalu kerjakan soal pilihan ganda dengan timer. Setelah selesai, kamu mendapat nilai dan pembahasan. Tanpa akun tetap bisa latihan; hasil tersimpan hanya jika kamu masuk.</p>
     <div class="subtest-picker" id="subtestPicker" role="group" aria-label="Pilih subtes latihan">
       ${subtests.map((item) => `
@@ -194,7 +194,7 @@ function renderQuestion() {
   $("#questionArea").innerHTML = `
     <p class="badge badge--soft">${escapeHtml(q.topic)}</p>
     <div class="question-context">${escapeHtml(q.context)}</div>
-    <h1 class="question-text">${escapeHtml(q.question)}</h1>
+    <h2 class="question-text">${escapeHtml(q.question)}</h2>
     <div class="answers">${q.options.map((option,index)=>`
       <label class="answer-option">
         <input type="radio" name="answer" value="${index}" ${answers[current]===index?"checked":""}>
@@ -268,7 +268,7 @@ async function finishPractice() {
 
   $("#questionArea").innerHTML = `
     <p class="badge badge--soft">Latihan selesai</p>
-    <h1 class="question-text">Hasil latihan ${escapeHtml(meta.name)}</h1>
+    <h2 class="question-text">Hasil latihan ${escapeHtml(meta.name)}</h2>
     <div class="result-score">${score}<span style="font-size:20px">/100</span></div>
     <p style="color:var(--muted)">Waktu pengerjaan: ${formatTime(elapsedSeconds)}</p>
     <div class="result-grid">
