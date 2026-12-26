@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const migration = fs.readFileSync("supabase/migrations/20261202100000_practice_rate_limit.sql", "utf8");
+const migration = fs.readFileSync("supabase/migrations/20261213163643_practice_rate_limit.sql", "utf8");
 const fn = fs.readFileSync("supabase/functions/student-practice-preview/index.ts", "utf8");
 assert.match(migration, /create table if not exists public\.practice_rate_limits/i);
 assert.match(migration, /enable row level security/i);
