@@ -46,6 +46,8 @@ jobs:
           node-version: 22
       - name: Validate Admin authentication gate
         run: node scripts/verify_admin_gate.js
+      - name: Verify native Android app configurations
+        run: python scripts/verify_android_config.py
       - name: Verify Admin, auth and student practice contracts
         run: |
           node scripts/verify_admin.js
