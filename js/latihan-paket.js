@@ -25,7 +25,7 @@
     invalid.hidden = false;
     invalid.replaceChildren();
     const title = document.createElement("strong");
-    title.textContent = "Latihan belum tersedia.";
+    title.textContent = loginRequired ? "Masuk diperlukan." : "Latihan belum tersedia.";
     const detail = document.createElement("p");
     detail.textContent = message;
     const link = document.createElement("a");
@@ -202,7 +202,8 @@
       });
       refs.feedback.replaceChildren(); refs.feedback.hidden = true;
       refs.check.hidden = false; refs.check.disabled = !selected(); refs.check.textContent = "Simpan jawaban";
-      refs.next.hidden = true; refs.next.disabled = false;
+      refs.next.hidden = false; refs.next.disabled = false;
+      refs.next.textContent = state.current === items.length - 1 ? "Kirim & Lihat Hasil" : "Lewati Soal";
       state.answered = false; state.busy = false;
       refs.title.focus({ preventScroll: true });
     }
@@ -272,7 +273,6 @@
     refs.next.addEventListener("click", async () => {
       if (state.busy) return;
       if (state.current === items.length - 1) { await finish(); return; }
-      if (!state.answered) return;
       state.current += 1;
       draw();
     });
