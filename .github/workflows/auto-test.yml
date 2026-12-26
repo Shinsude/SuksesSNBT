@@ -39,6 +39,8 @@ jobs:
         run: node scripts/verify_ppu_seo.js
       - name: Validate all sitemap SEO contracts
         run: python scripts/verify_sitemap_seo.py
+      - name: Validate SEO dashboard CSV import and metadata contracts
+        run: node scripts/verify_seo_foundation.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22
