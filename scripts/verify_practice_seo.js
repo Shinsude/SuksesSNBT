@@ -1,0 +1,27 @@
+"use strict";
+// Regression guard for the practice page’s crawlable heading structure.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const html = fs.readFileSync("latihan.html", "utf8");
+const js = fs.readFileSync("js/latihan.js", "utf8");
+const headStart = html.indexOf("<head>");
+const headEnd = html.indexOf("</head>");
+const bodyStart = html.indexOf("<body>");
+const bodyEnd = html.indexOf("</body>");
+assert.ok(headStart >= 0 && headEnd > headStart, "head element must exist");
+assert.ok(bodyStart >= 0 && bodyEnd > bodyStart, "body element must exist");
+const head = html.slice(headStart, headEnd);
+const body = html.slice(bodyStart, bodyEnd);
+const count = (value, token) => value.split(token).length - 1;
+assert.ok(head.includes("<title>Latihan SNBT: 28 Soal, 7 Subtes | SNBT Learning Center</title>"));
+assert.ok(head.includes('<link rel="canonical" href="https://suksessnbt.vercel.app/latihan.html"'));
+assert.equal(count(body, "<h1 "), 1, "practice page must have exactly one static H1");
+assert.ok(body.includes('<h1 class="materi-title">Latihan Soal SNBT Interaktif untuk 7 Subtes</h1>'));
+assert.ok(body.includes("Pilih satu dari tujuh subtes, kerjakan 28 soal secara bertahap"));
+assert.equal(count(js, "<h1"), 0, "dynamic question and result headings must not create extra H1 elements");
+assert.equal(count(js, '<h2 class="question-text">'), 3, "question, intro and result headings must use H2");
+assert.ok(head.includes('name="twitter:title"'));
+assert.ok(head.includes('name="twitter:description"'));
+assert.ok(js.includes("function renderQuestion"));
+assert.ok(js.includes("function finishPractice"));
+console.log("PASS: practice page has one crawlable H1, descriptive intro, canonical/title/social metadata, and semantic H2 dynamic states.");
