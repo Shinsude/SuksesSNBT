@@ -15,7 +15,7 @@ function formatDate(value) {
 async function initDashboard() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) {
-    window.location.replace("login.html");
+    window.location.replace("akun.html?next=dashboard.html");
     return;
   }
 
@@ -80,7 +80,7 @@ $("#signOut").addEventListener("click", async () => {
     $("#signOut").disabled = false;
     return;
   }
-  window.location.replace("login.html");
+  window.location.replace("akun.html?next=dashboard.html");
 });
 
 initDashboard();
