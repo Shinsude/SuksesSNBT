@@ -12,6 +12,7 @@ const android = read("android/app/src/main/java/id/suksessnbt/app/MainActivity.k
 const repository = read("android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt");
 const questionBank = read("android/app/src/main/java/id/suksessnbt/app/QuestionBank.kt");
 const webPractice = read("js/latihan.js");
+const legacyPractice = read("supabase/functions/student-practice-preview/index.ts");
 const webTryout = read("js/tryout.js");
 const progressSync = read("js/progress-sync.js");
 const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatabase.kt");
@@ -49,4 +50,8 @@ assert.match(webTryout, /submit_attempt/);
 assert.doesNotMatch(progressSync, /\.upsert\(/,
   "local browser scores must not be uploaded as authoritative server scores");
 
+
+assert.match(legacyPractice, /if \(action === "check-answer"\)\s*\{\s*return fail\("Pemeriksaan jawaban langsung telah dinonaktifkan\.[^"]*", 410\);/);
+assert.doesNotMatch(legacyPractice, /correct_answer|explanation|enforceLimit/,
+  "legacy public function must never expose or check answer keys");
 console.log("OK: published question payloads omit answer keys; authenticated RPC scoring; no direct progress writes; Android screenshot protection and score rounding.");
