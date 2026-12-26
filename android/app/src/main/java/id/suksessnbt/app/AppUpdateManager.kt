@@ -48,7 +48,10 @@ object AppUpdateChecker {
             if (json.optBoolean("draft", false) || json.optBoolean("prerelease", false)) return null
             val assets = json.optJSONArray("assets") ?: return null
             val hasApk = (0 until assets.length()).any { index ->
-                assets.optJSONObject(index)?.optString("name")?.endsWith(".apk", ignoreCase = true) == true
+                assets.optJSONObject(index)?.optString("name")?.let { name ->
+                name.startsWith("SuksesSNBT-v", ignoreCase = true) &&
+                    name.endsWith(".apk", ignoreCase = true)
+            } == true
             }
             if (!hasApk) return null
             val latest = json.optString("tag_name").removePrefix("v").removePrefix("V")
