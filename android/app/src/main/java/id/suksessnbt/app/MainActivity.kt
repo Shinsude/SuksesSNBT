@@ -139,7 +139,26 @@ private fun SnbtNativeApp(repository: SnbtRepository) {
                                         Uri.parse("package:" + context.packageName))
                                     val generalSettings = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
                                     val target = if (appSettings.resolveActivity(context.packageManager) != null) appSettings else generalSettings
-                                    allFilesAccessLauncher.launch(target)
+                                    runCatching {
+                                        allFilesAccessLauncher.launch(target)
+                                    }.onFailure {
+                                        if (target != generalSettings) {
+                                            runCatching { allFilesAccessLauncher.launch(generalSettings) }
+                                                .onFailure {
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        "Pengaturan akses semua file tidak tersedia di perangkat ini.",
+                                                        android.widget.Toast.LENGTH_LONG
+                                                    ).show()
+                                                }
+                                        } else {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "Pengaturan akses semua file tidak tersedia di perangkat ini.",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
                                 }
                             }) {
                                 Text(if (hasAllFilesAccess) "Akses file aktif" else "Izinkan akses file",
