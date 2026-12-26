@@ -38,3 +38,11 @@ assert.ok(!client.includes("service_role"), "Service-role credential must never 
 assert.ok(!config.includes("service_role"), "Service-role credential must never appear in public config template");
 
 console.log("Auth smoke checks passed: UI hooks, email redirects, recovery mode, session options, and public-key boundary.");
+
+const loginPage = fs.readFileSync("login.html", "utf8");
+const dashboard = fs.readFileSync("js/dashboard.js", "utf8");
+const home = fs.readFileSync("index.html", "utf8");
+assert.match(loginPage, /location\.replace\("akun\.html"/);
+assert.match(dashboard, /akun\.html\?next=dashboard\.html/);
+assert.match(auth, /"dashboard\.html"/);
+assert.match(home, /href="akun\.html"/);
