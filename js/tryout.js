@@ -59,7 +59,7 @@
     Object.keys(subtestNames).forEach((code) => { counts[code] = 0; });
     rows.forEach((row) => {
       const code = String(row.subject || "").toUpperCase();
-      if (!Object.prototype.hasOwnProperty.call(counts, code) || counts[code] >= 4) return;
+      if (!Object.prototype.hasOwnProperty.call(counts, code) || counts[code] >= 10) return;
       const options = (row.options || []).map((option, index) => ({
         id: String.fromCharCode(65 + index),
         text: String(option).replace(/^[A-E]\.\s*/i, "")
@@ -76,7 +76,7 @@
       });
       counts[code] += 1;
     });
-    const missing = Object.keys(counts).filter((code) => counts[code] !== 4);
+    const missing = Object.keys(counts).filter((code) => counts[code] !== 10);
     if (missing.length) throw new Error("Bank soal online belum lengkap: " + missing.join(", "));
     questions.splice(0, questions.length, ...selected);
     state.secureMode = true;
