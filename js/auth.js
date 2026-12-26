@@ -13,7 +13,7 @@
     const syncButton = document.querySelector("#sync-now");
     const params = new URLSearchParams(location.search);
     const requestedNext = params.get("next");
-    const nextPage = ["admin.html", "riwayat.html"].includes(requestedNext) ? requestedNext : null;
+    const nextPage = ["admin.html", "riwayat.html", "dashboard.html"].includes(requestedNext) ? requestedNext : null;
     let recoveryMode = params.get("mode") === "update-password" || location.hash.includes("type=recovery");
 
     const showMessage = (text, state = "info") => {
