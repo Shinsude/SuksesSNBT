@@ -38,6 +38,7 @@ jobs:
         run: |
           node scripts/verify_submit_attempt_rpc.js
           node scripts/verify_progress_sync.js
+          node scripts/verify_migration_history.js
 
   e2e:
     name: Playwright E2E (mobile Chromium)
