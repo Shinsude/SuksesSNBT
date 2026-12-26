@@ -29,6 +29,10 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, PWA assets, and metadata
         run: python scripts/verify_site.py
+      - name: Validate practice page SEO semantics
+        run: node scripts/verify_practice_seo.js
+      - name: Validate all sitemap SEO contracts
+        run: python scripts/verify_sitemap_seo.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
