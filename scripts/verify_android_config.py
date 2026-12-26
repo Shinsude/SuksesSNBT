@@ -30,6 +30,11 @@ if "android.permission.MANAGE_EXTERNAL_STORAGE" not in manifest:
     errors.append("Manifest must declare MANAGE_EXTERNAL_STORAGE")
 main_source = source.read_text(encoding="utf-8")
 if "Environment.isExternalStorageManager()" not in main_source or "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" not in main_source:
+
+if "ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION" not in main_source or "allFilesAccessLauncher.launch(target)" not in main_source:
+    errors.append("Native app must retain a general all-files settings fallback")
+if "Pengaturan akses semua file tidak tersedia di perangkat ini." not in main_source:
+    errors.append("Native app must handle unavailable settings activities without crashing")
     errors.append("Native app must check all-files access and provide the Android settings flow")
 if not (APP / "src" / "main" / "res" / "mipmap-hdpi" / "ic_launcher.png").is_file():
     errors.append("Native launcher icon is missing")
