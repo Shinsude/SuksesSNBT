@@ -10,15 +10,7 @@ assert.match(migration, /grant select, insert, update, delete on table public\.p
 assert.match(migration, /create or replace function public\.consume_practice_rate_limit/i);
 assert.match(migration, /on conflict \(bucket_hash\) do update/i);
 assert.match(migration, /grant execute on function public\.consume_practice_rate_limit[\s\S]*to service_role/i);
-assert.match(fn, /cf-connecting-ip/);
-assert.doesNotMatch(fn, /x-forwarded-for/);
-assert.match(fn, /consume_practice_rate_limit/);
-assert.match(fn, /name: "HMAC"/);
-assert.match(fn, /Access-Control-Expose-Headers.*Retry-After/);
-assert.match(fn, /"question", 15/);
-assert.match(fn, /"bank", 80/);
-assert.match(fn, /status: 429/);
-assert.match(fn, /"Retry-After"/);
-assert.match(fn, /is_correct: index === correctIndex/);
-assert.doesNotMatch(fn, /correct_answer\s*:/);
-console.log("OK: atomic DB-backed practice throttling, private counter access, 429 and answer-key response contract.");
+assert.match(fn, /action === "check-answer"[\s\S]*410/);
+assert.doesNotMatch(fn, /correct_answer|explanation|consume_practice_rate_limit|cf-connecting-ip/,
+  "legacy public practice function must not expose or validate answer keys");
+console.log("OK: legacy public answer oracle is disabled; rate-limit storage remains private.");
