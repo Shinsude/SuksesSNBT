@@ -108,3 +108,18 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Account access state in the admin user table. */
 .pill-danger { color: #9b2c2c; background: #fff0f0; border: 1px solid #f3caca; }
+
+/* Keep Admin navigation private until the authenticated role is verified. */
+body:not(.admin-authorized) .admin-sidebar,
+body:not(.admin-authorized) .admin-topbar > div,
+body:not(.admin-authorized) #admin-email,
+body:not(.admin-authorized) #refresh-button,
+body:not(.admin-authorized) #logout-button {
+  display: none !important;
+}
+body.admin-authorized .admin-sidebar {
+  display: flex;
+}
+body.admin-authorized .admin-topbar > div {
+  display: block;
+}
