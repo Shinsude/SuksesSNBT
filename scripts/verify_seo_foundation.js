@@ -19,7 +19,7 @@ for (const [path, canonical] of [["index.html",base+"/"],["materi.html",base+"/m
   assert.match(h,/name=["']twitter:description["']/i,path+": Twitter description");
 }
 const practice=read("latihan.html"); assert.ok(practice.includes("js/latihan.js")); assert.ok(!practice.includes("\\n"));
-const quiz=read("js/latihan.js"); for(const token of ["function startTimer","function finishPractice","function renderQuestion","function saveResult","retryButton","review-item"]) assert.ok(quiz.includes(token),"quiz contract: "+token);
+const quiz=read("js/latihan.js"); for(const token of ["function startTimer","function finishPractice","function renderQuestion","function ensureUser","submit_attempt","retryButton","review-item"]) assert.ok(quiz.includes(token),"quiz contract: "+token);
 const dashboard=read("seo-dashboard.html"), dh=head(dashboard); assert.match(dh,/name=["']robots["'][^>]*content=["']noindex,nofollow/i);
 for(const token of ['id="csv"','id="clear"','id="clicks"','id="impressions"','id="ctr"','id="position"','id="trend"',"function csvRows","function parseNum","function renderTrend"]) assert.ok(dashboard.includes(token),"dashboard contract: "+token);
 const parserStart=dashboard.indexOf("function detectDelimiter(text){"), parserEnd=dashboard.indexOf("function fmt(n)",parserStart);
