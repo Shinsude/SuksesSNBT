@@ -19,6 +19,7 @@ const progressSync = read("js/progress-sync.js");
 const roomDatabase = read("android/app/src/main/java/id/suksessnbt/app/SnbtDatabase.kt");
 const androidGradle = read("android/app/build.gradle");
 
+assert.match(bootstrap, /create or replace function public\\.submit_attempt/);
 assert.match(scoring, /auth\.uid\(\)/);
 assert.match(read("supabase/migrations/20261225055709_reject_anonymous_submit_attempt.sql"), /is_anonymous/);
 assert.match(scoring, /p_activity_type not in \('latihan', 'tryout'\)/);
