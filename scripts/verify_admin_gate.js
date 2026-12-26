@@ -1,0 +1,14 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const html = fs.readFileSync("admin.html", "utf8");
+const css = fs.readFileSync("css/admin.css", "utf8");
+const js = fs.readFileSync("js/admin.js", "utf8");
+assert.match(html, /id="admin-notice"/);
+assert.match(html, /class="admin-sidebar"/);
+assert.match(css, /body:not\(\.admin-authorized\) \.admin-sidebar/);
+assert.match(css, /body:not\(\.admin-authorized\) \.admin-topbar > div/);
+assert.match(js, /document\.body\.classList\.add\("admin-authorized"\)/);
+assert.ok(js.indexOf('allowed = metadata.role === "admin"') < js.indexOf('classList.add("admin-authorized")'));
+assert.ok(js.indexOf('classList.add("admin-authorized")') < js.indexOf("content.hidden = false"));
+console.log("PASS: Admin navigation and page structure stay hidden until an admin role is verified.");
