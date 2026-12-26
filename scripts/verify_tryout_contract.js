@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const html = fs.readFileSync("tryout.html", "utf8");
+const js = fs.readFileSync("js/tryout.js", "utf8");
+const pu = fs.readFileSync("data/latihan-pu.js", "utf8");
+const snbt = fs.readFileSync("data/latihan-snbt.js", "utf8");
+assert.match(html, /7 subtes · 70 soal · 105 menit/);
+assert.match(js, /counts\[code\] >= 10/);
+assert.match(js, /counts\[code\] !== 10/);
+assert.match(js, /get_published_questions/);
+assert.match(js, /rpc\("submit_attempt"/);
+assert.match(js, /p_question_ids: questions\.map/);
+assert.match(js, /subtestScores = response\.data\.subtestScores/);
+assert.doesNotMatch(js, /correct_answer/);
+assert.equal((snbt.match(/make\("/g) || []).length, 65, "local bank must retain 65 cross-subtest questions");
+assert.equal((pu.match(/\bquestion\s*:/g) || []).length, 5, "local PU bank must retain 5 questions");
+console.log("PASS: both guest and secure tryout paths provide 70 questions; authenticated scoring uses the server RPC.");
