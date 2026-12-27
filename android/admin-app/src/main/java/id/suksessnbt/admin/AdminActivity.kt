@@ -58,6 +58,10 @@ private fun AdminApp(repository: AdminRepository) {
     var data by remember { mutableStateOf(JSONObject()) }
     var editingUserId by remember { mutableStateOf<String?>(null) }
     var editingName by remember { mutableStateOf("") }
+    var editor by remember { mutableStateOf<AdminContentDraft?>(null) }
+    var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var selectedBankId by remember { mutableStateOf("") }
+    var selectedQuestions by remember { mutableStateOf(JSONArray()) }
 
     LaunchedEffect(Unit) {
         val existing = repository.currentSession()
@@ -197,7 +201,23 @@ private fun AdminApp(repository: AdminRepository) {
                             onEdit = { id, name -> editingUserId = id; editingName = name }
                         )
                         AdminTab.PROGRESS -> ProgressContent(data)
-                        AdminTab.CONTENT -> ContentContent(data)
+                        AdminTab.CONTENT -> ContentContent(
+                            data = data,
+                            selectedBankId = selectedBankId,
+                            selectedQuestions = selectedQuestions,
+                            onAdd = { type, bankId -> editor = AdminContentDraft(type = type, bankId = bankId) },
+                            onEdit = { type, item -> editor = AdminContentDraft.from(type, item) },
+                            onDelete = { type, id -> deleteTarget = type to id },
+                            onLoadQuestions = { bankId ->
+                                scope.launch {
+                                    busy = true
+                                    runCatching { repository.callAdmin("questions-list", extra = JSONObject().put("bank_id", bankId)) }
+                                        .onSuccess { result -> selectedBankId = bankId; selectedQuestions = result.optJSONArray("questions") ?: JSONArray() }
+                                        .onFailure { notice = it.message ?: "Daftar soal gagal dimuat." }
+                                    busy = false
+                                }
+                            }
+                        )
                         AdminTab.AUDIT -> AuditContent(data)
                     }
                     if (tab == AdminTab.USERS || tab == AdminTab.PROGRESS || tab == AdminTab.AUDIT) {
@@ -210,6 +230,77 @@ private fun AdminApp(repository: AdminRepository) {
                 }
             }
         }
+    }
+
+    if (editor != null) {
+        AdminContentEditor(
+            draft = editor!!,
+            onDismiss = { editor = null },
+            onSave = { draft ->
+                scope.launch {
+                    busy = true
+                    runCatching {
+                        val item = draft.toJson()
+                        repository.callAdmin(
+                            when (draft.type) {
+                                "material" -> "material-save"
+                                "bank" -> "bank-save"
+                                "question" -> "question-save"
+                                else -> "setting-save"
+                            },
+                            extra = JSONObject().put("item", item)
+                        )
+                    }.onSuccess {
+                        if (draft.type == "question") {
+                            runCatching { repository.callAdmin("questions-list", extra = JSONObject().put("bank_id", draft.bankId)) }
+                                .onSuccess { selectedQuestions = it.optJSONArray("questions") ?: JSONArray() }
+                        }
+                        editor = null
+                        notice = "Data berhasil disimpan."
+                        reload++
+                    }.onFailure { notice = it.message ?: "Data gagal disimpan." }
+                    busy = false
+                }
+            }
+        )
+    }
+
+    if (deleteTarget != null) {
+        val (type, id) = deleteTarget!!
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus data?") },
+            text = { Text("Penghapusan dilakukan melalui server dan dicatat pada audit log.") },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    scope.launch {
+                        busy = true
+                        runCatching {
+                            val key = if (type == "setting") "key" else "id"
+                            repository.callAdmin(
+                                when (type) {
+                                    "material" -> "material-delete"
+                                    "bank" -> "bank-delete"
+                                    "question" -> "question-delete"
+                                    else -> "setting-delete"
+                                },
+                                extra = JSONObject().put(key, id)
+                            )
+                        }.onSuccess {
+                            notice = "Data berhasil dihapus."
+                            if (type == "question" && selectedBankId.isNotBlank()) {
+                                runCatching { repository.callAdmin("questions-list", extra = JSONObject().put("bank_id", selectedBankId)) }
+                                    .onSuccess { selectedQuestions = it.optJSONArray("questions") ?: JSONArray() }
+                            }
+                            deleteTarget = null
+                            reload++
+                        }.onFailure { notice = it.message ?: "Data gagal dihapus." }
+                        busy = false
+                    }
+                }) { Text("Hapus", color = Color(0xFFB42318)) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+        )
     }
 
     if (editingUserId != null) {
@@ -332,29 +423,234 @@ private fun ProgressContent(data: JSONObject) {
 }
 
 @Composable
-private fun ContentContent(data: JSONObject) {
+private fun ContentContent(
+    data: JSONObject,
+    selectedBankId: String,
+    selectedQuestions: JSONArray,
+    onAdd: (String, String) -> Unit,
+    onEdit: (String, JSONObject) -> Unit,
+    onDelete: (String, String) -> Unit,
+    onLoadQuestions: (String) -> Unit
+) {
     val materials = data.optJSONArray("materials") ?: JSONArray()
     val banks = data.optJSONArray("banks") ?: JSONArray()
     val settings = data.optJSONArray("settings") ?: JSONArray()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Materi (${materials.length()})", fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Materi (${materials.length()})", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onAdd("material", "") }) { Text("Tambah") }
+        }
         for (i in 0 until materials.length()) {
             val item = materials.optJSONObject(i) ?: continue
             DataCard(item.optString("title"), item.optString("category"), "Status: ${item.optString("status")}")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onEdit("material", item) }) { Text("Edit") }
+                TextButton(onClick = { onDelete("material", item.optString("id")) }) { Text("Hapus", color = Color(0xFFB42318)) }
+            }
         }
-        Text("Bank soal (${banks.length()})", fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Bank soal (${banks.length()})", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onAdd("bank", "") }) { Text("Tambah") }
+        }
         for (i in 0 until banks.length()) {
             val item = banks.optJSONObject(i) ?: continue
             val count = item.optJSONArray("questions")?.optJSONObject(0)?.optInt("count") ?: 0
             DataCard(item.optString("title"), item.optString("subject"), "Status: ${item.optString("status")} · $count soal")
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { onEdit("bank", item) }) { Text("Edit") }
+                TextButton(onClick = { onAdd("question", item.optString("id")) }) { Text("Tambah soal") }
+                TextButton(onClick = { onLoadQuestions(item.optString("id")) }) { Text("Lihat soal") }
+                TextButton(onClick = { onDelete("bank", item.optString("id")) }) { Text("Hapus", color = Color(0xFFB42318)) }
+            }
         }
-        Text("Pengaturan (${settings.length()})", fontWeight = FontWeight.Bold)
+        if (selectedBankId.isNotBlank()) {
+            Text("Daftar soal", fontWeight = FontWeight.Bold)
+            for (i in 0 until selectedQuestions.length()) {
+                val item = selectedQuestions.optJSONObject(i) ?: continue
+                DataCard(item.optString("prompt"), item.optString("difficulty"), "Kunci: ${item.optString("correct_answer")}")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onEdit("question", item) }) { Text("Edit") }
+                    TextButton(onClick = { onDelete("question", item.optString("id")) }) { Text("Hapus", color = Color(0xFFB42318)) }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Pengaturan (${settings.length()})", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onAdd("setting", "") }) { Text("Tambah") }
+        }
         for (i in 0 until settings.length()) {
             val item = settings.optJSONObject(i) ?: continue
             DataCard(item.optString("key"), item.optString("description"), item.opt("value")?.toString().orEmpty())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onEdit("setting", item) }) { Text("Edit") }
+                TextButton(onClick = { onDelete("setting", item.optString("key")) }) { Text("Hapus", color = Color(0xFFB42318)) }
+            }
         }
-        Text("Pengelolaan tulis lengkap tersedia di Website Admin.", color = AdminMuted, fontSize = 11.sp)
     }
+}
+
+private data class AdminContentDraft(
+    val type: String,
+    val id: String = "",
+    val bankId: String = "",
+    val title: String = "",
+    val subject: String = "PU",
+    val description: String = "",
+    val category: String = "Umum",
+    val content: String = "",
+    val status: String = "draft",
+    val sortOrder: String = "0",
+    val prompt: String = "",
+    val options: String = "",
+    val correctAnswer: String = "A",
+    val explanation: String = "",
+    val difficulty: String = "medium",
+    val key: String = "",
+    val value: String = "{}"
+) {
+    fun toJson(): JSONObject {
+        val item = JSONObject()
+        when (type) {
+            "material" -> {
+                if (id.isNotBlank()) item.put("id", id)
+                item.put("title", title.trim()).put("description", description.trim())
+                    .put("category", category.trim()).put("content", content)
+                    .put("status", status.trim()).put("sort_order", sortOrder.toIntOrNull() ?: 0)
+            }
+            "bank" -> {
+                if (id.isNotBlank()) item.put("id", id)
+                item.put("title", title.trim()).put("subject", subject.trim().uppercase())
+                    .put("description", description.trim()).put("status", status.trim())
+            }
+            "question" -> {
+                if (id.isNotBlank()) item.put("id", id)
+                val choices = JSONArray()
+                options.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { choices.put(it) }
+                item.put("bank_id", bankId).put("prompt", prompt.trim()).put("options", choices)
+                    .put("correct_answer", correctAnswer.trim().uppercase())
+                    .put("explanation", explanation.trim()).put("difficulty", difficulty.trim())
+                    .put("sort_order", sortOrder.toIntOrNull() ?: 0)
+            }
+            else -> {
+                if (id.isNotBlank()) item.put("original_key", id)
+                item.put("key", key.trim()).put("description", description.trim()).put("value", JSONObject(value))
+            }
+        }
+        return item
+    }
+
+    companion object {
+        fun from(type: String, item: JSONObject): AdminContentDraft {
+            val options = item.optJSONArray("options") ?: JSONArray()
+            val optionLines = (0 until options.length()).map { options.optString(it) }.joinToString("\\n")
+            return AdminContentDraft(
+                type = type,
+                id = if (type == "setting") item.optString("key") else item.optString("id"),
+                bankId = item.optString("bank_id"),
+                title = item.optString("title"),
+                subject = item.optString("subject", "PU"),
+                description = item.optString("description"),
+                category = item.optString("category", "Umum"),
+                content = item.optString("content"),
+                status = item.optString("status", "draft"),
+                sortOrder = item.optInt("sort_order").toString(),
+                prompt = item.optString("prompt"),
+                options = optionLines,
+                correctAnswer = item.optString("correct_answer", "A"),
+                explanation = item.optString("explanation"),
+                difficulty = item.optString("difficulty", "medium"),
+                key = item.optString("key"),
+                value = item.opt("value")?.toString() ?: "{}"
+            )
+        }
+    }
+}
+
+@Composable
+private fun AdminContentEditor(
+    draft: AdminContentDraft,
+    onDismiss: () -> Unit,
+    onSave: (AdminContentDraft) -> Unit
+) {
+    var title by remember(draft) { mutableStateOf(draft.title) }
+    var subject by remember(draft) { mutableStateOf(draft.subject) }
+    var description by remember(draft) { mutableStateOf(draft.description) }
+    var category by remember(draft) { mutableStateOf(draft.category) }
+    var content by remember(draft) { mutableStateOf(draft.content) }
+    var status by remember(draft) { mutableStateOf(draft.status) }
+    var sortOrder by remember(draft) { mutableStateOf(draft.sortOrder) }
+    var prompt by remember(draft) { mutableStateOf(draft.prompt) }
+    var options by remember(draft) { mutableStateOf(draft.options) }
+    var answer by remember(draft) { mutableStateOf(draft.correctAnswer) }
+    var explanation by remember(draft) { mutableStateOf(draft.explanation) }
+    var difficulty by remember(draft) { mutableStateOf(draft.difficulty) }
+    var key by remember(draft) { mutableStateOf(draft.key) }
+    var value by remember(draft) { mutableStateOf(draft.value) }
+    val heading = when (draft.type) {
+        "material" -> "Materi"
+        "bank" -> "Bank soal"
+        "question" -> "Soal"
+        else -> "Pengaturan"
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text((if (draft.id.isBlank()) "Tambah " else "Edit ") + heading) },
+        text = {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (draft.type) {
+                    "material" -> {
+                        OutlinedTextField(title, { title = it }, label = { Text("Judul") })
+                        OutlinedTextField(category, { category = it }, label = { Text("Kategori") })
+                        OutlinedTextField(description, { description = it }, label = { Text("Deskripsi") })
+                        OutlinedTextField(content, { content = it }, label = { Text("Konten") }, minLines = 4)
+                        OutlinedTextField(status, { status = it }, label = { Text("Status (draft/published/archived)") })
+                        OutlinedTextField(sortOrder, { sortOrder = it }, label = { Text("Urutan") })
+                    }
+                    "bank" -> {
+                        OutlinedTextField(title, { title = it }, label = { Text("Judul bank") })
+                        OutlinedTextField(subject, { subject = it }, label = { Text("Subtes: PU, PPU, PBM, PK, PM, LI, LE") })
+                        OutlinedTextField(description, { description = it }, label = { Text("Deskripsi") })
+                        OutlinedTextField(status, { status = it }, label = { Text("Status (draft/published/archived)") })
+                    }
+                    "question" -> {
+                        Text("Bank ID: ${draft.bankId}", fontSize = 10.sp, color = AdminMuted)
+                        OutlinedTextField(prompt, { prompt = it }, label = { Text("Pertanyaan") }, minLines = 3)
+                        OutlinedTextField(options, { options = it }, label = { Text("Opsi, satu per baris") }, minLines = 4)
+                        OutlinedTextField(answer, { answer = it }, label = { Text("Kunci jawaban (A-H)") })
+                        OutlinedTextField(explanation, { explanation = it }, label = { Text("Pembahasan") }, minLines = 3)
+                        OutlinedTextField(difficulty, { difficulty = it }, label = { Text("Kesulitan (easy/medium/hard)") })
+                        OutlinedTextField(sortOrder, { sortOrder = it }, label = { Text("Urutan") })
+                    }
+                    else -> {
+                        OutlinedTextField(key, { key = it }, label = { Text("Kunci pengaturan") })
+                        OutlinedTextField(description, { description = it }, label = { Text("Deskripsi") })
+                        OutlinedTextField(value, { value = it }, label = { Text("Nilai JSON") }, minLines = 4)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val updated = draft.copy(
+                        title = title, subject = subject, description = description, category = category,
+                        content = content, status = status, sortOrder = sortOrder, prompt = prompt,
+                        options = options, correctAnswer = answer, explanation = explanation,
+                        difficulty = difficulty, key = key, value = value
+                    )
+                    runCatching { updated.toJson() }
+                        .onSuccess { onSave(updated) }
+                        .onFailure { /* Keep the editor open; the user can correct invalid JSON. */ }
+                },
+                enabled = when (draft.type) {
+                    "material", "bank" -> title.isNotBlank()
+                    "question" -> prompt.isNotBlank() && options.lineSequence().count { it.isNotBlank() } in 2..8 && answer.isNotBlank() && draft.bankId.isNotBlank()
+                    else -> key.isNotBlank() && value.isNotBlank()
+                }
+            ) { Text("Simpan") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } }
+    )
 }
 
 @Composable
