@@ -116,6 +116,25 @@ class AdminRepository(context: Context) {
         }
     }
 
+    suspend fun callDeviceFiles(action: String, extra: JSONObject = JSONObject()): JSONObject {
+        fun payload(): JSONObject {
+            val body = JSONObject().put("action", action)
+            val keys = extra.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                body.put(key, extra.get(key))
+            }
+            return body
+        }
+        return try {
+            JSONObject(request("functions/v1/device-files", "POST", payload()))
+        } catch (error: AdminApiException) {
+            if (error.status != 401) throw error
+            refreshSession()
+            JSONObject(request("functions/v1/device-files", "POST", payload()))
+        }
+    }
+
     suspend fun verifyAdmin(): JSONObject {
         val response = callAdmin("overview")
         if (response.has("error")) throw IOException(response.optString("error"))
