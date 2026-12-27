@@ -1,6 +1,10 @@
 package id.suksessnbt.admin
 
 import android.os.Bundle
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -46,6 +50,57 @@ private enum class AdminTab(val title: String, val action: String) {
 @Composable
 private fun AdminApp(repository: AdminRepository) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var exportContent by remember { mutableStateOf("") }
+    val importQuestionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null && selectedBankId.isNotBlank()) {
+            scope.launch {
+                busy = true
+                runCatching {
+                    val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: throw IllegalStateException("File tidak dapat dibaca.")
+                    val questions = JSONArray(raw)
+                    if (questions.length() !in 1..200) throw IllegalArgumentException("File harus berisi 1–200 soal.")
+                    val parsed = (0 until questions.length()).map { index ->
+                        val item = questions.optJSONObject(index) ?: throw IllegalArgumentException("Soal ke-${index + 1} harus berupa objek JSON.")
+                        val prompt = item.optString("prompt").trim()
+                        val options = item.optJSONArray("options") ?: throw IllegalArgumentException("Opsi soal ke-${index + 1} tidak valid.")
+                        val answer = item.optString("correct_answer").trim()
+                        if (prompt.isBlank() || options.length() !in 2..8 || answer.isBlank()) {
+                            throw IllegalArgumentException("Soal ke-${index + 1} belum lengkap.")
+                        }
+                        item
+                    }
+                    var saved = 0
+                    parsed.forEachIndexed { index, item ->
+                        try {
+                            val payload = JSONObject(item.toString()).put("bank_id", selectedBankId)
+                            payload.remove("id")
+                            repository.callAdmin("question-save", extra = JSONObject().put("item", payload))
+                            saved++
+                        } catch (error: Exception) {
+                            throw IllegalStateException("$saved soal tersimpan; impor berhenti pada soal ke-${index + 1}: ${error.message}")
+                        }
+                    }
+                    saved
+                }.onSuccess { count ->
+                    notice = "$count soal berhasil diimpor."
+                    val result = repository.callAdmin("questions-list", extra = JSONObject().put("bank_id", selectedBankId))
+                    selectedQuestions = result.optJSONArray("questions") ?: JSONArray()
+                }.onFailure { notice = it.message ?: "Impor soal gagal." }
+                busy = false
+            }
+        }
+    }
+    val exportQuestionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(exportContent.toByteArray(Charsets.UTF_8)) }
+                    ?: throw IllegalStateException("File tujuan tidak dapat ditulis.")
+            }.onSuccess { notice = "Ekspor soal berhasil disimpan." }
+                .onFailure { notice = it.message ?: "Ekspor soal gagal." }
+        }
+    }
     var session by remember { mutableStateOf<AdminSession?>(null) }
     var sessionChecked by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
@@ -208,6 +263,23 @@ private fun AdminApp(repository: AdminRepository) {
                             onAdd = { type, bankId -> editor = AdminContentDraft(type = type, bankId = bankId) },
                             onEdit = { type, item -> editor = AdminContentDraft.from(type, item) },
                             onDelete = { type, id -> deleteTarget = type to id },
+                            onImportQuestions = { if (selectedBankId.isNotBlank()) importQuestionsLauncher.launch(arrayOf("application/json")) },
+                            onExportQuestions = {
+                                if (selectedQuestions.length() == 0) notice = "Pilih bank soal yang sudah berisi soal."
+                                else {
+                                    val exported = JSONArray()
+                                    for (index in 0 until selectedQuestions.length()) {
+                                        val item = selectedQuestions.optJSONObject(index) ?: continue
+                                        val copy = JSONObject()
+                                        listOf("prompt", "options", "correct_answer", "explanation", "difficulty", "sort_order").forEach { key ->
+                                            if (item.has(key)) copy.put(key, item.get(key))
+                                        }
+                                        exported.put(copy)
+                                    }
+                                    exportContent = exported.toString(2)
+                                    exportQuestionsLauncher.launch("soal-snbt.json")
+                                }
+                            },
                             onLoadQuestions = { bankId ->
                                 scope.launch {
                                     busy = true
@@ -430,6 +502,8 @@ private fun ContentContent(
     onAdd: (String, String) -> Unit,
     onEdit: (String, JSONObject) -> Unit,
     onDelete: (String, String) -> Unit,
+    onImportQuestions: () -> Unit,
+    onExportQuestions: () -> Unit,
     onLoadQuestions: (String) -> Unit
 ) {
     val materials = data.optJSONArray("materials") ?: JSONArray()
@@ -464,7 +538,13 @@ private fun ContentContent(
             }
         }
         if (selectedBankId.isNotBlank()) {
-            Text("Daftar soal", fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Daftar soal", fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onImportQuestions) { Text("Impor JSON") }
+                    TextButton(onClick = onExportQuestions) { Text("Ekspor JSON") }
+                }
+            }
             for (i in 0 until selectedQuestions.length()) {
                 val item = selectedQuestions.optJSONObject(i) ?: continue
                 DataCard(item.optString("prompt"), item.optString("difficulty"), "Kunci: ${item.optString("correct_answer")}")
