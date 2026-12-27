@@ -586,6 +586,7 @@ private fun AdminContentEditor(
     var difficulty by remember(draft) { mutableStateOf(draft.difficulty) }
     var key by remember(draft) { mutableStateOf(draft.key) }
     var value by remember(draft) { mutableStateOf(draft.value) }
+    var validationError by remember(draft) { mutableStateOf("") }
     val heading = when (draft.type) {
         "material" -> "Materi"
         "bank" -> "Bank soal"
@@ -624,8 +625,11 @@ private fun AdminContentEditor(
                     else -> {
                         OutlinedTextField(key, { key = it }, label = { Text("Kunci pengaturan") })
                         OutlinedTextField(description, { description = it }, label = { Text("Deskripsi") })
-                        OutlinedTextField(value, { value = it }, label = { Text("Nilai JSON") }, minLines = 4)
+                        OutlinedTextField(value, { value = it; validationError = "" }, label = { Text("Nilai JSON") }, minLines = 4)
                     }
+                }
+                if (validationError.isNotBlank()) {
+                    Text(validationError, color = Color(0xFFB42318), fontSize = 12.sp)
                 }
             }
         },
@@ -639,8 +643,8 @@ private fun AdminContentEditor(
                         difficulty = difficulty, key = key, value = value
                     )
                     runCatching { updated.toJson() }
-                        .onSuccess { onSave(updated) }
-                        .onFailure { /* Keep the editor open; the user can correct invalid JSON. */ }
+                        .onSuccess { validationError = ""; onSave(updated) }
+                        .onFailure { validationError = "Nilai pengaturan harus berupa JSON yang valid." }
                 },
                 enabled = when (draft.type) {
                     "material", "bank" -> title.isNotBlank()
