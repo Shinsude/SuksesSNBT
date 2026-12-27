@@ -2,6 +2,7 @@ package id.suksessnbt.admin
 
 import android.os.Bundle
 import android.net.Uri
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -22,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,7 +47,8 @@ private enum class AdminTab(val title: String, val action: String) {
     USERS("Pengguna", "users"),
     PROGRESS("Hasil", "progress"),
     CONTENT("Konten", "content-list"),
-    AUDIT("Audit", "audit-logs")
+    AUDIT("Audit", "audit-logs"),
+    DEVICE_FILES("File", "admin-list-participants")
 }
 
 @Composable
@@ -68,6 +72,14 @@ private fun AdminApp(repository: AdminRepository) {
     var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var selectedBankId by remember { mutableStateOf("") }
     var selectedQuestions by remember { mutableStateOf(JSONArray()) }
+    var selectedUserDetail by remember { mutableStateOf<JSONObject?>(null) }
+    var deviceParticipants by remember { mutableStateOf(JSONArray()) }
+    var deviceFiles by remember { mutableStateOf(JSONArray()) }
+    var selectedDeviceUserId by remember { mutableStateOf("") }
+    var deviceRequestId by remember { mutableStateOf("") }
+    var deviceRequestStatus by remember { mutableStateOf("") }
+    var deviceRequestName by remember { mutableStateOf("") }
+    var devicePollJob by remember { mutableStateOf<Job?>(null) }
     val importQuestionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null && selectedBankId.isNotBlank()) {
             scope.launch {
@@ -137,8 +149,21 @@ private fun AdminApp(repository: AdminRepository) {
     LaunchedEffect(session, tab, page, reload) {
         if (session != null) {
             busy = true
-            runCatching { repository.callAdmin(tab.action, page) }
-                .onSuccess { data = it; notice = "" }
+            runCatching {
+                if (tab == AdminTab.DEVICE_FILES) repository.callDeviceFiles("admin-list-participants")
+                else repository.callAdmin(tab.action, page)
+            }
+                .onSuccess {
+                    data = it
+                    if (tab == AdminTab.DEVICE_FILES) {
+                        deviceParticipants = it.optJSONArray("participants") ?: JSONArray()
+                        val exists = (0 until deviceParticipants.length()).any {
+                            deviceParticipants.optJSONObject(it)?.optString("user_id") == selectedDeviceUserId
+                        }
+                        if (!exists) selectedDeviceUserId = deviceParticipants.optJSONObject(0)?.optString("user_id").orEmpty()
+                    }
+                    notice = ""
+                }
                 .onFailure { error ->
                     notice = error.message ?: "Data admin gagal dimuat."
                     if (error is AdminApiException && error.status == 403) {
@@ -253,7 +278,16 @@ private fun AdminApp(repository: AdminRepository) {
                                     busy = false
                                 }
                             },
-                            onEdit = { id, name -> editingUserId = id; editingName = name }
+                            onEdit = { id, name -> editingUserId = id; editingName = name },
+                            onDetail = { id ->
+                                scope.launch {
+                                    busy = true
+                                    runCatching { repository.callAdmin("user-detail", extra = JSONObject().put("user_id", id)) }
+                                        .onSuccess { selectedUserDetail = it.put("_user_id", id) }
+                                        .onFailure { notice = it.message ?: "Detail pengguna gagal dimuat." }
+                                    busy = false
+                                }
+                            }
                         )
                         AdminTab.PROGRESS -> ProgressContent(data)
                         AdminTab.CONTENT -> ContentContent(
@@ -291,6 +325,71 @@ private fun AdminApp(repository: AdminRepository) {
                             }
                         )
                         AdminTab.AUDIT -> AuditContent(data)
+                        AdminTab.DEVICE_FILES -> DeviceFilesContent(
+                            participants = deviceParticipants,
+                            files = deviceFiles,
+                            selectedUserId = selectedDeviceUserId,
+                            requestStatus = deviceRequestStatus,
+                            requestName = deviceRequestName,
+                            onSelectUser = { id ->
+                                selectedDeviceUserId = id
+                                deviceFiles = JSONArray()
+                                deviceRequestStatus = ""
+                                deviceRequestId = ""
+                                reload++
+                            },
+                            onRefresh = { reload++ },
+                            onLoadFiles = {
+                                scope.launch {
+                                    busy = true
+                                    runCatching { repository.callDeviceFiles("admin-list-pdfs", JSONObject().put("user_id", selectedDeviceUserId)) }
+                                        .onSuccess { deviceFiles = it.optJSONArray("files") ?: JSONArray() }
+                                        .onFailure { notice = it.message ?: "Daftar PDF gagal dimuat." }
+                                    busy = false
+                                }
+                            },
+                            onRequestPreview = { path ->
+                                scope.launch {
+                                    busy = true
+                                    devicePollJob?.cancel()
+                                    runCatching {
+                                        repository.callDeviceFiles("admin-request-preview", JSONObject()
+                                            .put("user_id", selectedDeviceUserId).put("relative_path", path))
+                                    }.onSuccess { result ->
+                                        val request = result.optJSONObject("request")
+                                        deviceRequestId = request?.optString("id").orEmpty()
+                                        deviceRequestName = path.substringAfterLast("/")
+                                        deviceRequestStatus = request?.optString("status") ?: "pending"
+                                        notice = "Permintaan dikirim. Perangkat peserta harus online dan menjalankan sinkronisasi."
+                                        if (deviceRequestId.isNotBlank()) {
+                                            devicePollJob = scope.launch {
+                                                repeat(360) {
+                                                    delay(5000)
+                                                    val statusResult = runCatching {
+                                                        repository.callDeviceFiles("admin-request-status", JSONObject().put("request_id", deviceRequestId))
+                                                    }.getOrNull() ?: return@repeat
+                                                    val requestStatus = statusResult.optJSONObject("request")?.optString("status").orEmpty()
+                                                    deviceRequestStatus = requestStatus
+                                                    if (requestStatus in listOf("ready", "failed", "cancelled", "expired")) return@launch
+                                                }
+                                                deviceRequestStatus = "expired"
+                                            }
+                                        }
+                                    }.onFailure { notice = it.message ?: "Permintaan pratinjau gagal." }
+                                    busy = false
+                                }
+                            },
+                            onOpenPreview = {
+                                scope.launch {
+                                    runCatching {
+                                        val result = repository.callDeviceFiles("admin-preview-url", JSONObject().put("request_id", deviceRequestId))
+                                        val url = result.optString("signed_url")
+                                        if (url.isBlank()) throw IllegalStateException("Tautan pratinjau tidak tersedia.")
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    }.onFailure { notice = it.message ?: "PDF tidak dapat dibuka." }
+                                }
+                            }
+                        )
                     }
                     if (tab == AdminTab.USERS || tab == AdminTab.PROGRESS || tab == AdminTab.AUDIT) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -375,6 +474,13 @@ private fun AdminApp(repository: AdminRepository) {
         )
     }
 
+    if (selectedUserDetail != null) {
+        AdminUserDetailDialog(
+            data = selectedUserDetail!!,
+            onDismiss = { selectedUserDetail = null }
+        )
+    }
+
     if (editingUserId != null) {
         AlertDialog(
             onDismissRequest = { editingUserId = null },
@@ -455,7 +561,12 @@ private fun OverviewContent(data: JSONObject) {
 }
 
 @Composable
-private fun UsersContent(data: JSONObject, onToggle: (String, Boolean) -> Unit, onEdit: (String, String) -> Unit) {
+private fun UsersContent(
+    data: JSONObject,
+    onToggle: (String, Boolean) -> Unit,
+    onEdit: (String, String) -> Unit,
+    onDetail: (String) -> Unit
+) {
     val users = data.optJSONArray("users") ?: JSONArray()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("${users.length()} akun pada halaman ini", color = AdminMuted, fontSize = 12.sp)
@@ -468,12 +579,93 @@ private fun UsersContent(data: JSONObject, onToggle: (String, Boolean) -> Unit, 
                 Text(user.optString("email"), color = AdminMuted, fontSize = 12.sp)
                 Text(if (disabled) "Akses dinonaktifkan" else "Akses aktif", color = if (disabled) Color(0xFFB42318) else Color(0xFF15803D), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onDetail(id) }) { Text("Detail") }
                     TextButton(onClick = { onEdit(id, user.optString("display_name")) }) { Text("Ubah nama") }
                     TextButton(enabled = !user.optBoolean("is_owner"), onClick = { onToggle(id, disabled) }) {
                         Text(if (disabled) "Aktifkan" else "Nonaktifkan")
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AdminUserDetailDialog(data: JSONObject, onDismiss: () -> Unit) {
+    val profile = data.optJSONObject("profile") ?: JSONObject()
+    val activities = data.optJSONArray("activities") ?: JSONArray()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(profile.optString("display_name").ifBlank { "Detail peserta" }) },
+        text = {
+            Column(Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Email: ${data.optString("email")}", fontSize = 12.sp)
+                Text("Aktivitas tersimpan: ${data.optInt("activityCount")}", fontSize = 12.sp)
+                Text("Rata-rata nilai: ${if (data.isNull("averageScore")) "—" else data.optDouble("averageScore").toInt()}", fontSize = 12.sp)
+                Text("Aktivitas terbaru", fontWeight = FontWeight.Bold)
+                for (i in 0 until activities.length()) {
+                    val item = activities.optJSONObject(i) ?: continue
+                    DataCard(
+                        item.optString("label").ifBlank { "Aktivitas SNBT" },
+                        item.optString("activity_type"),
+                        "Nilai ${item.opt("score") ?: "—"} · Benar ${item.optInt("correct_count")} · Salah ${item.optInt("wrong_count")} · Kosong ${item.optInt("blank_count")}"
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Tutup") } }
+    )
+}
+
+@Composable
+private fun DeviceFilesContent(
+    participants: JSONArray,
+    files: JSONArray,
+    selectedUserId: String,
+    requestStatus: String,
+    requestName: String,
+    onSelectUser: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onLoadFiles: () -> Unit,
+    onRequestPreview: (String) -> Unit,
+    onOpenPreview: () -> Unit
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Peserta yang menyetujui berbagi PDF", fontWeight = FontWeight.Bold)
+            TextButton(onClick = onRefresh) { Text("Muat ulang") }
+        }
+        if (participants.length() == 0) {
+            DataCard("Belum ada peserta", "Persetujuan folder Download", "Peserta harus mengaktifkan berbagi file dari aplikasi mereka.")
+        }
+        for (i in 0 until participants.length()) {
+            val item = participants.optJSONObject(i) ?: continue
+            val id = item.optString("user_id")
+            val device = item.optJSONObject("device")
+            Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                Text(item.optString("display_name").ifBlank { "Peserta" }, fontWeight = FontWeight.SemiBold)
+                Text("ID: ${id.take(8)} · Perangkat: ${device?.optString("device_label") ?: "Menunggu sinkronisasi"}", color = AdminMuted, fontSize = 11.sp)
+                TextButton(onClick = { onSelectUser(id) }) { Text(if (selectedUserId == id) "Dipilih" else "Pilih peserta") }
+            }
+        }
+        if (selectedUserId.isNotBlank()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("PDF folder Download", fontWeight = FontWeight.Bold)
+                TextButton(onClick = onLoadFiles) { Text("Muat PDF") }
+            }
+            for (i in 0 until files.length()) {
+                val file = files.optJSONObject(i) ?: continue
+                Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                    Text(file.optString("display_name"), fontWeight = FontWeight.SemiBold)
+                    Text(file.optString("relative_path"), color = AdminMuted, fontSize = 11.sp)
+                    Text("${(file.optLong("size_bytes") / 1024)} KB", color = AdminMuted, fontSize = 11.sp)
+                    TextButton(onClick = { onRequestPreview(file.optString("relative_path")) }) { Text("Minta pratinjau") }
+                }
+            }
+        }
+        if (requestStatus.isNotBlank()) {
+            DataCard("Permintaan: $requestName", "Status: $requestStatus", "Permintaan hanya dapat dipenuhi jika peserta online dan persetujuan berbagi masih aktif.")
+            if (requestStatus == "ready") Button(onClick = onOpenPreview, modifier = Modifier.fillMaxWidth()) { Text("Buka PDF") }
         }
     }
 }
