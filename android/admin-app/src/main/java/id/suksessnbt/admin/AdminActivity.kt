@@ -52,6 +52,22 @@ private fun AdminApp(repository: AdminRepository) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var exportContent by remember { mutableStateOf("") }
+    var session by remember { mutableStateOf<AdminSession?>(null) }
+    var sessionChecked by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
+    var tab by remember { mutableStateOf(AdminTab.OVERVIEW) }
+    var page by remember { mutableIntStateOf(1) }
+    var reload by remember { mutableIntStateOf(0) }
+    var data by remember { mutableStateOf(JSONObject()) }
+    var editingUserId by remember { mutableStateOf<String?>(null) }
+    var editingName by remember { mutableStateOf("") }
+    var editor by remember { mutableStateOf<AdminContentDraft?>(null) }
+    var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var selectedBankId by remember { mutableStateOf("") }
+    var selectedQuestions by remember { mutableStateOf(JSONArray()) }
     val importQuestionsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null && selectedBankId.isNotBlank()) {
             scope.launch {
@@ -101,22 +117,6 @@ private fun AdminApp(repository: AdminRepository) {
                 .onFailure { notice = it.message ?: "Ekspor soal gagal." }
         }
     }
-    var session by remember { mutableStateOf<AdminSession?>(null) }
-    var sessionChecked by remember { mutableStateOf(false) }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var notice by remember { mutableStateOf("") }
-    var tab by remember { mutableStateOf(AdminTab.OVERVIEW) }
-    var page by remember { mutableIntStateOf(1) }
-    var reload by remember { mutableIntStateOf(0) }
-    var data by remember { mutableStateOf(JSONObject()) }
-    var editingUserId by remember { mutableStateOf<String?>(null) }
-    var editingName by remember { mutableStateOf("") }
-    var editor by remember { mutableStateOf<AdminContentDraft?>(null) }
-    var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var selectedBankId by remember { mutableStateOf("") }
-    var selectedQuestions by remember { mutableStateOf(JSONArray()) }
 
     LaunchedEffect(Unit) {
         val existing = repository.currentSession()
