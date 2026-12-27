@@ -128,9 +128,9 @@ jobs:
           set -euo pipefail
           gh release create "$RELEASE_TAG" \
             android/app/build/outputs/apk/release/app-release.apk#SuksesSNBT-$RELEASE_TAG.apk \
-            android/app/build/outputs/apk/release/SHA256SUMS.txt \
+            android/app/build/outputs/apk/release/SHA256SUMS.txt#SuksesSNBT-$RELEASE_TAG-SHA256SUMS.txt \
             android/admin-app/build/outputs/apk/release/admin-app-release.apk#SuksesSNBT-Admin-$RELEASE_TAG.apk \
-            android/admin-app/build/outputs/apk/release/SHA256SUMS.txt \
+            android/admin-app/build/outputs/apk/release/SHA256SUMS.txt#SuksesSNBT-Admin-$RELEASE_TAG-SHA256SUMS.txt \
             --title "SuksesSNBT $RELEASE_TAG" \
             --generate-notes
 
