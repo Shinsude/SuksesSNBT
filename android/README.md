@@ -63,6 +63,6 @@ The Android project now contains two native Kotlin/Jetpack Compose applications:
 
 The Admin application authenticates with Supabase Auth, then calls the production admin-api Edge Function. The server verifies the bearer token and trusted app_metadata admin role before returning data. The app stores refresh/access tokens in EncryptedSharedPreferences, prevents screenshots with FLAG_SECURE, and does not include a service-role key or WebView.
 
-The first Admin APK baseline includes dashboard metrics, participant list and access/profile controls, progress history, content inventory, and audit log viewing. Full content authoring/bulk import and tryout scheduling remain on the Website Admin until native equivalents are implemented.
+The native Admin APK includes dashboard metrics, participant list and access/profile controls, progress history, audit-log views, and server-backed create/edit/delete workflows for learning materials, question banks, questions, and app settings. The question editor validates option counts and delegates answer consistency checks to the server. Bulk import/export, tryout scheduling, and device-file administration remain on the Website Admin.
 
 Debug artifacts are separate from production-signed releases. The release workflow builds both packages with the same original release keystore. The participant updater only recognizes assets named SuksesSNBT-vMAJOR.MINOR.PATCH.apk and ignores the Admin APK.
