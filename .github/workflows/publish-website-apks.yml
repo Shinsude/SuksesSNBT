@@ -1,0 +1,71 @@
+name: Publish Android APKs to Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-website-apks.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-website-apks
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Copy verified APKs into public website downloads
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download latest successful native Android build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SOURCE_BRANCH="feat/native-admin-apk-2026-12-26"
+          SOURCE_RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --branch "$SOURCE_BRANCH" --workflow "Build Native Android APK" --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          test -n "$SOURCE_RUN_ID" && test "$SOURCE_RUN_ID" != "null"
+          echo "Using successful Android build run: $SOURCE_RUN_ID"
+          mkdir -p "$RUNNER_TEMP/apks"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/apks"
+          USER_APK="$(find "$RUNNER_TEMP/apks" -type f -name 'app-debug.apk' -print -quit)"
+          ADMIN_APK="$(find "$RUNNER_TEMP/apks" -type f -name 'admin-app-debug.apk' -print -quit)"
+          test -s "$USER_APK"
+          test -s "$ADMIN_APK"
+          mkdir -p downloads
+          cp "$USER_APK" downloads/suksessnbt-user-debug.apk
+          cp "$ADMIN_APK" downloads/suksessnbt-admin-debug.apk
+          sha256sum downloads/*.apk > downloads/SHA256SUMS.txt
+          {
+            echo "SOURCE_RUN_ID=$SOURCE_RUN_ID"
+            echo "USER_APK=$USER_APK"
+            echo "ADMIN_APK=$ADMIN_APK"
+          } >> "$GITHUB_ENV"
+
+      - name: Commit APK files for Vercel static hosting
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/suksessnbt-user-debug.apk downloads/suksessnbt-admin-debug.apk downloads/SHA256SUMS.txt
+          if git diff --cached --quiet; then
+            echo "Website APK files are already up to date."
+            exit 0
+          fi
+          git commit -m "Publish native Android debug APKs to website"
+          git push origin HEAD:main
+
+      - name: Report website download paths
+        run: |
+          echo "Student APK: https://suksessnbt.vercel.app/downloads/suksessnbt-user-debug.apk"
+          echo "Admin APK: https://suksessnbt.vercel.app/downloads/suksessnbt-admin-debug.apk"
+          echo "Source build run: $SOURCE_RUN_ID"
