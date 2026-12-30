@@ -3,11 +3,11 @@
 **Canonical source:** `MAEOS_v0.1_foundation.zip` supplied by the project owner  
 **Version:** 0.1.0 — Foundation  
 **Operating model:** ChatGPT-centered, universal, modular  
-**Import status:** Catalogued; individual source files are not yet mirrored in this repository.
+**Import status:** 26/26 Markdown files mirrored; source blob hashes match the supplied ZIP.
 
 ## Purpose
 
-This inventory preserves the exact structure of the supplied foundation and prevents the SNBT-specific operating layer from being mistaken for the complete MAEOS package. The supplied ZIP remains the canonical source until every file is imported and checked against its source.
+This inventory preserves the exact structure of the supplied foundation and prevents the SNBT-specific operating layer from being mistaken for the complete MAEOS package. Canonical files are stored under `docs/MAEOS/foundation/`; project-specific adaptations remain in the parent `docs/MAEOS/` directory.
 
 ## Source inventory (26 Markdown files)
 
@@ -40,15 +40,19 @@ This inventory preserves the exact structure of the supplied foundation and prev
 | 25 | `09_KNOWLEDGE/DECISION_LOG.md` | Decision log |
 | 26 | `10_ROADMAP/IMPLEMENTATION_ROADMAP.md` | Implementation roadmap |
 
-## Import acceptance criteria
+## Import verification
 
-- [ ] All 26 source files are mirrored under a dedicated MAEOS foundation directory.
-- [ ] Each mirrored file is compared with the supplied source; no silent edits.
-- [ ] Project-specific adaptations remain separate from canonical source files.
-- [ ] Relative links and directory structure are validated.
-- [ ] Version and source provenance are recorded.
-- [ ] The import is reviewed through a pull request and does not touch production code.
+- [x] All 26 source files mirrored under `docs/MAEOS/foundation/`.
+- [x] All 26 Git blob SHA-1 values match the source files extracted from the supplied ZIP.
+- [x] Project-specific adaptations remain separate from canonical source files.
+- [x] Directory structure and file paths verified against the source inventory.
+- [x] Version and source provenance recorded.
+- [ ] Pull request reviewed and merged into the integration branch.
+
+## Source issue retained for review
+
+The supplied source `README.md` quick-start step 6 links to `07_WORKFLOWS/00_PROJECT_ONBOARDING.md`, while the actual directory and directory map identify the workflow directory as `05_WORKFLOWS/`. The canonical copy is intentionally unchanged to preserve source fidelity. Resolve this as a separately reviewed source correction rather than silently changing the imported original.
 
 ## Governance
 
-The five files already merged under `docs/MAEOS/` are the SNBT-specific adaptation layer. They do not count as the 26-file canonical import. Do not mark the foundation import complete until every checkbox above has evidence.
+The five files in the parent `docs/MAEOS/` directory are the SNBT-specific adaptation layer. They are separate from the 26 canonical source files and should be updated only when the SNBT operating model requires project-specific changes.
