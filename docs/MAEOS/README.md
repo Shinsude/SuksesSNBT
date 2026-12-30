@@ -2,46 +2,46 @@
 
 **Baseline:** MAEOS v0.1.0 Foundation  
 **Project:** Sukses SNBT Learning Center  
-**Status:** Integration proposal on a feature branch  
+**Status:** SNBT operating layer merged to the integration branch; foundation inventory and operating register are in a follow-up PR  
 **Cost policy:** Zero additional cost
 
-MAEOS (Master AI Engineering OS) is the engineering operating framework for coordinating planning, implementation, review, QA, security, release readiness, and evidence across the SNBT Learning Center workstreams.
+MAEOS (Master AI Engineering OS) coordinates planning, implementation, review, QA, security, release readiness, and evidence across SNBT Learning Center workstreams.
 
-## Scope
+## Scope and truth rules
 
 This repository is the source of truth for project code and committed engineering evidence. MAEOS documents how work is planned and verified; it does not create autonomous background agents or grant new external permissions.
 
-## Operating rules
-
-1. Inspect the current repository and project context before changing code.
-2. Preserve existing behavior unless the task explicitly requires a change.
-3. Make the smallest coherent, reversible change.
-4. Separate verified facts, assumptions, and recommendations.
-5. Never claim a test, deployment, integration, or audit passed without evidence.
-6. Do not expose secrets, service-role keys, personal data, or credentials.
-7. Do not merge to `main`, deploy production, alter production data, or change permissions without explicit approval.
-8. Keep project work on feature/integration branches and submit a reviewable PR.
-9. Use available GitHub, Supabase, Vercel, and local/open-source facilities; do not add paid services.
-10. Record meaningful decisions, risks, test results, and blockers in repository documentation.
+- Inspect repository and project context before changing code.
+- Preserve existing behavior and make the smallest coherent, reversible change.
+- Separate verified facts, assumptions, and recommendations.
+- Never claim a test, deployment, integration, or audit passed without evidence.
+- Protect secrets, personal data, production data, and credentials.
+- Do not merge to `main`, deploy production, alter production data, or change permissions without explicit approval.
+- Use available facilities and open-source tools; do not add paid services.
+- Record meaningful decisions, risks, test results, and blockers.
 
 ## Evidence statuses
 
 - **VERIFIED** — confirmed by authoritative tool output or reproducible test evidence.
 - **PARTIALLY VERIFIED** — some acceptance criteria have evidence; others remain open.
 - **NOT VERIFIED** — not yet checked or no authoritative evidence is available.
-- **BLOCKED** — cannot proceed because a dependency, permission, approval, or free-tier limit prevents it.
+- **BLOCKED** — a dependency, permission, approval, or free-tier limit prevents progress.
 
-## Documents
+## Project-specific documents
 
 - [SNBT project charter](SNBT_PROJECT_CHARTER.md)
 - [Agent responsibility matrix](AGENT_ASSIGNMENTS.md)
 - [Zero-additional-cost policy](ZERO_COST_POLICY.md)
 - [Delivery and verification workflow](DELIVERY_WORKFLOW.md)
+- [Canonical MAEOS foundation source inventory](FOUNDATION_SOURCE_INVENTORY.md)
+- [SNBT operating and integration register](OPERATING_REGISTER.md)
 
-## Relationship to MAEOS foundation
+## Relationship to the canonical foundation
 
-The source package defines the universal constitution, governance, agent registry, skills, workflows, integration standards, quality gates, templates, knowledge log, and roadmap. These project documents specialize those rules for this repository. The complete foundation ZIP remains the canonical supplied source until its individual files are imported and verified in this repository.
+The supplied MAEOS v0.1.0 ZIP contains 26 Markdown files covering system instructions, governance, agents, skills, workflows, integrations, quality, templates, knowledge, and roadmap. The source inventory records all 26 paths and the acceptance criteria for a faithful import.
+
+The five project-specific files were merged through PR #60 into `integrasi-snbt-learning-center-2026-11`. They specialize MAEOS for SNBT and are not a substitute for mirroring the 26 canonical source files. The canonical foundation import remains incomplete until its source files are copied and checked individually.
 
 ## Change control
 
-This integration is intentionally proposed on `feat/maeos-snbt-integration`. Review the diff and checks before merging. No production deployment is part of this change.
+Keep work on feature/integration branches and submit reviewable PRs against the intended development branch. Do not deploy production or change `main` as part of documentation integration.
