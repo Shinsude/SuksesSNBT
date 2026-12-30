@@ -2,7 +2,7 @@
 
 **Baseline:** MAEOS v0.1.0 Foundation  
 **Project:** Sukses SNBT Learning Center  
-**Status:** SNBT operating layer merged to the integration branch; foundation inventory and operating register are in a follow-up PR  
+**Status:** SNBT operating layer merged to the integration branch; canonical foundation mirrored in a follow-up PR  
 **Cost policy:** Zero additional cost
 
 MAEOS (Master AI Engineering OS) coordinates planning, implementation, review, QA, security, release readiness, and evidence across SNBT Learning Center workstreams.
@@ -36,11 +36,11 @@ This repository is the source of truth for project code and committed engineerin
 - [Canonical MAEOS foundation source inventory](FOUNDATION_SOURCE_INVENTORY.md)
 - [SNBT operating and integration register](OPERATING_REGISTER.md)
 
-## Relationship to the canonical foundation
+## Canonical MAEOS foundation
 
-The supplied MAEOS v0.1.0 ZIP contains 26 Markdown files covering system instructions, governance, agents, skills, workflows, integrations, quality, templates, knowledge, and roadmap. The source inventory records all 26 paths and the acceptance criteria for a faithful import.
+The 26 Markdown files from the supplied MAEOS v0.1.0 Foundation ZIP are mirrored under [`foundation/`](foundation/). Their Git blob hashes were compared against the extracted source files and matched. The source README contains one inconsistent quick-start workflow path; it is recorded in the source inventory and the canonical copy remains unchanged.
 
-The five project-specific files were merged through PR #60 into `integrasi-snbt-learning-center-2026-11`. They specialize MAEOS for SNBT and are not a substitute for mirroring the 26 canonical source files. The canonical foundation import remains incomplete until its source files are copied and checked individually.
+The five project-specific files were merged through PR #60 into `integrasi-snbt-learning-center-2026-11`. They specialize MAEOS for SNBT and remain separate from the canonical foundation copy.
 
 ## Change control
 
