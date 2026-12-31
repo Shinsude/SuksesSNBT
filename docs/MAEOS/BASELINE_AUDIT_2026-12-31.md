@@ -17,7 +17,7 @@
 | Native Admin PR | PR #54 remains draft/open, targets `main`, and points to `feat/native-admin-apk-2026-12-26` at `45c7fca363181586702f28d962b11d79be6712c7`. Its reported checks (Android build #112, Auto Test #241, orchestrator #189) succeeded on that PR head. | VERIFIED |
 | Admin backend parity | PR #54's Admin APK calls `functions/v1/device-files`, but that Edge Function is absent from the integration tree. The `admin-api/index.ts` blobs also differ between integration (SHA `d68b7ea736d89a386b66c6fb0946ab2df5246d81`) and PR #54 head (SHA `336204db16967e1fae6f4eb89fc63e2aaf94a37d`). | VERIFIED |
 | Branch relationship | Comparing the integration branch with the PR #54 head reports `diverged`, 210 commits ahead and 413 behind, with merge base `afc079e4433c3c5e76525b9607cf269f89badf45`. | VERIFIED |
-| Kotlin KAPT upgrade | PR #55 proposes KAPT 2.5.0; Android build run #113 failed during lint/unit-test step #8. | VERIFIED |
+| Kotlin KAPT upgrade | PR #55 changes only KAPT to 2.5.0 while Android and Compose Kotlin plugins remain 2.0.21. Android build run #113 fails at plugin application: Kotlin Gradle Plugin is incompatible with Gradle 8.7 and reports Gradle 8.14 minimum. | VERIFIED |
 | Parallel execution | MAEOS defines role contracts and review lenses; the documents explicitly do not claim twelve autonomous AI processes. | VERIFIED |
 
 ## 2. Important interpretation
@@ -26,7 +26,7 @@ PR #54's successful CI is evidence for its own head commit, not evidence that na
 
 The integration branch's root README and `android/README.md` still describe the earlier TWA preparation state. This documentation is stale relative to the native Android work on PR #54. It must be updated only after the native implementation is reconciled into the intended development baseline; do not claim that the APK is part of this integration branch yet.
 
-PR #55's failed Android build means the KAPT version bump is not accepted. Keep it unmerged until the failure is diagnosed and the complete Android build/test matrix passes.
+PR #55's failed Android build means the KAPT version bump is not accepted. The job log identifies a toolchain compatibility failure before lint/tests: KAPT 2.5.0 is applied with Gradle 8.7 and reports a Gradle 8.14 minimum, while the Android and Compose Kotlin plugins remain 2.0.21. Do not just raise the wrapper version: verify a mutually compatible Kotlin/KAPT/Compose/AGP/Gradle matrix first, then rerun both app modules' lint, unit tests and APK builds.
 
 ## 3. Workstream routing and next execution order
 
