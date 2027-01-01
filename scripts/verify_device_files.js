@@ -4,7 +4,7 @@ const f = require("node:fs");
 const fn = f.readFileSync("supabase/functions/device-files/index.ts", "utf8");
 const migration = f.readFileSync("supabase/migrations/20261223083751_remote_download_pdf_viewer.sql", "utf8");
 const hardening = f.readFileSync("supabase/migrations/20261223084100_harden_remote_pdf_access.sql", "utf8");
-const participant = f.readFileSync("android/app/src/main/java/id/suksessnbt/app/DeviceFileSharing.kt", "utf8");
+const participant = f.readFileSync("android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt", "utf8");
 const admin = f.readFileSync("android/admin-app/src/main/java/id/suksessnbt/admin/AdminRepository.kt", "utf8");
 
 a.match(fn, /authClient\.auth\.getUser\(token\)/);
