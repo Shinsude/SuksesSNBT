@@ -6,6 +6,7 @@ on:
       - main
       - integrasi-snbt-learning-center-2026-11
       - chore/p0-ci-reconciliation
+      - 'integrate/**'
   pull_request:
     branches:
       - main
@@ -48,5 +49,7 @@ jobs:
         run: node scripts/verify_auth.js
       - name: Verify Admin panels, authorization, CRUD and audit contracts
         run: node scripts/verify_admin.js
-      - name: Verify native device-file sharing security and API contract\n        run: node scripts/verify_device_files.js\n      - name: Verify restored Supabase migration history
+      - name: Verify native device-file sharing security and API contract
+        run: node scripts/verify_device_files.js
+      - name: Verify restored Supabase migration history
         run: node scripts/verify_migration_history.js
