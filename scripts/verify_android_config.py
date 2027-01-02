@@ -29,6 +29,31 @@ if "LauncherActivity" in manifest or "android.webkit.WebView" in manifest:
     errors.append("Manifest must not declare TWA or WebView launcher")
 if "android.permission.MANAGE_EXTERNAL_STORAGE" not in manifest:
     errors.append("Manifest must declare MANAGE_EXTERNAL_STORAGE")
+unnecessary_permissions = (
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_BACKGROUND_LOCATION",
+    "android.permission.READ_CONTACTS",
+    "android.permission.WRITE_CONTACTS",
+    "android.permission.READ_PHONE_STATE",
+    "android.permission.CALL_PHONE",
+    "android.permission.READ_CALL_LOG",
+    "android.permission.READ_SMS",
+    "android.permission.RECEIVE_SMS",
+    "android.permission.SEND_SMS",
+    "android.permission.BLUETOOTH_CONNECT",
+    "android.permission.BLUETOOTH_SCAN",
+    "android.permission.NFC",
+    "android.permission.REQUEST_INSTALL_PACKAGES",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.ACCESS_NOTIFICATION_POLICY",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+)
+for permission in unnecessary_permissions:
+    if permission in manifest:
+        errors.append(f"Unnecessary Android permission declared: {permission}")
 main_source = source.read_text(encoding="utf-8")
 if "Environment.isExternalStorageManager()" not in main_source or "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" not in main_source:
     errors.append("Native app must check all-files access and provide the Android settings flow")
