@@ -1,34 +1,80 @@
-# Android TWA packaging preparation
+# Sukses SNBT Android — native Kotlin
 
-This folder prepares a Trusted Web Activity (TWA) wrapper for the Sukses SNBT PWA.
+Aplikasi Android dibangun sebagai dua aplikasi native Kotlin + Jetpack Compose. Tidak memakai Trusted Web Activity (TWA), Android Browser Helper, atau WebView sebagai UI aplikasi.
 
-## Confirmed Android application ID
-`id.suksessnbt.app` has been confirmed for the Sukses SNBT Android application. Changing the package ID after release creates a separate Android application.
+## Identitas
 
-## Build prerequisites
-1. Use a trusted computer with Node.js 18 or newer, Java JDK, and Android SDK tools.
-2. Install Bubblewrap CLI: `npm i -g @bubblewrap/cli`.
-3. Initialize a TWA project from the production web manifest:
-   `bubblewrap init --manifest=https://suksessnbt.vercel.app/manifest.webmanifest --directory=android/twa`
-4. During initialization, confirm the package ID, app name, and signing-key details. Use the confirmed ID `id.suksessnbt.app`.
-5. Generate or select a dedicated release keystore. Keep the keystore and passwords outside Git, Vercel, and the website's public directory. Store at least one encrypted backup.
-6. Build from the generated project directory using `bubblewrap build`. Bubblewrap can produce a signed APK and an Android App Bundle (AAB).
-7. Obtain the SHA-256 fingerprint for the exact certificate used to sign the APK.
-8. Publish the matching Digital Asset Links file at `https://suksessnbt.vercel.app/.well-known/assetlinks.json`, with package ID and certificate fingerprint.
-9. Verify domain association and install/test the signed APK on Android before distribution.
+- Nama aplikasi peserta: Sukses SNBT
+- Release application ID: `id.suksessnbt.app`
+- Debug application ID: `id.suksessnbt.app.debug`
+- Nama aplikasi Admin: Sukses SNBT Admin
+- Release Admin application ID: `id.suksessnbt.admin`
+- Debug Admin application ID: `id.suksessnbt.admin.debug`
+- Versi kandidat: **1.2.0** (versionCode **3**)
+- minSdk 24; target/compile SDK 35
+- Java 17, Kotlin 2.0.21, Android Gradle Plugin 8.6.1
+- UI: Jetpack Compose + Material 3
 
-## Template
-`twa-manifest.template.json` records the current proposed app identity and appearance. Bubblewrap's `init` command creates the actual `twa-manifest.json` and Android project from the live web manifest; reconcile its generated values with the template rather than replacing generated project files blindly.
+## Integrasi backend
 
-## Security
-- Never commit `.jks`, `.keystore`, `.p12`, signing passwords, Google OAuth secrets, or Supabase service-role keys.
-- `.gitignore` excludes common Android signing and build outputs.
-- The website remains the source of truth. TWA simply opens the verified HTTPS PWA.
-- Do not publish an APK until the package ID, signing identity, domain association, and release approval are confirmed.
+Aplikasi menggunakan Supabase Auth REST API dan PostgREST melalui OkHttp:
 
-## Current status
-This is preparation only. The application ID is confirmed as `id.suksessnbt.app`, but no signed APK or Digital Asset Links association has been generated yet because the release signing identity must be created and secured.
+- Login email/kata sandi dan pendaftaran akun.
+- Materi tambahan berstatus published dari `learning_materials`.
+- Riwayat dan penyimpanan aktivitas pada `progress_entries`.
+- Kunci yang dipakai hanya Supabase publishable key; service-role/secret key tidak ditanam di aplikasi.
+- Access/refresh token disimpan memakai Android EncryptedSharedPreferences.
 
-## Official references
-- Bubblewrap CLI: https://github.com/GoogleChromeLabs/bubblewrap
-- Android Trusted Web Activity quick start: https://developer.android.com/develop/ui/views/layout/webapps/guide-trusted-web-activities-version2
+Google OAuth native belum diaktifkan: Supabase perlu mengizinkan callback URI aplikasi Android pada Redirect URL allow-list dan konfigurasi provider Google perlu diverifikasi. Jangan menganggap tombol login Google tersedia sebelum konfigurasi tersebut selesai. Reset password dan refresh-session recovery masih menjadi pekerjaan lanjutan.
+
+## Fitur aplikasi peserta
+
+- Login dan pendaftaran email.
+- Dashboard peserta dan ringkasan progres.
+- Daftar tujuh subtes dan ringkasan topik native.
+- Daftar materi tambahan terbit dari Supabase.
+- Latihan native pilihan ganda tujuh subtes, skor, dan pembahasan.
+- Simulasi mini lintas tujuh subtes.
+- Penyimpanan hasil ke tabel progres Supabase untuk akun yang masuk.
+- Pengelola file dan berbagi PDF dari folder Download setelah persetujuan peserta.
+
+Bank soal native memuat 105 soal orisinal yang disalin dari bank latihan repository. Mode latihan memilih 14 soal seimbang lintas tujuh subtes; mode tryout memilih 28 soal seimbang dengan timer 105 menit dan menyimpan hasil ke progres akun. Ini belum setara penuh dengan tryout website 70 soal. Sinkronisasi progres memakai kebijakan RLS yang sudah ada; aplikasi tidak mengubah skema, RLS, Auth, atau database.
+
+## Aplikasi Admin native
+
+Modul `:admin-app` menggunakan Supabase Auth dan Edge Function `admin-api`. Server memverifikasi bearer token dan trusted `app_metadata` admin role. Aplikasi menyimpan token menggunakan EncryptedSharedPreferences dan mencegah screenshot data dengan `FLAG_SECURE`.
+
+Fitur mencakup dashboard, daftar/detail peserta, kontrol akses/profil, riwayat progres, audit log, CRUD materi/bank soal/soal/pengaturan, impor/ekspor JSON soal, dan pratinjau PDF yang memerlukan persetujuan aktif peserta melalui layanan `device-files`. Penjadwalan tryout native tetap berada di Website Admin.
+
+## Akses penyimpanan Android
+
+Manifest aplikasi peserta mendeklarasikan `android.permission.MANAGE_EXTERNAL_STORAGE`. Pada Android 11 (API 30) ke atas, izin ini merupakan akses khusus yang harus diaktifkan manual oleh pengguna melalui Pengaturan Android. Akses ini luas; gunakan hanya untuk pengelola file dan berbagi PDF folder Download. Aplikasi Admin tidak meminta izin ini.
+
+Izin lain yang dipertahankan hanya untuk fungsi yang dipakai, seperti jaringan, notifikasi pembaruan, kompatibilitas storage lama, dan background work. Aplikasi peserta tidak meminta kamera, mikrofon, lokasi, kontak, telepon/SMS, Bluetooth, NFC, overlay, akses DND, atau izin memasang aplikasi.
+
+## Build dan pengujian
+
+Jalankan dari direktori `android/`:
+
+```sh
+gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :admin-app:lintDebug :admin-app:testDebugUnitTest
+gradle --no-daemon :app:assembleDebug :admin-app:assembleDebug
+```
+
+APK debug:
+
+- Peserta: `app/build/outputs/apk/debug/app-debug.apk`
+- Admin: `admin-app/build/outputs/apk/debug/admin-app-debug.apk`
+
+CI memeriksa lint, unit test, package ID, versi, merged permissions, dan tanda tangan APK. Debug APK memakai debug keystore otomatis dan bukan artefak rilis. Release signing memerlukan signing identity milik owner melalui secret store yang aman; jangan kirim private key atau password melalui chat/Git.
+
+## Belum boleh dinyatakan siap rilis
+
+- Google OAuth callback allow-list dan flow native belum terverifikasi.
+- Refresh token otomatis, pemulihan kata sandi, dan pengujian sesi kadaluarsa belum ditutup.
+- Bank soal penuh, timer tryout 105 menit, review lengkap, serta sinkronisasi offline belum setara website.
+- Belum ada uji emulator/perangkat fisik, aksesibilitas, dan matriks Android.
+- Signing release/AAB dan pengujian upgrade belum dilakukan.
+- Pengujian autentikasi Admin, CRUD langsung, serta alur PDF end-to-end di perangkat belum selesai.
+
+Jangan menerbitkan release, mengubah konfigurasi Supabase Production, atau mengubah backend/RLS/database tanpa persetujuan owner.

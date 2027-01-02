@@ -73,28 +73,51 @@ Deno.serve(async (req: Request) => {
 
     if (action === "overview") {
       const since = new Date(Date.now() - 30 * 86400000).toISOString();
-      const [profiles, progress, recent, breakdown, last30] = await Promise.all([
+      const [profiles, progressCount, recent, last30] = await Promise.all([
         admin.from("profiles").select("id", { count: "exact", head: true }),
-        admin.from("progress_entries").select("id,score", { count: "exact" }).limit(10000),
+        admin.from("progress_entries").select("id", { count: "exact", head: true }),
         admin.from("progress_entries").select("user_id,activity_type,label,score,completed_at")
           .order("completed_at", { ascending: false }).limit(8),
-        admin.from("progress_entries").select("activity_type").limit(10000),
         admin.from("progress_entries").select("id", { count: "exact", head: true }).gte("completed_at", since),
       ]);
-      if ([profiles, progress, recent, breakdown, last30].some(x => x.error)) {
+      if ([profiles, progressCount, recent, last30].some(x => x.error)) {
         console.error("Overview query failed.");
         return fail("Ringkasan database belum dapat dimuat.", 500);
+      }
+
+      // Aggregate every row in bounded pages. PostgREST's default row cap must
+      // never silently truncate dashboard averages or activity distributions.
+      const counts = new Map<string, number>();
+      let scoreSum = 0;
+      let scoreCount = 0;
+      const batchSize = 1000;
+      for (let offset = 0; ; offset += batchSize) {
+        const batch = await admin.from("progress_entries")
+          .select("activity_type,score")
+          .order("id", { ascending: true })
+          .range(offset, offset + batchSize - 1);
+        if (batch.error) {
+          console.error("Overview aggregation page failed.", batch.error);
+          return fail("Statistik hasil belajar belum dapat dihitung lengkap.", 500);
+        }
+        const rows = batch.data || [];
+        for (const row of rows) {
+          const type = clean(row.activity_type, 80) || "lainnya";
+          counts.set(type, (counts.get(type) || 0) + 1);
+          if (row.score !== null && row.score !== undefined && Number.isFinite(Number(row.score))) {
+            scoreSum += Number(row.score);
+            scoreCount += 1;
+          }
+        }
+        if (rows.length < batchSize) break;
       }
       const ids = [...new Set((recent.data || []).map(row => row.user_id))];
       const p = ids.length ? await admin.from("profiles").select("id,display_name").in("id", ids) : { data: [], error: null };
       if (p.error) return fail("Profil pengguna belum dapat dimuat.", 500);
       const names = new Map((p.data || []).map(x => [x.id, x.display_name]));
-      const scores = (progress.data || []).map(x => Number(x.score)).filter(Number.isFinite);
-      const counts = new Map<string, number>();
-      for (const row of breakdown.data || []) counts.set(row.activity_type, (counts.get(row.activity_type) || 0) + 1);
       return json({
-        userCount: profiles.count || 0, progressCount: progress.count || 0,
-        averageScore: scores.length ? scores.reduce((a,b) => a+b,0) / scores.length : null,
+        userCount: profiles.count || 0, progressCount: progressCount.count || 0,
+        averageScore: scoreCount ? scoreSum / scoreCount : null,
         activeLast30Days: last30.count || 0,
         activityBreakdown: [...counts].map(([type,count]) => ({ type,count })),
         recent: (recent.data || []).map(row => ({ ...row, display_name: names.get(row.user_id) || "" })),
@@ -146,6 +169,40 @@ Deno.serve(async (req: Request) => {
           : "Perubahan dibatalkan karena audit log gagal disimpan.", 500);
       }
       return json({ success: true, enabled, banned_until: updated.user.banned_until || null });
+    }
+
+    if (action === "user-profile-save") {
+      const targetId = clean(body.user_id, 64);
+      const displayName = clean(body.display_name, 120);
+      if (!targetId || !/^[0-9a-f-]{36}$/i.test(targetId)) return fail("ID pengguna tidak valid.");
+      if (!displayName) return fail("Nama pengguna wajib diisi.");
+      const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
+      if (targetError || !target?.user) return fail("Pengguna tidak ditemukan.", 404);
+      const { data: existing, error: profileError } = await admin.from("profiles")
+        .select("*").eq("id", targetId).maybeSingle();
+      if (profileError) return fail("Profil pengguna gagal diperiksa.", 500);
+      const before = existing || null;
+      const saved = before
+        ? await admin.from("profiles").update({ display_name: displayName, updated_at: new Date().toISOString() })
+            .eq("id", targetId).select("*").single()
+        : await admin.from("profiles").insert({ id: targetId, display_name: displayName })
+            .select("*").single();
+      if (saved.error || !saved.data) {
+        console.error("User profile update failed.", saved.error);
+        return fail("Profil pengguna gagal diperbarui.", 500);
+      }
+      const auditResult = await audit("user_profile_update", "pengguna", targetId, before, saved.data);
+      if (auditResult.error) {
+        const rollback = before
+          ? await admin.from("profiles").update(before).eq("id", targetId)
+          : await admin.from("profiles").delete().eq("id", targetId);
+        if (rollback.error) {
+          console.error("User profile rollback failed after audit failure.", rollback.error);
+          return fail("Audit gagal dan pemulihan profil juga gagal. Periksa log layanan segera.", 500);
+        }
+        return fail("Perubahan profil dibatalkan karena audit log gagal disimpan.", 500);
+      }
+      return json({ profile: saved.data });
     }
 
     if (action === "user-detail") {
@@ -212,6 +269,8 @@ Deno.serve(async (req: Request) => {
       }
       if (action === "bank-save") {
         for (const k of ["title","subject","description","status"]) if (k in payload) payload[k]=clean(payload[k],2000);
+        const allowedSubtests = new Set(["PU","PPU","PBM","PK","PM","LI","LE"]);
+        if (!allowedSubtests.has(String(payload.subject || ""))) return fail("Subtes harus salah satu dari tujuh subtes SNBT yang tersedia.");
       }
       if (action === "question-save") {
         payload.prompt=clean(payload.prompt,20000); payload.correct_answer=clean(payload.correct_answer,20);

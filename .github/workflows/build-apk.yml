@@ -1,0 +1,114 @@
+name: Build Native Android APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, integrasi-snbt-learning-center-2026-11]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  push:
+    branches: [main, integrasi-snbt-learning-center-2026-11]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-native-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug:
+    name: Lint, test and build native participant and Admin APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.7"
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify native Kotlin project and least-privilege permissions
+        run: |
+          set -euo pipefail
+          test -s android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          test -s android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt
+          test -s android/admin-app/src/main/java/id/suksessnbt/admin/AdminActivity.kt
+          test -s android/admin-app/src/main/java/id/suksessnbt/admin/AdminRepository.kt
+          test -s android/admin-app/src/main/res/drawable/ic_admin_launcher.xml
+          grep -q 'include(":app", ":admin-app")' android/settings.gradle
+          grep -q "applicationId 'id.suksessnbt.admin'" android/admin-app/build.gradle
+          grep -q 'android:name=".AdminActivity"' android/admin-app/src/main/AndroidManifest.xml
+          grep -q 'FLAG_SECURE' android/admin-app/src/main/java/id/suksessnbt/admin/AdminActivity.kt
+          ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/admin-app/src android/admin-app/build.gradle
+          test -s android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
+          test ! -e android/app/src/rd/AndroidManifest.xml
+          grep -q "org.jetbrains.kotlin.android" android/build.gradle
+          grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
+          grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
+          ! grep -q "productFlavors\\|flavorDimensions" android/app/build.gradle
+          grep -q 'android:name=".MainActivity"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' android/app/src/main/AndroidManifest.xml
+          grep -q 'MANAGE_EXTERNAL_STORAGE' android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
+          grep -q 'RdPermissionsScreen()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
+          ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
+          ! grep -E 'android.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN|NFC|REQUEST_INSTALL_PACKAGES|SYSTEM_ALERT_WINDOW|ACCESS_NOTIFICATION_POLICY|SCHEDULE_EXACT_ALARM)' android/app/src/main/AndroidManifest.xml
+          ! grep -E 'Manifest.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN)' android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
+      - name: Run Android lint and unit tests
+        working-directory: android
+        run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :admin-app:lintDebug :admin-app:testDebugUnitTest
+      - name: Build participant and native Admin APKs
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug :admin-app:assembleDebug
+      - name: Verify APK identity and least-privilege permissions
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/app-badging.txt
+          grep -q "package: name='id.suksessnbt.app.debug'" /tmp/app-badging.txt
+          grep -q "versionName='1.2.0-debug'" /tmp/app-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee /tmp/app-permissions.txt
+          grep -q "android.permission.MANAGE_EXTERNAL_STORAGE" /tmp/app-permissions.txt
+          ! grep -E "android.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN|NFC|REQUEST_INSTALL_PACKAGES|SYSTEM_ALERT_WINDOW|ACCESS_NOTIFICATION_POLICY|SCHEDULE_EXACT_ALARM)" /tmp/app-permissions.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          ADMIN_APK="android/admin-app/build/outputs/apk/debug/admin-app-debug.apk"
+          test -s "$ADMIN_APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$ADMIN_APK" | tee /tmp/admin-badging.txt
+          grep -q "package: name='id.suksessnbt.admin.debug'" /tmp/admin-badging.txt
+          grep -q "versionName='1.2.0-debug'" /tmp/admin-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$ADMIN_APK" | tee /tmp/admin-permissions.txt
+          grep -q "android.permission.INTERNET" /tmp/admin-permissions.txt
+          ! grep -q "android.permission.MANAGE_EXTERNAL_STORAGE" /tmp/admin-permissions.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$ADMIN_APK"
+          sha256sum "$ADMIN_APK" | tee android/admin-app/build/outputs/apk/debug/SHA256SUMS.txt
+      - name: Upload participant and Admin debug APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: suksessnbt-android-user-admin-debug-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/SHA256SUMS.txt
+            android/admin-app/build/outputs/apk/debug/admin-app-debug.apk
+            android/admin-app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

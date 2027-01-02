@@ -6,6 +6,7 @@ on:
       - main
       - integrasi-snbt-learning-center-2026-11
       - chore/p0-ci-reconciliation
+      - 'integrate/**'
   pull_request:
     branches:
       - main
@@ -29,7 +30,7 @@ jobs:
         run: python3 scripts/verify_site.py
       - name: Verify canonical and social metadata
         run: node scripts/verify_seo_metadata.js
-      - name: Validate Android TWA configuration
+      - name: Validate native Kotlin Android User/Admin configuration
         run: python3 scripts/verify_android_config.py
       - name: Check JavaScript syntax
         run: |
@@ -48,5 +49,9 @@ jobs:
         run: node scripts/verify_auth.js
       - name: Verify Admin panels, authorization, CRUD and audit contracts
         run: node scripts/verify_admin.js
+      - name: Verify Admin regression source contracts (static; not live CRUD)
+        run: node scripts/verify_admin_regression.js
+      - name: Verify native device-file sharing security and API contract
+        run: node scripts/verify_device_files.js
       - name: Verify restored Supabase migration history
         run: node scripts/verify_migration_history.js
