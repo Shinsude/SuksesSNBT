@@ -72,6 +72,8 @@ if not re.search(r"applicationId\s+['\"]id\.suksessnbt\.admin['\"]", admin_build
     errors.append("Separate native Admin APK must use id.suksessnbt.admin")
 if not admin_source_path.is_file() or not admin_repo_path.is_file() or not admin_manifest_path.is_file():
     errors.append("Separate native Admin Activity, repository and manifest are required")
+if not (ADMIN / "src" / "main" / "res" / "drawable" / "ic_admin_launcher.xml").is_file():
+    errors.append("Native Admin launcher icon resource is missing")
 else:
     admin_manifest = admin_manifest_path.read_text(encoding="utf-8")
     admin_source = admin_source_path.read_text(encoding="utf-8")
