@@ -44,8 +44,9 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
-      - name: Verify native Kotlin project and permissions in standard APK
+      - name: Verify native Kotlin project and least-privilege permissions
         run: |
+          set -euo pipefail
           test -s android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           test -s android/app/src/main/java/id/suksessnbt/app/SnbtRepository.kt
           test -s android/admin-app/src/main/java/id/suksessnbt/admin/AdminActivity.kt
@@ -60,34 +61,33 @@ jobs:
           grep -q "org.jetbrains.kotlin.android" android/build.gradle
           grep -q "applicationId 'id.suksessnbt.app'" android/app/build.gradle
           grep -q "applicationIdSuffix '.debug'" android/app/build.gradle
-          ! grep -q "productFlavors\|flavorDimensions" android/app/build.gradle
+          ! grep -q "productFlavors\\|flavorDimensions" android/app/build.gradle
           grep -q 'android:name=".MainActivity"' android/app/src/main/AndroidManifest.xml
-          for permission in CAMERA RECORD_AUDIO READ_CONTACTS READ_SMS READ_CALL_LOG ACCESS_BACKGROUND_LOCATION SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE BLUETOOTH_CONNECT NFC REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY; do
-            grep -q "android.permission.$permission" android/app/src/main/AndroidManifest.xml
-          done
+          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' android/app/src/main/AndroidManifest.xml
+          grep -q 'MANAGE_EXTERNAL_STORAGE' android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
           grep -q 'RdPermissionsScreen()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
-          ! grep -q 'BuildConfig.FLAVOR' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
-          grep -q 'lifecycle-runtime-compose' android/app/build.gradle
           grep -q 'Environment.isExternalStorageManager()' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           grep -q 'ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION' android/app/src/main/java/id/suksessnbt/app/MainActivity.kt
           ! grep -R -E "androidbrowserhelper|LauncherActivity|android.webkit.WebView" android/app/src android/app/build.gradle
+          ! grep -E 'android.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN|NFC|REQUEST_INSTALL_PACKAGES|SYSTEM_ALERT_WINDOW|ACCESS_NOTIFICATION_POLICY|SCHEDULE_EXACT_ALARM)' android/app/src/main/AndroidManifest.xml
+          ! grep -E 'Manifest.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN)' android/app/src/main/java/id/suksessnbt/app/RdPermissionsScreen.kt
       - name: Run Android lint and unit tests
         working-directory: android
         run: gradle --no-daemon :app:lintDebug :app:testDebugUnitTest :admin-app:lintDebug :admin-app:testDebugUnitTest
       - name: Build participant and native Admin APKs
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :admin-app:assembleDebug
-      - name: Verify APK identity and merged permissions
+      - name: Verify APK identity and least-privilege permissions
         run: |
+          set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/app-badging.txt
           grep -q "package: name='id.suksessnbt.app.debug'" /tmp/app-badging.txt
           grep -q "versionName='1.2.0-debug'" /tmp/app-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee /tmp/app-permissions.txt
-          for permission in CAMERA RECORD_AUDIO READ_CONTACTS READ_SMS READ_CALL_LOG ACCESS_BACKGROUND_LOCATION SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE BLUETOOTH_CONNECT NFC REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY; do
-            grep -q "android.permission.$permission" /tmp/app-permissions.txt
-          done
+          grep -q "android.permission.MANAGE_EXTERNAL_STORAGE" /tmp/app-permissions.txt
+          ! grep -E "android.permission.(CAMERA|RECORD_AUDIO|ACCESS_COARSE_LOCATION|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|WRITE_CONTACTS|READ_PHONE_STATE|CALL_PHONE|READ_CALL_LOG|READ_SMS|RECEIVE_SMS|SEND_SMS|BLUETOOTH_CONNECT|BLUETOOTH_SCAN|NFC|REQUEST_INSTALL_PACKAGES|SYSTEM_ALERT_WINDOW|ACCESS_NOTIFICATION_POLICY|SCHEDULE_EXACT_ALARM)" /tmp/app-permissions.txt
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee android/app/build/outputs/apk/debug/SHA256SUMS.txt
           ADMIN_APK="android/admin-app/build/outputs/apk/debug/admin-app-debug.apk"
